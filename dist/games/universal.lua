@@ -5921,6 +5921,7 @@ end)
 
 run(function()
 	local PlayerModel
+	local Model
 	local Mode
 	local Scale
 	local Mesh
@@ -5929,42 +5930,194 @@ run(function()
 	local Offsets = {}
 	local Rots = {}
 	local models = {}
+	local templates = {}
+	-- free creator store models without scripts
+	local brainrots = {
+		['Tung Tung Sahur'] = 138151705692565,
+		['Tralalero Tralala'] = 83018340261801
+	}
+	local brainrotNames = {'Tung Tung Sahur', 'Tralalero Tralala'}
+	local height = 5
+	
+	local function adjustment()
+		return CFrame.new(Offsets[1].Value, Offsets[2].Value, Offsets[3].Value) * CFrame.Angles(math.rad(Rots[1].Value), math.rad(Rots[2].Value), math.rad(Rots[3].Value))
+	end
+	
+	-- keeps only what is visible from a downloaded model, nothing else can come along
+	local function getTemplate(name)
+		if templates[name] then
+			return templates[name]
+		end
+	
+		local success, objects = pcall(function()
+			return game:GetObjects('rbxassetid://'..brainrots[name])
+		end)
+		if not success then return end
+	
+		local template = Instance.new('Model')
+		for _, object in objects do
+			local parts = object:GetDescendants()
+			table.insert(parts, object)
+	
+			for _, part in parts do
+				if not part:IsA('BasePart') or part.Transparency >= 1 then continue end
+				part.Archivable = true
+				local clone = part:Clone()
+	
+				for _, child in clone:GetDescendants() do
+					if not (child:IsA('DataModelMesh') or child:IsA('SurfaceAppearance') or child:IsA('Decal') or child:IsA('Bone')) then
+						child:Destroy()
+					end
+				end
+	
+				clone.Anchored = false
+				clone.CanCollide = false
+				clone.CanQuery = false
+				clone.CanTouch = false
+				clone.Massless = true
+				clone.Parent = template
+			end
+		end
+	
+		for _, object in objects do
+			object:Destroy()
+		end
+	
+		if #template:GetChildren() == 0 then return end
+		templates[name] = template
+	
+		return template
+	end
+	
+	local function place(root, entry)
+		for _, weld in entry.Welds do
+			weld.Enabled = false
+		end
+	
+		if entry.Part then
+			entry.Part.CFrame = root.CFrame * adjustment()
+		else
+			local model = entry.Object
+			model:ScaleTo(entry.BaseScale * math.max(Scale.Value, 0.05))
+			local box, size = model:GetBoundingBox()
+			-- stand the model on the ground, the root is about 3 studs above the feet
+			local target = root.CFrame * CFrame.new(0, size.Y / 2 - 3, 0) * adjustment()
+			model:PivotTo(target * box:ToObjectSpace(model:GetPivot()))
+		end
+	
+		for _, weld in entry.Welds do
+			weld.Enabled = true
+		end
+	end
+	
+	local function weldTo(part, root, entry)
+		local weld = Instance.new('WeldConstraint')
+		weld.Part0 = part
+		weld.Part1 = root
+		weld.Enabled = false
+		weld.Parent = part
+		table.insert(entry.Welds, weld)
+	end
+	
+	local function hideCharacter(character, entry)
+		for _, obj in character:GetDescendants() do
+			if (obj:IsA('BasePart') or obj:IsA('Decal')) and obj.Transparency < 1 then
+				entry.Hidden[obj] = obj.Transparency
+				obj.Transparency = 1
+			end
+		end
+	end
+	
+	local function destroyEntry(entry)
+		entry.Object:Destroy()
+	
+		for obj, transparency in entry.Hidden do
+			obj.Transparency = transparency
+		end
+	end
 	
 	local function addMesh(entity)
 		if vape.ThreadFix then
 			setthreadidentity(8)
 		end
 	
-		if Hide.Enabled then
-			for _, part in entity.Character:QueryDescendants('BasePart') do
-				part.Transparency = 1
+		local custom = Model.Value == 'Custom mesh'
+		local template
+		if not custom then
+			local name = Model.Value
+			if name == 'Random' then
+				name = brainrotNames[math.random(#brainrotNames)]
+			end
+	
+			-- downloading yields, the module or the entity may be gone afterwards
+			template = getTemplate(name)
+			if not template then
+				notif('PlayerModel', 'Could not load '..name, 8, 'alert')
+				return
 			end
 		end
 	
 		local root = entity.RootPart
-		local part = Instance.new('Part')
-		part.Size = Vector3.new(3, 3, 3)
-		part.CFrame = root.CFrame * CFrame.new(Offsets[1].Value, Offsets[2].Value, Offsets[3].Value) * CFrame.Angles(math.rad(Rots[1].Value), math.rad(Rots[2].Value), math.rad(Rots[3].Value))
-		part.CanCollide = false
-		part.CanQuery = false
-		part.Massless = true
-		part.Parent = workspace
-		local meshd = Instance.new('SpecialMesh')
-		meshd.MeshId = Mesh.Value
-		meshd.TextureId = Texture.Value
-		meshd.Scale = Vector3.one * Scale.Value
-		meshd.Parent = part
-		local weld = Instance.new('WeldConstraint')
-		weld.Part0 = part
-		weld.Part1 = root
-		weld.Parent = part
-		models[root] = part
+		if not PlayerModel.Enabled or not root or not root.Parent or models[root] then return end
+	
+		local entry = {
+			Hidden = {},
+			Welds = {}
+		}
+	
+		if custom then
+			local part = Instance.new('Part')
+			part.Size = Vector3.new(3, 3, 3)
+			part.CanCollide = false
+			part.CanQuery = false
+			part.Massless = true
+			local meshd = Instance.new('SpecialMesh')
+			meshd.MeshId = Mesh.Value
+			meshd.TextureId = Texture.Value
+			meshd.Scale = Vector3.one * Scale.Value
+			meshd.Parent = part
+			entry.Object = part
+			entry.Part = part
+			weldTo(part, root, entry)
+		else
+			local model = template:Clone()
+			local _, size = model:GetBoundingBox()
+			entry.Object = model
+			entry.BaseScale = height / math.max(size.Y, 0.1)
+			for _, part in model:GetChildren() do
+				weldTo(part, root, entry)
+			end
+		end
+	
+		-- brainrots replace the player, a custom mesh only does when asked
+		if not custom or Hide.Enabled then
+			hideCharacter(entity.Character, entry)
+		end
+	
+		models[root] = entry
+		place(root, entry)
+		entry.Object.Parent = workspace
+		-- place again once the welds are in the world so they hold
+		place(root, entry)
 	end
 	
 	local function removeMesh(entity)
 		if models[entity.RootPart] then
-			models[entity.RootPart]:Destroy()
+			destroyEntry(models[entity.RootPart])
 			models[entity.RootPart] = nil
+		end
+	end
+	
+	local function placeAll()
+		for root, entry in models do
+			place(root, entry)
+		end
+	end
+	
+	local function restart()
+		if PlayerModel.Enabled then
+			PlayerModel:Toggle()
+			PlayerModel:Toggle()
 		end
 	end
 	
@@ -5988,23 +6141,23 @@ run(function()
 					end
 				end
 			else
-				for _, part in models do
-					part:Destroy()
+				for _, entry in models do
+					destroyEntry(entry)
 				end
 				table.clear(models)
 			end
 		end,
-		Tooltip = 'Change the player models to a Mesh'
+		Tooltip = 'Turns players into brainrots or a custom mesh'
+	})
+	Model = PlayerModel:CreateDropdown({
+		Name = 'Model',
+		List = {'Random', 'Tung Tung Sahur', 'Tralalero Tralala', 'Custom mesh'},
+		Function = restart
 	})
 	Mode = PlayerModel:CreateDropdown({
 		Name = 'Mode',
 		List = {'Others', 'All', 'Local'},
-		Function = function()
-			if PlayerModel.Enabled then
-				PlayerModel:Toggle()
-				PlayerModel:Toggle()
-			end
-		end
+		Function = restart
 	})
 	Scale = PlayerModel:CreateSlider({
 		Name = 'Scale',
@@ -6013,8 +6166,12 @@ run(function()
 		Default = 1,
 		Decimal = 100,
 		Function = function(val)
-			for _, part in models do
-				part.Mesh.Scale = Vector3.one * val
+			for root, entry in models do
+				if entry.Part then
+					entry.Part.Mesh.Scale = Vector3.one * val
+				else
+					place(root, entry)
+				end
 			end
 		end
 	})
@@ -6025,13 +6182,7 @@ run(function()
 			Max = 2,
 			Default = 0,
 			Decimal = 10,
-			Function = function(val)
-				for root, part in models do
-					part.WeldConstraint.Enabled = false
-					part.CFrame = root.CFrame * CFrame.new(Offsets[1].Value, Offsets[2].Value, Offsets[3].Value) * CFrame.Angles(math.rad(Rots[1].Value), math.rad(Rots[2].Value), math.rad(Rots[3].Value))
-					part.WeldConstraint.Enabled = true
-				end
-			end
+			Function = placeAll
 		}))
 	end
 	for _, name in {'Rotation X', 'Rotation Y', 'Rotation Z'} do
@@ -6039,30 +6190,22 @@ run(function()
 			Name = name,
 			Min = 0,
 			Max = 360,
-			Function = function(val)
-				for root, part in models do
-					part.WeldConstraint.Enabled = false
-					part.CFrame = root.CFrame * CFrame.new(Offsets[1].Value, Offsets[2].Value, Offsets[3].Value) * CFrame.Angles(math.rad(Rots[1].Value), math.rad(Rots[2].Value), math.rad(Rots[3].Value))
-					part.WeldConstraint.Enabled = true
-				end
-			end
+			Function = placeAll
 		}))
 	end
 	Hide = PlayerModel:CreateToggle({
 		Name = 'Hide entity',
-		Function = function()
-			if PlayerModel.Enabled then
-				PlayerModel:Toggle()
-				PlayerModel:Toggle()
-			end
-		end
+		Function = restart,
+		Tooltip = 'Hide players behind a custom mesh, brainrots always do'
 	})
 	Mesh = PlayerModel:CreateTextBox({
 		Name = 'Mesh',
 		Placeholder = 'mesh id',
 		Function = function()
-			for _, part in models do
-				part.Mesh.MeshId = Mesh.Value
+			for _, entry in models do
+				if entry.Part then
+					entry.Part.Mesh.MeshId = Mesh.Value
+				end
 			end
 		end
 	})
@@ -6070,8 +6213,10 @@ run(function()
 		Name = 'Texture',
 		Placeholder = 'texture id',
 		Function = function()
-			for _, part in models do
-				part.Mesh.TextureId = Texture.Value
+			for _, entry in models do
+				if entry.Part then
+					entry.Part.Mesh.TextureId = Texture.Value
+				end
 			end
 		end
 	})
