@@ -178,14 +178,35 @@ local function swapNames(a, b)
 	rename(b, nameA)
 end
 
--- swaps two instances: each one takes the other's name and place
-local function exchange(a, b)
-	local parentA, parentB = a.Parent, b.Parent
-	swapNames(a, b)
-	a.Parent, b.Parent = parentB, parentA
+local function moveContents(a, b)
+	local childrenA, childrenB = a:GetChildren(), b:GetChildren()
+	local primaryA = a:IsA('Model') and a.PrimaryPart
+	local primaryB = b:IsA('Model') and b.PrimaryPart
+
+	for _, child in childrenA do
+		child.Parent = b
+	end
+	for _, child in childrenB do
+		child.Parent = a
+	end
+
+	if a:IsA('Model') and b:IsA('Model') then
+		a.PrimaryPart = primaryB
+		b.PrimaryPart = primaryA
+	end
+end
+
+local function swapContents(a, b)
+	if #a:GetChildren() == 0 or #b:GetChildren() == 0 then
+		return false
+	end
+
+	moveContents(a, b)
 	table.insert(undo, function()
-		a.Parent, b.Parent = parentA, parentB
+		moveContents(a, b)
 	end)
+
+	return true
 end
 
 -- skins, wraps and weapons are all described by a table holding an Image
@@ -195,7 +216,6 @@ end
 
 local function sameKind(a, b)
 	return (rawget(a, 'Animations') ~= nil) == (rawget(b, 'Animations') ~= nil)
-		and (rawget(a, 'Rarity') ~= nil) == (rawget(b, 'Rarity') ~= nil)
 end
 
 local function setEntries(tbl, first, firstValue, second, secondValue)
@@ -212,14 +232,35 @@ local function setEntries(tbl, first, firstValue, second, secondValue)
 	end
 end
 
+local function describe(value)
+	if type(value) ~= 'table' then
+		return type(value)
+	end
+
+	return 'table(Image='..tostring(rawget(value, 'Image') ~= nil)..', Animations='..tostring(rawget(value, 'Animations') ~= nil)..')'
+end
+
 local function swapDefinitions(pairsList)
 	local counts = {}
+	local seen = {}
 
 	for _, tbl in getgc(true) do
 		if type(tbl) ~= 'table' then continue end
 
 		for weapon, skin in pairsList do
 			local a, b = rawget(tbl, weapon), rawget(tbl, skin)
+
+			-- diagnostic: a few examples of where each name is found
+			for _, name in {weapon, skin} do
+				local value = rawget(tbl, name)
+				if value ~= nil then
+					seen[name] = (seen[name] or 0) + 1
+					if seen[name] <= 3 then
+						print('[Skin Changer] "'..name..'" found as '..describe(value))
+					end
+				end
+			end
+
 			if a ~= b and isDefinition(a) and isDefinition(b) and sameKind(a, b) then
 				local success = pcall(setEntries, tbl, weapon, b, skin, a)
 				if success then
@@ -232,6 +273,10 @@ local function swapDefinitions(pairsList)
 		end
 	end
 
+	for weapon, skin in pairsList do
+		print('[Skin Changer] tables with "'..weapon..'": '..(seen[weapon] or 0)..', with "'..skin..'": '..(seen[skin] or 0)..', swapped: '..(counts[weapon] or 0))
+	end
+
 	return counts
 end
 
@@ -239,7 +284,10 @@ local function swapModels(assets, weapon, skin)
 	local viewModels = assets:FindFirstChild('ViewModels') or lplr.PlayerScripts:FindFirstChild('ViewModels')
 	local weapons = viewModels and viewModels:FindFirstChild('Weapons')
 	local weaponModel = weapons and weapons:FindFirstChild(weapon)
-	if not weaponModel then return 0 end
+	if not weaponModel then
+		print('[Skin Changer] no model for "'..weapon..'" (ViewModels: '..tostring(viewModels ~= nil)..', Weapons: '..tostring(weapons ~= nil)..'), normal for a wrap')
+		return 0
+	end
 
 	local skinModel
 	for _, folder in viewModels:GetChildren() do
@@ -249,7 +297,10 @@ local function swapModels(assets, weapon, skin)
 		end
 	end
 	skinModel = skinModel or weapons:FindFirstChild(skin)
-	if not skinModel or skinModel == weaponModel then return 0 end
+	if not skinModel or skinModel == weaponModel then
+		print('[Skin Changer] no model named "'..skin..'" under '..viewModels:GetFullName())
+		return 0
+	end
 
 	local codeRoot = find(lplr.PlayerScripts, 'Modules/ViewModels')
 	local codeFolder = codeRoot and (codeRoot:FindFirstChild('Base'..weapon) or codeRoot:FindFirstChild(weapon))
@@ -261,7 +312,11 @@ local function swapModels(assets, weapon, skin)
 		end
 	end
 
-	exchange(weaponModel, skinModel)
+	if not swapContents(weaponModel, skinModel) then
+		print('[Skin Changer] one of the two models is empty: '..weaponModel:GetFullName()..' / '..skinModel:GetFullName())
+		return 0
+	end
+	print('[Skin Changer] swapped contents of '..weaponModel:GetFullName()..' and '..skinModel:GetFullName())
 	local moved = 1
 
 	for _, path in effectFolders do
