@@ -249,8 +249,10 @@ do
 end
 
 local tween = setmetatable({}, {
-	__index = function()
-		return {}
+	__index = function(self, key)
+		local list = {}
+		rawset(self, key, list)
+		return list
 	end
 })
 
@@ -263,15 +265,17 @@ do
 		end
 
 		if obj.Parent and (not obj:IsA('GuiObject') or obj.Visible) then
-			index[obj] = tweenService:Create(obj, info, goal)
-			index[obj].Completed:Once(function()
-				if index then
-					index[obj] = nil
-					index = nil
+			local list = index
+			local playing = tweenService:Create(obj, info, goal)
+			list[obj] = playing
+			playing.Completed:Once(function()
+				-- a cancelled tween must not erase the one that replaced it
+				if list[obj] == playing then
+					list[obj] = nil
 				end
 			end)
 
-			index[obj]:Play()
+			playing:Play()
 		else
 			for prop, value in goal do
 				obj[prop] = value
@@ -1010,6 +1014,7 @@ function vape:LoadGUI()
 	scale.Parent = scaledgui
 	scaledgui.Size = UDim2.fromScale(1 / scale.Scale, 1 / scale.Scale)
 	components.GUI({})
+	vape.Dock = components.Dock()
 	
 	vape:CreateCategory({
 		Name = 'Combat',
@@ -2313,8 +2318,8 @@ function vape:LoadGUI()
 			return
 		end
 	
-		if vape.Categories.Main then
-			motion:Enter(vape.Categories.Main.Object, 10, 0)
+		if vape.Dock then
+			motion:Enter(vape.Dock.Object, 16, 0)
 		end
 	
 		if vape.SearchBar then
@@ -3922,6 +3927,8 @@ components = {
 			Name = props.Name,
 			Icon = props.CategoryIcon,
 			Size = props.CategorySize,
+			DockIcon = props.Icon,
+			DockSize = props.Size,
 			Window = window
 		})
 		
@@ -4375,6 +4382,240 @@ components = {
 			divider.Parent = label
 		end
 	end,
+	Dock = function(props, children, api)
+		-- Bottom navigation bar. It is only a view over the existing sidebar buttons, so
+		-- profiles and the module API are untouched. Not stored in vape.Categories.
+		local component = {
+			Items = {},
+			Type = 'Dock'
+		}
+		
+		local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+		local accentText = vape:TextColor(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+		
+		local dock = Instance.new('Frame')
+		dock.AnchorPoint = Vector2.new(0.5, 1)
+		dock.BackgroundColor3 = uipallet.Main
+		dock.Name = 'Dock'
+		dock.Position = UDim2.new(0.5, 0, 1, -48)
+		dock.Size = UDim2.fromOffset(60, 60)
+		dock.Parent = clickgui
+		component.Object = dock
+		addBlur(dock)
+		addCorner(dock, UDim.new(0, 16))
+		local stroke = Instance.new('UIStroke')
+		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		stroke.Color = uipallet.Border
+		stroke.Transparency = 0.4
+		stroke.Parent = dock
+		local holder = Instance.new('ScrollingFrame')
+		holder.BackgroundTransparency = 1
+		holder.BorderSizePixel = 0
+		holder.CanvasSize = UDim2.new()
+		holder.Position = UDim2.fromOffset(6, 0)
+		holder.ScrollBarThickness = 0
+		holder.ScrollingDirection = Enum.ScrollingDirection.X
+		holder.Size = UDim2.new(1, -12, 1, 0)
+		holder.Parent = dock
+		local list = Instance.new('UIListLayout')
+		list.FillDirection = Enum.FillDirection.Horizontal
+		list.Padding = UDim.new(0, 4)
+		list.SortOrder = Enum.SortOrder.LayoutOrder
+		list.VerticalAlignment = Enum.VerticalAlignment.Center
+		list.Parent = holder
+		
+		local logo = Instance.new('ImageLabel')
+		logo.BackgroundTransparency = 1
+		logo.Image = ''
+		logo.LayoutOrder = 0
+		logo.Size = UDim2.fromOffset(96, 46)
+		logo.Parent = holder
+		local logoimage = Instance.new('ImageLabel')
+		logoimage.AnchorPoint = Vector2.new(0.5, 0.5)
+		logoimage.BackgroundTransparency = 1
+		logoimage.Image = getvapeasset('atlanticv5/assets/new/atlanticmini.png')
+		logoimage.ImageColor3 = uipallet.Text
+		logoimage.Position = UDim2.fromScale(0.5, 0.5)
+		logoimage.Size = UDim2.fromOffset(84, 8)
+		logoimage.Parent = logo
+		local logotext = Instance.new('TextLabel')
+		logotext.BackgroundTransparency = 1
+		logotext.FontFace = uipallet.FontBoldItalic
+		logotext.Size = UDim2.fromScale(1, 1)
+		logotext.Text = 'ATLANTIC V5'
+		logotext.TextColor3 = uipallet.Text
+		logotext.TextSize = 12
+		logotext.Visible = logoimage.Image == ''
+		logotext.Parent = logo
+		
+		local function addSeparator(order)
+			local separator = Instance.new('Frame')
+			separator.BackgroundColor3 = color.Dark(uipallet.Main, 0.1)
+			separator.BorderSizePixel = 0
+			separator.LayoutOrder = order
+			separator.Size = UDim2.fromOffset(1, 26)
+			separator.Parent = holder
+		end
+		addSeparator(200)
+		addSeparator(300)
+		
+		local orders = {
+			Friends = 210,
+			Profiles = 211,
+			Targets = 212,
+			Overlays = 310,
+			Search = 311,
+			Settings = 312,
+			Discord = 313
+		}
+		local added = 0
+		
+		local function refresh(item)
+			local active = item.Window ~= nil and item.Window.Visible
+			local labelled = active or item.Hover or item.Icon.Image == ''
+			local foreground = active and accentText or color.Dark(uipallet.Text, 0.1)
+		
+			item.Dot.BackgroundColor3 = accent
+			item.Dot.Visible = active
+			item.Label.TextColor3 = foreground
+			item.Label.Visible = labelled
+			motion:Tween(item.Object, {
+				BackgroundColor3 = active and accent or color.Dark(uipallet.Main, 0.06),
+				BackgroundTransparency = active and 0 or item.Hover and 0.2 or 1
+			}, 'Fast')
+			motion:Tween(item.Icon, {
+				ImageColor3 = foreground,
+				Position = UDim2.new(0.5, 0, 0.5, labelled and -6 or 0)
+			}, 'Fast')
+		end
+		
+		function component:Add(name, icon, iconSize, onClick, window)
+			added += 1
+		
+			local button = Instance.new('TextButton')
+			button.AutoButtonColor = false
+			button.BackgroundTransparency = 1
+			button.LayoutOrder = orders[name] or 100 + added
+			button.Name = name
+			button.Size = UDim2.fromOffset(52, 46)
+			button.Text = ''
+			button.Parent = holder
+			addCorner(button, UDim.new(0, 11))
+			local image = Instance.new('ImageLabel')
+			image.AnchorPoint = Vector2.new(0.5, 0.5)
+			image.BackgroundTransparency = 1
+			image.Image = icon or ''
+			image.Position = UDim2.fromScale(0.5, 0.5)
+			image.Size = iconSize or UDim2.fromOffset(16, 16)
+			image.Parent = button
+			local label = Instance.new('TextLabel')
+			label.BackgroundTransparency = 1
+			label.FontFace = uipallet.Font
+			label.Position = UDim2.new(0, 0, 1, -16)
+			label.Size = UDim2.new(1, 0, 0, 12)
+			label.Text = name
+			label.TextSize = 9
+			label.TextTruncate = Enum.TextTruncate.AtEnd
+			label.Parent = button
+			local dot = Instance.new('Frame')
+			dot.AnchorPoint = Vector2.new(0.5, 0)
+			dot.BorderSizePixel = 0
+			dot.Position = UDim2.new(0.5, 0, 1, 2)
+			dot.Size = UDim2.fromOffset(14, 2)
+			dot.Parent = button
+			addCorner(dot, UDim.new(1, 0))
+		
+			local item = {
+				Dot = dot,
+				Icon = image,
+				Label = label,
+				Object = button,
+				Window = window
+			}
+			table.insert(self.Items, item)
+		
+			button.MouseEnter:Connect(function()
+				item.Hover = true
+				refresh(item)
+			end)
+		
+			button.MouseLeave:Connect(function()
+				item.Hover = false
+				refresh(item)
+			end)
+		
+			button.MouseButton1Click:Connect(function()
+				motion:Pop(button, 0.88)
+				onClick()
+			end)
+		
+			if window then
+				window:GetPropertyChangedSignal('Visible'):Connect(function()
+					if vape.ThreadFix then
+						setthreadidentity(8)
+					end
+		
+					refresh(item)
+				end)
+		
+				window.Destroying:Once(function()
+					local index = table.find(self.Items, item)
+					if index then
+						table.remove(self.Items, index)
+						button:Destroy()
+					end
+				end)
+			end
+		
+			refresh(item)
+		
+			return button
+		end
+		
+		function component:Color(hue, sat, val, isRainbow)
+			accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
+			accentText = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+		
+			for _, item in self.Items do
+				refresh(item)
+			end
+		end
+		
+		component:Add('Overlays', getvapeasset('atlanticv5/assets/new/overlays.png'), UDim2.fromOffset(18, 18), function()
+			vape.Categories.Main:TogglePanel('Overlays')
+		end)
+		component:Add('Search', getvapeasset('atlanticv5/assets/new/search.png'), UDim2.fromOffset(14, 14), function()
+			local box = vape.SearchBar and vape.SearchBar.Object:FindFirstChildOfClass('TextBox')
+			if box then
+				box:CaptureFocus()
+			end
+		end)
+		component:Add('Settings', getvapeasset('atlanticv5/assets/new/settings.png'), UDim2.fromOffset(15, 15), function()
+			vape.Categories.Main:TogglePanel('Settings')
+		end)
+		component:Add('Discord', getvapeasset('atlanticv5/assets/new/discord.png'), UDim2.fromOffset(16, 16), function()
+			vape.Categories.Main:JoinDiscord()
+		end)
+		
+		local function resize()
+			if vape.ThreadFix then
+				setthreadidentity(8)
+			end
+		
+			local content = list.AbsoluteContentSize.X / scale.Scale
+			local available = clickgui.AbsoluteSize.X / scale.Scale - 12
+		
+			holder.CanvasSize = UDim2.fromOffset(content, 0)
+			dock.Size = UDim2.fromOffset(available > 0 and math.min(content + 12, available) or content + 12, 60)
+		end
+		
+		list:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(resize)
+		clickgui:GetPropertyChangedSignal('AbsoluteSize'):Connect(resize)
+		resize()
+		
+		return component
+		
+	end,
 	Dropdown = function(props, children, api)
 		local component = {
 			Index = 0,
@@ -4598,6 +4839,8 @@ components = {
 		window.Name = 'GUICategory'
 		window.Position = UDim2.fromOffset(6, 60)
 		window.Text = ''
+		-- hidden: the dock navigates, this window only hosts the Settings and Overlays panels
+		window.Visible = false
 		window.Parent = clickgui
 		component.Object = window
 		addBlur(window)
@@ -4696,6 +4939,10 @@ components = {
 			logo.ImageColor3 = uipallet.Text
 			logotext.TextColor3 = uipallet.Text
 		
+			if vape.Dock then
+				vape.Dock:Color(hue, sat, val, isRainbow)
+			end
+		
 			for _, button in self.Buttons do
 				if button.Enabled then
 					button.Object.TextColor3 = isRainbow and Color3.fromHSV(vape:Color((hue - (button.Index * 0.025)) % 1)) or accentColor
@@ -4744,7 +4991,7 @@ components = {
 			end
 		end
 		
-		discord.MouseButton1Click:Connect(function()
+		function component:JoinDiscord()
 			task.spawn(function()
 				local body = httpService:JSONEncode({
 					nonce = httpService:GenerateGUID(false),
@@ -4776,6 +5023,46 @@ components = {
 				tooltip.Text = 'Copied!'
 				setclipboard('https://discord.gg/VZEQJxMSnG')
 			end)
+		end
+		
+		discord.MouseButton1Click:Connect(function()
+			component:JoinDiscord()
+		end)
+		
+		function component:HideWhenIdle()
+			if not settingspane.Object.Visible and not (vape.Overlays and vape.Overlays.Shadow.Visible) then
+				window.Visible = false
+			end
+		end
+		
+		function component:TogglePanel(name)
+			local overlays = vape.Overlays
+			local isOpen = window.Visible and (name == 'Settings' and settingspane.Object.Visible or name == 'Overlays' and overlays.Shadow.Visible)
+		
+			for _, pane in vape.Settings do
+				pane.Object.Visible = false
+			end
+			overlays.Shadow.Visible = false
+		
+			if isOpen then
+				window.Visible = false
+				return
+			end
+		
+			window.Visible = true
+			if name == 'Settings' then
+				settingspane.Object.Visible = true
+			else
+				overlays:Open()
+			end
+		end
+		
+		settingspane.Object:GetPropertyChangedSignal('Visible'):Connect(function()
+			if vape.ThreadFix then
+				setthreadidentity(8)
+			end
+		
+			component:HideWhenIdle()
 		end)
 		
 		discord.MouseEnter:Connect(function()
@@ -4961,6 +5248,17 @@ components = {
 		button.MouseButton1Click:Connect(function()
 			component:Toggle()
 		end)
+		
+		if props.Window and vape.Dock then
+			vape.Dock:Add(props.Name, props.DockIcon or props.Icon, props.DockSize or props.Size, function()
+				-- the search bar can reveal a window without toggling its button
+				if props.Window.Visible and not component.Enabled then
+					props.Window.Visible = false
+				else
+					component:Toggle()
+				end
+			end, props.Window)
+		end
 		
 		api.Buttons[props.Name] = component
 		
@@ -6713,14 +7011,7 @@ components = {
 		end)
 		
 		button.MouseButton1Click:Connect(function()
-			shadow.Visible = true
-			tween:Tween(shadow, uipallet.Tween, {
-				BackgroundTransparency = 0.5
-			})
-		
-			tween:Tween(window, uipallet.Tween, {
-				Position = UDim2.new(0, 0, 1, -(window.Size.Y.Offset))
-			})
+			component:Open()
 		end)
 		
 		close.MouseButton1Click:Connect(function()
@@ -6758,6 +7049,27 @@ components = {
 		
 			window.Size = UDim2.fromOffset(220, math.min(37 + windowlist.AbsoluteContentSize.Y / scale.Scale, 605))
 			childrentoggle.Size = UDim2.fromOffset(220, window.Size.Y.Offset - 5)
+		end)
+		
+		component.Shadow = shadow
+		
+		function component:Open()
+			shadow.Visible = true
+			tween:Tween(shadow, uipallet.Tween, {
+				BackgroundTransparency = 0.5
+			})
+		
+			tween:Tween(window, uipallet.Tween, {
+				Position = UDim2.new(0, 0, 1, -(window.Size.Y.Offset))
+			})
+		end
+		
+		shadow:GetPropertyChangedSignal('Visible'):Connect(function()
+			if vape.ThreadFix then
+				setthreadidentity(8)
+			end
+		
+			vape.Categories.Main:HideWhenIdle()
 		end)
 		
 		vape.Overlays = component
