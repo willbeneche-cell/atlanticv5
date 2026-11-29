@@ -14,7 +14,7 @@ end
 local function downloadFile(path, func)
 	if not isfile(path) then
 		local suc, res = pcall(function()
-			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/'..select(1, path:gsub('newvape/', '')), true)
+			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/'..select(1, path:gsub('atlanticv5/', '')), true)
 		end)
 		if not suc or res == '404: Not Found' then
 			error(res)
@@ -56,7 +56,7 @@ local entitylib = vape.Libraries.entity
 local targetinfo = vape.Libraries.targetinfo
 local sessioninfo = vape.Libraries.sessioninfo
 local whitelist = vape.Libraries.whitelist
-local drawingactor = loadstring(downloadFile('newvape/libraries/drawing.lua'), 'drawing')(...)
+local drawingactor = loadstring(downloadFile('atlanticv5/libraries/drawing.lua'), 'drawing')(...)
 local redline = {Teams = {}}
 local starttime = os.clock()
 local TargetStrafeVector
@@ -151,7 +151,7 @@ local function notif(...)
 end
 
 local function warningRoutine(hash)
-	local path = 'newvape/profiles/agreementhash.txt'
+	local path = 'atlanticv5/profiles/agreementhash.txt'
 	if (isfile(path) and readfile(path) or '') ~= hash then
 		local box = Instance.new('TextLabel')
 		box.Size = UDim2.fromScale(1, 1)
@@ -193,7 +193,7 @@ if not select(1, ...) then
 
 		task.spawn(function()
 			repeat task.wait() until not shared.vape
-			local executionString = "loadfile('newvape/main.lua')("..drawingactor..")"
+			local executionString = "loadfile('atlanticv5/main.lua')("..drawingactor..")"
 			for i, v in shared do
 				if type(v) == 'string' then
 					executionString = string.format("shared.%s = '%s'", i, v)..'\n'..executionString

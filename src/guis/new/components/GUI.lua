@@ -20,7 +20,7 @@ sheen.Rotation = 90
 sheen.Parent = window
 local logo = Instance.new('ImageLabel')
 logo.BackgroundTransparency = 1
-logo.Image = getvapeasset('newvape/assets/new/atlanticmini.png')
+logo.Image = getvapeasset('atlanticv5/assets/new/atlanticmini.png')
 logo.Name = 'VapeLogo'
 logo.Position = UDim2.fromOffset(12, 13)
 logo.Size = UDim2.fromOffset(112, 11)
@@ -73,7 +73,7 @@ addCorner(settingsbutton, UDim.new(1, 0))
 addTooltip(settingsbutton, 'Open settings')
 local settingsicon = Instance.new('ImageLabel')
 settingsicon.BackgroundTransparency = 1
-settingsicon.Image = getvapeasset('newvape/assets/new/settings.png')
+settingsicon.Image = getvapeasset('atlanticv5/assets/new/settings.png')
 settingsicon.ImageColor3 = color.Light(uipallet.Main, 0.37)
 settingsicon.Position = UDim2.fromOffset(15, 12)
 settingsicon.Size = UDim2.fromOffset(14, 14)
@@ -81,7 +81,7 @@ settingsicon.Parent = settingsbutton
 local discord = Instance.new('ImageButton')
 discord.AutoButtonColor = false
 discord.BackgroundTransparency = 1
-discord.Image = getvapeasset('newvape/assets/new/discord.png')
+discord.Image = getvapeasset('atlanticv5/assets/new/discord.png')
 discord.ImageColor3 = color.Light(uipallet.Main, 0.37)
 discord.Position = UDim2.new(1, -56, 0, 11)
 discord.Size = UDim2.fromOffset(16, 16)

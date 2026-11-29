@@ -116,67 +116,67 @@ end
 
 do
 	local vapeAssets = {
-		['newvape/assets/new/add.png'] = 'rbxassetid://121642387707174',
-		['newvape/assets/new/aim.png'] = 'rbxassetid://122207028123421',
-		['newvape/assets/new/allowedicon.png'] = 'rbxassetid://112336790299036',
-		['newvape/assets/new/allowediconmini.png'] = 'rbxassetid://90142384730147',
-		['newvape/assets/new/back.png'] = 'rbxassetid://80523803497740',
-		['newvape/assets/new/backmini.png'] = 'rbxassetid://85859225495272',
-		['newvape/assets/new/bind.png'] = 'rbxassetid://81399857677684',
-		['newvape/assets/new/bindbkg.png'] = 'rbxassetid://101996225428926',
-		['newvape/assets/new/blatant.png'] = 'rbxassetid://126929923309265',
-		['newvape/assets/new/blur.png'] = 'rbxassetid://79246816170155',
-		['newvape/assets/new/blurnoti.png'] = 'rbxassetid://124705876663719',
-		['newvape/assets/new/close.png'] = 'rbxassetid://121816018671466',
-		['newvape/assets/new/closemini.png'] = 'rbxassetid://108320409341289',
-		['newvape/assets/new/closetiny.png'] = 'rbxassetid://71393233149714',
-		['newvape/assets/new/colorpreview.png'] = 'rbxassetid://140438628568318',
-		['newvape/assets/new/combat.png'] = 'rbxassetid://94762732349053',
-		['newvape/assets/new/customtheme.png'] = 'rbxassetid://91756736022800',
-		['newvape/assets/new/discord.png'] = 'rbxassetid://99871463341003',
-		['newvape/assets/new/downexpand.png'] = 'rbxassetid://94197751291504',
-		['newvape/assets/new/downexpandslider.png'] = 'rbxassetid://90289944682645',
-		['newvape/assets/new/edit.png'] = 'rbxassetid://105801951237137',
-		['newvape/assets/new/editlarge.png'] = 'rbxassetid://119233876755282',
-		['newvape/assets/new/expandarrow.png'] = 'rbxassetid://86360332526471',
-		['newvape/assets/new/friends.png'] = 'rbxassetid://92957214042038',
-		['newvape/assets/new/inventory.png'] = 'rbxassetid://93264756888499',
-		['newvape/assets/new/legit_mode_icon.png'] = 'rbxassetid://102858626075156',
-		['newvape/assets/new/legit_switch.png'] = 'rbxassetid://127508881124779',
-		['newvape/assets/new/min.png'] = 'rbxassetid://82175054487146',
-		['newvape/assets/new/noti_alert.png'] = 'rbxassetid://82356478726846',
-		['newvape/assets/new/noti_info.png'] = 'rbxassetid://102614825645099',
-		['newvape/assets/new/noti_warning.png'] = 'rbxassetid://119631730212167',
-		['newvape/assets/new/notification.png'] = 'rbxassetid://90300780458781',
-		['newvape/assets/new/npcs.png'] = 'rbxassetid://104434365485227',
-		['newvape/assets/new/overlaydots.png'] = 'rbxassetid://78012624671930',
-		['newvape/assets/new/overlays.png'] = 'rbxassetid://136535637407545',
-		['newvape/assets/new/overlayslarge.png'] = 'rbxassetid://127574141208160',
-		['newvape/assets/new/pin.png'] = 'rbxassetid://92459145800579',
-		['newvape/assets/new/players.png'] = 'rbxassetid://105137446428129',
-		['newvape/assets/new/profiles.png'] = 'rbxassetid://126051451865127',
-		['newvape/assets/new/radar.png'] = 'rbxassetid://97983828696086',
-		['newvape/assets/new/rainbow_1.png'] = 'rbxassetid://101329996188554',
-		['newvape/assets/new/rainbow_2.png'] = 'rbxassetid://72739074644654',
-		['newvape/assets/new/rainbow_3.png'] = 'rbxassetid://100716555253397',
-		['newvape/assets/new/rainbow_4.png'] = 'rbxassetid://133424174227092',
-		['newvape/assets/new/range.png'] = 'rbxassetid://107794917650053',
-		['newvape/assets/new/rangeindicator.png'] = 'rbxassetid://107038094175283',
-		['newvape/assets/new/render.png'] = 'rbxassetid://125472576898654',
-		['newvape/assets/new/search.png'] = 'rbxassetid://115611852955611',
-		['newvape/assets/new/settingdots.png'] = 'rbxassetid://130896840048276',
-		['newvape/assets/new/settings.png'] = 'rbxassetid://73820177347303',
-		['newvape/assets/new/settingsmini.png'] = 'rbxassetid://115732118290997',
-		['newvape/assets/new/targetinfo.png'] = 'rbxassetid://121604266095276',
-		['newvape/assets/new/textgui.png'] = 'rbxassetid://99438663817412',
-		['newvape/assets/new/theme.png'] = 'rbxassetid://111525258317113',
-		['newvape/assets/new/utility.png'] = 'rbxassetid://108303206513893',
-		['newvape/assets/new/vape.png'] = 'rbxassetid://92153855792786',
-		['newvape/assets/new/vapelogo.png'] = 'rbxassetid://126205920310261',
-		['newvape/assets/new/vapelogomini.png'] = 'rbxassetid://109041903452149',
-		['newvape/assets/new/v4.png'] = 'rbxassetid://102549752760489',
-		['newvape/assets/new/v4mini.png'] = 'rbxassetid://115213099001611',
-		['newvape/assets/new/world.png'] = 'rbxassetid://118917453153459'
+		['atlanticv5/assets/new/add.png'] = 'rbxassetid://121642387707174',
+		['atlanticv5/assets/new/aim.png'] = 'rbxassetid://122207028123421',
+		['atlanticv5/assets/new/allowedicon.png'] = 'rbxassetid://112336790299036',
+		['atlanticv5/assets/new/allowediconmini.png'] = 'rbxassetid://90142384730147',
+		['atlanticv5/assets/new/back.png'] = 'rbxassetid://80523803497740',
+		['atlanticv5/assets/new/backmini.png'] = 'rbxassetid://85859225495272',
+		['atlanticv5/assets/new/bind.png'] = 'rbxassetid://81399857677684',
+		['atlanticv5/assets/new/bindbkg.png'] = 'rbxassetid://101996225428926',
+		['atlanticv5/assets/new/blatant.png'] = 'rbxassetid://126929923309265',
+		['atlanticv5/assets/new/blur.png'] = 'rbxassetid://79246816170155',
+		['atlanticv5/assets/new/blurnoti.png'] = 'rbxassetid://124705876663719',
+		['atlanticv5/assets/new/close.png'] = 'rbxassetid://121816018671466',
+		['atlanticv5/assets/new/closemini.png'] = 'rbxassetid://108320409341289',
+		['atlanticv5/assets/new/closetiny.png'] = 'rbxassetid://71393233149714',
+		['atlanticv5/assets/new/colorpreview.png'] = 'rbxassetid://140438628568318',
+		['atlanticv5/assets/new/combat.png'] = 'rbxassetid://94762732349053',
+		['atlanticv5/assets/new/customtheme.png'] = 'rbxassetid://91756736022800',
+		['atlanticv5/assets/new/discord.png'] = 'rbxassetid://99871463341003',
+		['atlanticv5/assets/new/downexpand.png'] = 'rbxassetid://94197751291504',
+		['atlanticv5/assets/new/downexpandslider.png'] = 'rbxassetid://90289944682645',
+		['atlanticv5/assets/new/edit.png'] = 'rbxassetid://105801951237137',
+		['atlanticv5/assets/new/editlarge.png'] = 'rbxassetid://119233876755282',
+		['atlanticv5/assets/new/expandarrow.png'] = 'rbxassetid://86360332526471',
+		['atlanticv5/assets/new/friends.png'] = 'rbxassetid://92957214042038',
+		['atlanticv5/assets/new/inventory.png'] = 'rbxassetid://93264756888499',
+		['atlanticv5/assets/new/legit_mode_icon.png'] = 'rbxassetid://102858626075156',
+		['atlanticv5/assets/new/legit_switch.png'] = 'rbxassetid://127508881124779',
+		['atlanticv5/assets/new/min.png'] = 'rbxassetid://82175054487146',
+		['atlanticv5/assets/new/noti_alert.png'] = 'rbxassetid://82356478726846',
+		['atlanticv5/assets/new/noti_info.png'] = 'rbxassetid://102614825645099',
+		['atlanticv5/assets/new/noti_warning.png'] = 'rbxassetid://119631730212167',
+		['atlanticv5/assets/new/notification.png'] = 'rbxassetid://90300780458781',
+		['atlanticv5/assets/new/npcs.png'] = 'rbxassetid://104434365485227',
+		['atlanticv5/assets/new/overlaydots.png'] = 'rbxassetid://78012624671930',
+		['atlanticv5/assets/new/overlays.png'] = 'rbxassetid://136535637407545',
+		['atlanticv5/assets/new/overlayslarge.png'] = 'rbxassetid://127574141208160',
+		['atlanticv5/assets/new/pin.png'] = 'rbxassetid://92459145800579',
+		['atlanticv5/assets/new/players.png'] = 'rbxassetid://105137446428129',
+		['atlanticv5/assets/new/profiles.png'] = 'rbxassetid://126051451865127',
+		['atlanticv5/assets/new/radar.png'] = 'rbxassetid://97983828696086',
+		['atlanticv5/assets/new/rainbow_1.png'] = 'rbxassetid://101329996188554',
+		['atlanticv5/assets/new/rainbow_2.png'] = 'rbxassetid://72739074644654',
+		['atlanticv5/assets/new/rainbow_3.png'] = 'rbxassetid://100716555253397',
+		['atlanticv5/assets/new/rainbow_4.png'] = 'rbxassetid://133424174227092',
+		['atlanticv5/assets/new/range.png'] = 'rbxassetid://107794917650053',
+		['atlanticv5/assets/new/rangeindicator.png'] = 'rbxassetid://107038094175283',
+		['atlanticv5/assets/new/render.png'] = 'rbxassetid://125472576898654',
+		['atlanticv5/assets/new/search.png'] = 'rbxassetid://115611852955611',
+		['atlanticv5/assets/new/settingdots.png'] = 'rbxassetid://130896840048276',
+		['atlanticv5/assets/new/settings.png'] = 'rbxassetid://73820177347303',
+		['atlanticv5/assets/new/settingsmini.png'] = 'rbxassetid://115732118290997',
+		['atlanticv5/assets/new/targetinfo.png'] = 'rbxassetid://121604266095276',
+		['atlanticv5/assets/new/textgui.png'] = 'rbxassetid://99438663817412',
+		['atlanticv5/assets/new/theme.png'] = 'rbxassetid://111525258317113',
+		['atlanticv5/assets/new/utility.png'] = 'rbxassetid://108303206513893',
+		['atlanticv5/assets/new/vape.png'] = 'rbxassetid://92153855792786',
+		['atlanticv5/assets/new/vapelogo.png'] = 'rbxassetid://126205920310261',
+		['atlanticv5/assets/new/vapelogomini.png'] = 'rbxassetid://109041903452149',
+		['atlanticv5/assets/new/v4.png'] = 'rbxassetid://102549752760489',
+		['atlanticv5/assets/new/v4mini.png'] = 'rbxassetid://115213099001611',
+		['atlanticv5/assets/new/world.png'] = 'rbxassetid://118917453153459'
 	}
 
 	local function createDownloader(text)
@@ -198,209 +198,27 @@ do
 		end
 	end
 
+	local function isCached(path)
+		if not isfile(path) then return false end
+		local success, data = pcall(readfile, path)
+		return success and type(data) == 'string' and #data > 0
+	end
+
 	local function downloadFile(path, callback)
-		if not isfile(path) then
+		if not isCached(path) then
 			createDownloader(path)
 
 			local success, data = pcall(function()
-				return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/'..select(1, path:gsub('newvape/', '')), true)
+				return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/'..select(1, path:gsub('atlanticv5/', '')), true)
 			end)
 
-			if not success or data == '404: Not Found' then
+			if not success or type(data) ~= 'string' or data == '404: Not Found' then
 				error(data)
 			end
 
-			if path:find('.lua') then
-				data = '--This watermark is used to delete the file if its cached, remove it to make the file persist after vape updates.\n'..data
-			end
-
-			writefile(path, data)
-		end
-
-		return (callback or readfile)(path)
-	end
-
-	getvapeasset = not inputService.TouchEnabled and getcustomasset and function(path)
-		return downloadFile(path, getcustomasset)
-	end or function(path)
-		return vapeAssets[path] or ''
-	end
-end
-
---[[
-	Atlantic V5 motion helpers
-	Every animation in the interface goes through this table so the whole
-	GUI shares the same timing, and so players on weaker devices can turn
-	animations off from the GUI settings without losing functionality.
-]]
-
-motion = {
-	Enabled = true,
-	Presets = {
-		Snap = TweenInfo.new(0.08, Enum.EasingStyle.Linear),
-		Fast = TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-		Smooth = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-		Soft = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
-		Spring = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-	}
-}
-
-function motion:SetEnabled(enabled)
-	self.Enabled = enabled ~= false
-end
-
-function motion:IsEnabled()
-	return self.Enabled == true
-end
-
-function motion:Tween(obj, goal, preset)
-	if not obj then
-		return
-	end
-
-	if not self.Enabled then
-		for prop, value in goal do
-			obj[prop] = value
-		end
-
-		return
-	end
-
-	tween:Tween(obj, type(preset) == 'string' and (self.Presets[preset] or self.Presets.Smooth) or preset or self.Presets.Smooth, goal)
-end
-
--- A short scale pulse, used on toggles and buttons to give presses weight.
-function motion:Pop(obj, scale, preset)
-	if not obj or not self.Enabled then
-		return
-	end
-
-	local uiScale = obj:FindFirstChildOfClass('UIScale')
-	if not uiScale then
-		uiScale = Instance.new('UIScale')
-		uiScale.Name = 'MotionScale'
-		uiScale.Parent = obj
-	end
-
-	uiScale.Scale = scale or 1.015
-	self:Tween(uiScale, {
-		Scale = 1
-	}, preset or 'Spring')
-end
-
--- Slides a window into place from a small offset.
-function motion:Enter(obj, offset, delay)
-	if not obj or not self.Enabled then
-		return
-	end
-
-	local goal = obj.Position
-	obj.Position = UDim2.new(goal.X.Scale, goal.X.Offset, goal.Y.Scale, goal.Y.Offset + (offset or 8))
-
-	task.delay(delay or 0, function()
-		if obj.Parent then
-			self:Tween(obj, {
-				Position = goal
-			}, 'Soft')
-		end
-	end)
-end
-
-
-
-local tween = setmetatable({}, {
-	__index = function()
-		return {}
-	end
-})
-
-do
-	function tween:Tween(obj, info, goal, index)
-		index = self[index or 'tweens']
-		if index[obj] then
-			index[obj]:Cancel()
-			index[obj] = nil
-		end
-
-		if obj.Parent and (obj:IsA('UIStroke') or obj.Visible) then
-			index[obj] = tweenService:Create(obj, info, goal)
-			index[obj].Completed:Once(function()
-				if index then
-					index[obj] = nil
-					index = nil
-				end
-			end)
-
-			index[obj]:Play()
-		else
-			for prop, value in goal do
-				obj[prop] = value
-			end
-		end
-	end
-
-	function tween:Cancel(obj, index)
-		index = self[index or 'tweens']
-
-		if index[obj] then
-			index[obj]:Cancel()
-			index[obj] = nil
-		end
-	end
-end
-
---[[
-	Atlantic V5 design tokens
-	A slightly cooler, deeper take on the classic light palette:
-	same layout, same components, cleaner contrast and a softer edge.
-]]
-
-local function makeFont(family, weight, style)
-	local success, font = pcall(function()
-		return Font.new(family, weight, style)
-	end)
-
-	return success and font or Font.fromEnum(Enum.Font.Arial, weight)
-end
-
-uipallet = {
-	Main = Color3.fromRGB(228, 231, 238),
-	Text = Color3.fromRGB(32, 36, 45),
-	Border = Color3.fromRGB(255, 255, 255),
-	Font = makeFont('rbxasset://fonts/families/GothamSSm.json'),
-	FontSemiBold = makeFont('rbxasset://fonts/families/GothamSSm.json', Enum.FontWeight.SemiBold),
-	FontBold = makeFont('rbxasset://fonts/families/GothamSSm.json', Enum.FontWeight.Bold),
-	FontBoldItalic = makeFont('rbxasset://fonts/families/GothamSSm.json', Enum.FontWeight.Bold, Enum.FontStyle.Italic),
-	Corner = UDim.new(0, 7),
-	Tween = TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-}
-
-do
-	local data = isfile('newvape/profiles/color.txt') and loadJson('newvape/profiles/color.txt')
-	if data then
-		uipallet.Main = data.Main and Color3.fromRGB(unpack(data.Main)) or uipallet.Main
-		uipallet.Text = data.Text and Color3.fromRGB(unpack(data.Text)) or uipallet.Text
-		uipallet.Font = data.Font and makeFont(
-			data.Font:find('rbxasset') and data.Font
-			or string.format('rbxasset://fonts/families/%s.json', data.Font)
-		) or uipallet.Font
-		uipallet.FontSemiBold = makeFont(uipallet.Font.Family, Enum.FontWeight.SemiBold)
-		uipallet.FontBold = makeFont(uipallet.Font.Family, Enum.FontWeight.Bold)
-		uipallet.FontBoldItalic = makeFont(uipallet.Font.Family, Enum.FontWeight.Bold, Enum.FontStyle.Italic)
-	end
-
-	fontsize.Font = uipallet.Font
-end
-
-
-vape.Libraries = {
-	color = color,
-	getfontbounds = getfontbounds,
-	getvapeasset = getvapeasset,
-	motion = motion,
-	tween = tween,
-	uipallet = uipallet,
-}
+			-- Never cache an error page as if it were an image, it would make the
+			-- asset fail forever since cached files are not downloaded again.
+			if path:find('%.png
 
 local function addBlur(parent, notif, old)
 	local blur
@@ -410,7 +228,7 @@ local function addBlur(parent, notif, old)
 		blur.Size = UDim2.new(1, 89, 1, 52)
 		blur.Position = UDim2.fromOffset(-48, -31)
 		blur.BackgroundTransparency = 1
-		blur.Image = getvapeasset('newvape/assets/new/'..(notif and 'blurnoti' or 'blur')..'.png')
+		blur.Image = getvapeasset('atlanticv5/assets/new/'..(notif and 'blurnoti' or 'blur')..'.png')
 		blur.ScaleType = Enum.ScaleType.Slice
 		blur.SliceCenter = Rect.new(52, 31, 261, 502)
 		blur.Parent = parent
@@ -437,7 +255,7 @@ local function addCloseButton(parent, mini, offset)
 	close.AutoButtonColor = false
 	close.BackgroundColor3 = uipallet.Text
 	close.BackgroundTransparency = 1
-	close.Image = getvapeasset('newvape/assets/new/'..(mini and 'closemini' or 'close')..'.png')
+	close.Image = getvapeasset('atlanticv5/assets/new/'..(mini and 'closemini' or 'close')..'.png')
 	close.ImageColor3 = color.Light(uipallet.Text, 0.2)
 	close.ImageTransparency = 0.5
 	close.Name = 'Close'
@@ -693,7 +511,7 @@ function vape:CreateNotification(title, text, duration, type)
 		local notification = Instance.new('ImageLabel')
 		notification.BackgroundTransparency = 1
 		notification.Position = UDim2.new(1, 0, 1, -(29 + (78 * index)))
-		notification.Image = getvapeasset('newvape/assets/new/notification.png')
+		notification.Image = getvapeasset('atlanticv5/assets/new/notification.png')
 		notification.ScaleType = Enum.ScaleType.Slice
 		notification.SliceCenter = Rect.new(7, 7, 9, 9)
 		notification.ZIndex = 5
@@ -712,7 +530,7 @@ function vape:CreateNotification(title, text, duration, type)
 		addCorner(accentbar, UDim.new(1, 0))
 		local iconshadow = Instance.new('ImageLabel')
 		iconshadow.BackgroundTransparency = 1
-		iconshadow.Image = getvapeasset('newvape/assets/new/noti_'..(type or 'info')..'.png')
+		iconshadow.Image = getvapeasset('atlanticv5/assets/new/noti_'..(type or 'info')..'.png')
 		iconshadow.ImageColor3 = Color3.new()
 		iconshadow.ImageTransparency = 0.5
 		iconshadow.Position = UDim2.fromOffset(-5, -8)
@@ -797,8 +615,8 @@ function vape:Load(skipgui, profile)
 	local canSave = true
 	local toggleCount = 0
 
-	if isfile('newvape/profiles/'..game.GameId..'.gui.txt') then
-		guiData = loadJson('newvape/profiles/'..game.GameId..'.gui.txt')
+	if isfile('atlanticv5/profiles/'..game.GameId..'.gui.txt') then
+		guiData = loadJson('atlanticv5/profiles/'..game.GameId..'.gui.txt')
 		if not guiData then
 			guiData = {Categories = {}}
 			self:CreateNotification('Atlantic', 'Failed to load GUI settings.', 10, 'alert')
@@ -829,8 +647,8 @@ function vape:Load(skipgui, profile)
 		self.Categories.Profiles:ChangeValue('default', true)
 	end
 
-	if isfile('newvape/profiles/'..self.Profile..self.Place..'.txt') then
-		local mainData = loadJson('newvape/profiles/'..self.Profile..self.Place..'.txt')
+	if isfile('atlanticv5/profiles/'..self.Profile..self.Place..'.txt') then
+		local mainData = loadJson('atlanticv5/profiles/'..self.Profile..self.Place..'.txt')
 		if not mainData then
 			mainData = {Categories = {}, Modules = {}, Legit = {}}
 			self:CreateNotification('Atlantic', 'Failed to load '..self.Profile..' profile.', 10, 'alert')
@@ -892,7 +710,7 @@ function vape:Load(skipgui, profile)
 		button.Parent = gui
 		local image = Instance.new('ImageLabel')
 		image.BackgroundTransparency = 1
-		image.Image = getvapeasset('newvape/assets/new/vape.png')
+		image.Image = getvapeasset('atlanticv5/assets/new/vape.png')
 		image.Position = UDim2.fromOffset(6, 6)
 		image.Size = UDim2.fromOffset(20, 20)
 		image.Parent = button
@@ -993,32 +811,32 @@ function vape:LoadGUI()
 	
 	vape:CreateCategory({
 		Name = 'Combat',
-		Icon = getvapeasset('newvape/assets/new/combat.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/combat.png'),
 		Size = UDim2.fromOffset(13, 14)
 	})
 	vape:CreateCategory({
 		Name = 'Blatant',
-		Icon = getvapeasset('newvape/assets/new/blatant.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/blatant.png'),
 		Size = UDim2.fromOffset(14, 14)
 	})
 	vape:CreateCategory({
 		Name = 'Render',
-		Icon = getvapeasset('newvape/assets/new/render.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/render.png'),
 		Size = UDim2.fromOffset(15, 14)
 	})
 	vape:CreateCategory({
 		Name = 'Utility',
-		Icon = getvapeasset('newvape/assets/new/utility.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/utility.png'),
 		Size = UDim2.fromOffset(15, 14)
 	})
 	vape:CreateCategory({
 		Name = 'World',
-		Icon = getvapeasset('newvape/assets/new/world.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/world.png'),
 		Size = UDim2.fromOffset(14, 14)
 	})
 	vape:CreateCategory({
 		Name = 'Inventory',
-		Icon = getvapeasset('newvape/assets/new/inventory.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/inventory.png'),
 		Size = UDim2.fromOffset(15, 14)
 	})
 	vape.Categories.Main:CreateDivider({
@@ -1038,7 +856,7 @@ function vape:LoadGUI()
 	
 		friends = vape:CreateCategoryList({
 			Name = 'Friends',
-			Icon = getvapeasset('newvape/assets/new/friends.png'),
+			Icon = getvapeasset('atlanticv5/assets/new/friends.png'),
 			Size = UDim2.fromOffset(17, 16),
 			Placeholder = 'Roblox username',
 			Color = Color3.fromRGB(5, 134, 105),
@@ -1092,7 +910,7 @@ function vape:LoadGUI()
 	]]
 	vape:CreateCategoryList({
 		Name = 'Profiles',
-		Icon = getvapeasset('newvape/assets/new/profiles.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/profiles.png'),
 		Size = UDim2.fromOffset(17, 10),
 		Position = UDim2.fromOffset(12, 16),
 		Placeholder = 'Type name',
@@ -1105,7 +923,7 @@ function vape:LoadGUI()
 	local targets
 	targets = vape:CreateCategoryList({
 		Name = 'Targets',
-		Icon = getvapeasset('newvape/assets/new/friends.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/friends.png'),
 		Size = UDim2.fromOffset(17, 16),
 		Placeholder = 'Roblox username',
 		Player = true,
@@ -1196,15 +1014,15 @@ function vape:LoadGUI()
 		Name = 'Reset current profile',
 		Function = function()
 		vape.Save = function() end
-			if isfile('newvape/profiles/'..vape.Profile..vape.Place..'.txt') and delfile then
-				delfile('newvape/profiles/'..vape.Profile..vape.Place..'.txt')
+			if isfile('atlanticv5/profiles/'..vape.Profile..vape.Place..'.txt') and delfile then
+				delfile('atlanticv5/profiles/'..vape.Profile..vape.Place..'.txt')
 			end
 	
 			shared.vapereload = true
 			if shared.VapeDeveloper then
-				loadstring(readfile('newvape/loader.lua'), 'loader')()
+				loadstring(readfile('atlanticv5/loader.lua'), 'loader')()
 			else
-				loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/loader.lua', true))()
+				loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/loader.lua', true))()
 			end
 		end,
 		Tooltip = 'This will set your profile to the default settings of Vape'
@@ -1223,9 +1041,9 @@ function vape:LoadGUI()
 		Function = function()
 			shared.vapereload = true
 			if shared.VapeDeveloper then
-				loadstring(readfile('newvape/loader.lua'), 'loader')()
+				loadstring(readfile('atlanticv5/loader.lua'), 'loader')()
 			else
-				loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/loader.lua', true))()
+				loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/loader.lua', true))()
 			end
 		end,
 		Tooltip = 'Reloads vape for debugging purposes'
@@ -1362,12 +1180,12 @@ function vape:LoadGUI()
 		List = inputService.TouchEnabled and {'new', 'old'} or {'new', 'old', 'rise'},
 		Function = function(val, mouse)
 			if mouse then
-				writefile('newvape/profiles/gui.txt', val)
+				writefile('atlanticv5/profiles/gui.txt', val)
 				shared.vapereload = true
 				if shared.VapeDeveloper then
-					loadstring(readfile('newvape/loader.lua'), 'loader')()
+					loadstring(readfile('atlanticv5/loader.lua'), 'loader')()
 				else
-					loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/loader.lua', true))()
+					loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/loader.lua', true))()
 				end
 			end
 		end,
@@ -1522,7 +1340,7 @@ function vape:LoadGUI()
 		
 		TextGUI = vape:CreateOverlay({
 			Name = 'Text GUI',
-			Icon = getvapeasset('newvape/assets/new/textgui.png'),
+			Icon = getvapeasset('atlanticv5/assets/new/textgui.png'),
 			Size = UDim2.fromOffset(16, 12),
 			Position = UDim2.fromOffset(12, 14),
 			Function = function()
@@ -1715,7 +1533,7 @@ function vape:LoadGUI()
 		Logo.BackgroundColor3 = Color3.new()
 		Logo.BackgroundTransparency = 1
 		Logo.BorderSizePixel = 0
-		Logo.Image = getvapeasset('newvape/assets/new/vapelogo.png')
+		Logo.Image = getvapeasset('atlanticv5/assets/new/vapelogo.png')
 		Logo.Name = 'Logo'
 		Logo.Position = UDim2.new(1, -142, 0, 3)
 		Logo.Size = UDim2.fromOffset(81, 24)
@@ -1725,7 +1543,7 @@ function vape:LoadGUI()
 		LogoV4.BackgroundColor3 = Color3.new()
 		LogoV4.BackgroundTransparency = 1
 		LogoV4.BorderSizePixel = 0
-		LogoV4.Image = getvapeasset('newvape/assets/new/v4.png')
+		LogoV4.Image = getvapeasset('atlanticv5/assets/new/v4.png')
 		LogoV4.Name = 'Logo2'
 		LogoV4.Position = UDim2.new(1, -1, 0, 0)
 		LogoV4.Size = UDim2.fromOffset(35, 24)
@@ -2038,7 +1856,7 @@ function vape:LoadGUI()
 		
 		TargetInfoOverlay = vape:CreateOverlay({
 			Name = 'Target Info',
-			Icon = getvapeasset('newvape/assets/new/targetinfo.png'),
+			Icon = getvapeasset('atlanticv5/assets/new/targetinfo.png'),
 			Size = UDim2.fromOffset(14, 14),
 			Position = UDim2.fromOffset(12, 14),
 			CategorySize = 240,
@@ -2506,8 +2324,8 @@ function vape:Save(newProfile)
 		module:Save(mainData.Legit)
 	end
 
-	writefile('newvape/profiles/'..game.GameId..'.gui.txt', httpService:JSONEncode(guiData))
-	writefile('newvape/profiles/'..self.Profile..self.Place..'.txt', httpService:JSONEncode(mainData))
+	writefile('atlanticv5/profiles/'..game.GameId..'.gui.txt', httpService:JSONEncode(guiData))
+	writefile('atlanticv5/profiles/'..self.Profile..self.Place..'.txt', httpService:JSONEncode(mainData))
 end
 
 function vape:SaveOptions(obj)
@@ -2670,7 +2488,7 @@ components = {
 		end)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/bind.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/bind.png')
 		icon.ImageColor3 = color.Dark(uipallet.Text, 0.43)
 		icon.Name = 'Icon'
 		icon.Position = UDim2.new(0.5, -5, 0, 5)
@@ -2693,7 +2511,7 @@ components = {
 			if props.Cover then
 				cover = Instance.new('ImageLabel')
 				cover.BackgroundTransparency = 1
-				cover.Image = getvapeasset('newvape/assets/new/bindbkg.png')
+				cover.Image = getvapeasset('atlanticv5/assets/new/bindbkg.png')
 				cover.Name = 'Cover'
 				cover.ScaleType = Enum.ScaleType.Slice
 				cover.SliceCenter = Rect.new(0, 0, 141, 40)
@@ -2837,7 +2655,7 @@ components = {
 			self.Keys = table.clone(keys)
 		
 			if mouse then
-				icon.Image = getvapeasset('newvape/assets/new/edit.png')
+				icon.Image = getvapeasset('atlanticv5/assets/new/edit.png')
 		
 				if cover then
 					coverlabel.Text = #keys <= 0 and 'BIND REMOVED' or 'BOUND TO'
@@ -2891,7 +2709,7 @@ components = {
 		bind.MouseEnter:Connect(function()
 			label.Visible = false
 			icon.Visible = not label.Visible
-			icon.Image = getvapeasset(component.Binding and 'newvape/assets/new/close.png' or 'newvape/assets/new/edit.png')
+			icon.Image = getvapeasset(component.Binding and 'atlanticv5/assets/new/close.png' or 'atlanticv5/assets/new/edit.png')
 		
 			if not props.Cover or not api.Enabled then
 				icon.ImageColor3 = color.Dark(uipallet.Text, 0.16)
@@ -2901,7 +2719,7 @@ components = {
 		bind.MouseLeave:Connect(function()
 			label.Visible = #component.Keys > 0
 			icon.Visible = not label.Visible
-			icon.Image = getvapeasset(component.Binding and 'newvape/assets/new/close.png' or 'newvape/assets/new/bind.png')
+			icon.Image = getvapeasset(component.Binding and 'atlanticv5/assets/new/close.png' or 'atlanticv5/assets/new/bind.png')
 		
 			if not props.Cover or not api.Enabled then
 				icon.ImageColor3 = color.Dark(uipallet.Text, 0.43)
@@ -2934,7 +2752,7 @@ components = {
 			end
 		
 			component.Binding = true
-			icon.Image = getvapeasset('newvape/assets/new/close.png')
+			icon.Image = getvapeasset('atlanticv5/assets/new/close.png')
 			vape.Binding = component
 		end)
 		
@@ -3045,7 +2863,7 @@ components = {
 		addTooltip(pencilbutton, 'Edit hidden modules')
 		local pencil = Instance.new('ImageLabel')
 		pencil.BackgroundTransparency = 1
-		pencil.Image = getvapeasset('newvape/assets/new/editlarge.png')
+		pencil.Image = getvapeasset('atlanticv5/assets/new/editlarge.png')
 		pencil.ImageColor3 = Color3.fromRGB(140, 140, 140)
 		pencil.Size = UDim2.fromOffset(12, 12)
 		pencil.Position = UDim2.fromOffset(4, 14)
@@ -3058,7 +2876,7 @@ components = {
 		arrowbutton.Parent = window
 		local arrow = Instance.new('ImageLabel')
 		arrow.BackgroundTransparency = 1
-		arrow.Image = getvapeasset('newvape/assets/new/downexpand.png')
+		arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
 		arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
 		arrow.Size = UDim2.fromOffset(9, 4)
 		arrow.Position = UDim2.fromOffset(9, 18)
@@ -3327,7 +3145,7 @@ components = {
 		arrow.Size = UDim2.fromOffset(9, 4)
 		arrow.Position = UDim2.fromOffset(15, 20)
 		arrow.BackgroundTransparency = 1
-		arrow.Image = getvapeasset('newvape/assets/new/downexpand.png')
+		arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
 		arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
 		arrow.Rotation = 180
 		arrow.Parent = arrowbutton
@@ -3350,7 +3168,7 @@ components = {
 		local settings = Instance.new('ImageButton')
 		settings.AutoButtonColor = false
 		settings.BackgroundTransparency = 1
-		settings.Image = getvapeasset('newvape/assets/new/settings.png')
+		settings.Image = getvapeasset('atlanticv5/assets/new/settings.png')
 		settings.ImageColor3 = color.Dark(uipallet.Text, 0.43)
 		settings.Name = 'Settings'
 		settings.Position = UDim2.new(1, -56, 0, 15)
@@ -3419,7 +3237,7 @@ components = {
 		end
 		local addbutton = Instance.new('ImageButton')
 		addbutton.BackgroundTransparency = 1
-		addbutton.Image = getvapeasset('newvape/assets/new/add.png')
+		addbutton.Image = getvapeasset('atlanticv5/assets/new/add.png')
 		addbutton.ImageColor3 = props.Color
 		addbutton.ImageTransparency = 0.3
 		addbutton.Position = UDim2.new(1, -26, 0, 8)
@@ -3465,8 +3283,8 @@ components = {
 							profile.Bind:Destroy()
 							table.remove(self.List, index)
 		
-							if isfile('newvape/profiles/'..value..vape.Place..'.txt') and delfile then
-								delfile('newvape/profiles/'..value..vape.Place..'.txt')
+							if isfile('atlanticv5/profiles/'..value..vape.Place..'.txt') and delfile then
+								delfile('atlanticv5/profiles/'..value..vape.Place..'.txt')
 							end
 						end
 					else
@@ -3534,7 +3352,7 @@ components = {
 					dotsbutton.Parent = obj
 					local dots = Instance.new('ImageLabel')
 					dots.BackgroundTransparency = 1
-					dots.Image = getvapeasset('newvape/assets/new/settingdots.png')
+					dots.Image = getvapeasset('atlanticv5/assets/new/settingdots.png')
 					dots.ImageColor3 = color.Light(uipallet.Main, 0.37)
 					dots.Name = 'Dots'
 					dots.Position = UDim2.fromOffset(11, 9)
@@ -3630,7 +3448,7 @@ components = {
 					close.AutoButtonColor = false
 					close.BackgroundColor3 = Color3.new(1, 1, 1)
 					close.BackgroundTransparency = 1
-					close.Image = getvapeasset('newvape/assets/new/closetiny.png')
+					close.Image = getvapeasset('atlanticv5/assets/new/closetiny.png')
 					close.ImageColor3 = color.Light(uipallet.Text, 0.2)
 					close.ImageTransparency = 0.5
 					close.Position = UDim2.new(1, -27, 0, 8)
@@ -4071,7 +3889,7 @@ components = {
 		addCorner(knob, UDim.new(1, 0))
 		local preview = Instance.new('ImageButton')
 		preview.BackgroundTransparency = 1
-		preview.Image = getvapeasset('newvape/assets/new/colorpreview.png')
+		preview.Image = getvapeasset('atlanticv5/assets/new/colorpreview.png')
 		preview.ImageColor3 = Color3.fromHSV(component.Hue, component.Sat, component.Value)
 		preview.ImageTransparency = 1 - component.Opacity
 		preview.Position = UDim2.new(1, -22, 0, 10)
@@ -4085,7 +3903,7 @@ components = {
 		expand.Parent = colorslider
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/downexpandslider.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/downexpandslider.png')
 		icon.ImageColor3 = color.Dark(uipallet.Text, 0.43)
 		icon.Position = UDim2.fromOffset(4, 4)
 		icon.Size = UDim2.fromOffset(10, 5)
@@ -4098,18 +3916,18 @@ components = {
 		rainbow.Parent = colorslider
 		local ring1 = Instance.new('ImageLabel')
 		ring1.BackgroundTransparency = 1
-		ring1.Image = getvapeasset('newvape/assets/new/rainbow_1.png')
+		ring1.Image = getvapeasset('atlanticv5/assets/new/rainbow_1.png')
 		ring1.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		ring1.Size = UDim2.fromOffset(12, 12)
 		ring1.Parent = rainbow
 		local ring2 = Instance.fromExisting(ring1)
-		ring2.Image = getvapeasset('newvape/assets/new/rainbow_2.png')
+		ring2.Image = getvapeasset('atlanticv5/assets/new/rainbow_2.png')
 		ring2.Parent = rainbow
 		local ring3 = Instance.fromExisting(ring1)
-		ring3.Image = getvapeasset('newvape/assets/new/rainbow_3.png')
+		ring3.Image = getvapeasset('atlanticv5/assets/new/rainbow_3.png')
 		ring3.Parent = rainbow
 		local ring4 = Instance.fromExisting(ring1)
-		ring4.Image = getvapeasset('newvape/assets/new/rainbow_4.png')
+		ring4.Image = getvapeasset('atlanticv5/assets/new/rainbow_4.png')
 		ring4.Parent = rainbow
 		props.Function = props.Function or function() end
 		
@@ -4398,7 +4216,7 @@ components = {
 		addCorner(button, UDim.new(0, 6))
 		local arrow = Instance.new('ImageLabel')
 		arrow.BackgroundTransparency = 1
-		arrow.Image = getvapeasset('newvape/assets/new/expandarrow.png')
+		arrow.Image = getvapeasset('atlanticv5/assets/new/expandarrow.png')
 		arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
 		arrow.Position = UDim2.new(1, -17, 0, 11)
 		arrow.Rotation = 90
@@ -4589,7 +4407,7 @@ components = {
 		sheen.Parent = window
 		local logo = Instance.new('ImageLabel')
 		logo.BackgroundTransparency = 1
-		logo.Image = getvapeasset('newvape/assets/new/atlanticmini.png')
+		logo.Image = getvapeasset('atlanticv5/assets/new/atlanticmini.png')
 		logo.Name = 'VapeLogo'
 		logo.Position = UDim2.fromOffset(12, 13)
 		logo.Size = UDim2.fromOffset(112, 11)
@@ -4642,7 +4460,7 @@ components = {
 		addTooltip(settingsbutton, 'Open settings')
 		local settingsicon = Instance.new('ImageLabel')
 		settingsicon.BackgroundTransparency = 1
-		settingsicon.Image = getvapeasset('newvape/assets/new/settings.png')
+		settingsicon.Image = getvapeasset('atlanticv5/assets/new/settings.png')
 		settingsicon.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		settingsicon.Position = UDim2.fromOffset(15, 12)
 		settingsicon.Size = UDim2.fromOffset(14, 14)
@@ -4650,7 +4468,7 @@ components = {
 		local discord = Instance.new('ImageButton')
 		discord.AutoButtonColor = false
 		discord.BackgroundTransparency = 1
-		discord.Image = getvapeasset('newvape/assets/new/discord.png')
+		discord.Image = getvapeasset('atlanticv5/assets/new/discord.png')
 		discord.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		discord.Position = UDim2.new(1, -56, 0, 11)
 		discord.Size = UDim2.fromOffset(16, 16)
@@ -4872,7 +4690,7 @@ components = {
 		
 		local arrow = Instance.new('ImageLabel')
 		arrow.BackgroundTransparency = 1
-		arrow.Image = getvapeasset('newvape/assets/new/expandarrow.png')
+		arrow.Image = getvapeasset('atlanticv5/assets/new/expandarrow.png')
 		arrow.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		arrow.Name = 'Arrow'
 		arrow.Position = UDim2.new(1, -20, 0, 16)
@@ -5122,7 +4940,7 @@ components = {
 		end
 		local preview = Instance.new('ImageButton')
 		preview.BackgroundTransparency = 1
-		preview.Image = getvapeasset('newvape/assets/new/colorpreview.png')
+		preview.Image = getvapeasset('atlanticv5/assets/new/colorpreview.png')
 		preview.ImageColor3 = Color3.fromHSV(component.Hue, component.Sat, component.Value)
 		preview.Position = UDim2.new(1, -22, 0, 10)
 		preview.Size = UDim2.fromOffset(12, 12)
@@ -5146,7 +4964,7 @@ components = {
 		expand.Parent = slider
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/downexpandslider.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/downexpandslider.png')
 		icon.ImageColor3 = color.Dark(uipallet.Text, 0.43)
 		icon.Position = UDim2.fromOffset(4, 4)
 		icon.Size = UDim2.fromOffset(10, 5)
@@ -5159,22 +4977,22 @@ components = {
 		rainbow.Parent = slider
 		local ring1 = Instance.new('ImageLabel')
 		ring1.BackgroundTransparency = 1
-		ring1.Image = getvapeasset('newvape/assets/new/rainbow_1.png')
+		ring1.Image = getvapeasset('atlanticv5/assets/new/rainbow_1.png')
 		ring1.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		ring1.Size = UDim2.fromOffset(12, 12)
 		ring1.Parent = rainbow
 		local ring2 = Instance.fromExisting(ring1)
-		ring2.Image = getvapeasset('newvape/assets/new/rainbow_2.png')
+		ring2.Image = getvapeasset('atlanticv5/assets/new/rainbow_2.png')
 		ring2.Parent = rainbow
 		local ring3 = Instance.fromExisting(ring1)
-		ring3.Image = getvapeasset('newvape/assets/new/rainbow_3.png')
+		ring3.Image = getvapeasset('atlanticv5/assets/new/rainbow_3.png')
 		ring3.Parent = rainbow
 		local ring4 = Instance.fromExisting(ring1)
-		ring4.Image = getvapeasset('newvape/assets/new/rainbow_4.png')
+		ring4.Image = getvapeasset('atlanticv5/assets/new/rainbow_4.png')
 		ring4.Parent = rainbow
 		local knob = Instance.new('ImageLabel')
 		knob.BackgroundTransparency = 1
-		knob.Image = getvapeasset('newvape/assets/new/theme.png')
+		knob.Image = getvapeasset('atlanticv5/assets/new/theme.png')
 		knob.ImageColor3 = colors[4]
 		knob.Name = 'Knob'
 		knob.Position = UDim2.fromOffset(colorPositions[4] - 3, -5)
@@ -5197,8 +5015,8 @@ components = {
 			ColorSequenceKeypoint.new(1, Color3.fromHSV(component.Hue, component.Sat, 1))
 		}))
 		
-		local normalknob = getvapeasset('newvape/assets/new/theme.png')
-		local rainbowknob = getvapeasset('newvape/assets/new/customtheme.png')
+		local normalknob = getvapeasset('atlanticv5/assets/new/theme.png')
+		local rainbowknob = getvapeasset('atlanticv5/assets/new/customtheme.png')
 		local rainbowthread
 		local currentNotch
 		
@@ -5577,7 +5395,7 @@ components = {
 		dotsbutton.Parent = button
 		local dots = Instance.new('ImageLabel')
 		dots.BackgroundTransparency = 1
-		dots.Image = getvapeasset('newvape/assets/new/overlaydots.png')
+		dots.Image = getvapeasset('atlanticv5/assets/new/overlaydots.png')
 		dots.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		dots.Name = 'Dots'
 		dots.Position = UDim2.fromOffset(6, 6)
@@ -5617,7 +5435,7 @@ components = {
 		back.Size = UDim2.fromOffset(16, 16)
 		back.Position = UDim2.fromOffset(11, 13)
 		back.BackgroundTransparency = 1
-		back.Image = getvapeasset('newvape/assets/new/back.png')
+		back.Image = getvapeasset('atlanticv5/assets/new/back.png')
 		back.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		back.Parent = settingspane
 		addCorner(settingspane)
@@ -5856,14 +5674,14 @@ components = {
 		modal.Parent = window
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/legit_mode_icon.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/legit_mode_icon.png')
 		icon.ImageColor3 = uipallet.Text
 		icon.Position = UDim2.fromOffset(18, 11)
 		icon.Size = UDim2.fromOffset(16, 16)
 		icon.Parent = window
 		local close = Instance.new('ImageButton')
 		close.BackgroundTransparency = 1
-		close.Image = getvapeasset('newvape/assets/new/min.png')
+		close.Image = getvapeasset('atlanticv5/assets/new/min.png')
 		close.ImageColor3 = color.Light(uipallet.Main, 0.24)
 		close.Position = UDim2.new(1, -31, 0, 11)
 		close.Size = UDim2.fromOffset(16, 16)
@@ -5879,7 +5697,7 @@ components = {
 		stroke.Parent = holder
 		local searchicon = Instance.new('ImageLabel')
 		searchicon.BackgroundTransparency = 1
-		searchicon.Image = getvapeasset('newvape/assets/new/search.png')
+		searchicon.Image = getvapeasset('atlanticv5/assets/new/search.png')
 		searchicon.ImageColor3 = color.Light(uipallet.Main, 0.42)
 		searchicon.Position = UDim2.new(1, -25, 0, 9)
 		searchicon.Size = UDim2.fromOffset(12, 12)
@@ -6044,7 +5862,7 @@ components = {
 		dotsbutton.Parent = button
 		local dots = Instance.new('ImageLabel')
 		dots.BackgroundTransparency = 1
-		dots.Image = getvapeasset('newvape/assets/new/settingdots.png')
+		dots.Image = getvapeasset('atlanticv5/assets/new/settingdots.png')
 		dots.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		dots.Name = 'Dots'
 		dots.Position = UDim2.fromOffset(4, 12)
@@ -6418,7 +6236,7 @@ components = {
 		pin.Position = UDim2.new(1, -37, 0, 14)
 		pin.BackgroundTransparency = 1
 		pin.AutoButtonColor = false
-		pin.Image = getvapeasset('newvape/assets/new/pin.png')
+		pin.Image = getvapeasset('atlanticv5/assets/new/pin.png')
 		pin.ImageColor3 = color.Dark(uipallet.Text, 0.43)
 		pin.Parent = window
 		local dotsbutton = Instance.new('TextButton')
@@ -6430,7 +6248,7 @@ components = {
 		dotsbutton.Parent = window
 		local dots = Instance.new('ImageLabel')
 		dots.BackgroundTransparency = 1
-		dots.Image = getvapeasset('newvape/assets/new/overlaydots.png')
+		dots.Image = getvapeasset('atlanticv5/assets/new/overlaydots.png')
 		dots.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		dots.Position = UDim2.fromOffset(5, 15)
 		dots.Size = UDim2.fromOffset(2, 12)
@@ -6614,7 +6432,7 @@ components = {
 		local button = Instance.new('ImageButton')
 		button.AutoButtonColor = false
 		button.BackgroundTransparency = 1
-		button.Image = getvapeasset('newvape/assets/new/overlays.png')
+		button.Image = getvapeasset('atlanticv5/assets/new/overlays.png')
 		button.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		button.Position = UDim2.new(1, -34, 0, 7)
 		button.Size = UDim2.fromOffset(24, 24)
@@ -6640,7 +6458,7 @@ components = {
 		addCorner(window)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/overlayslarge.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/overlayslarge.png')
 		icon.ImageColor3 = uipallet.Text
 		icon.Position = UDim2.fromOffset(10, 13)
 		icon.Size = UDim2.fromOffset(14, 12)
@@ -6824,7 +6642,7 @@ components = {
 		local knobknob = Instance.new('ImageLabel')
 		knobknob.AnchorPoint = Vector2.new(0.5, 0.5)
 		knobknob.BackgroundTransparency = 1
-		knobknob.Image = getvapeasset('newvape/assets/new/range.png')
+		knobknob.Image = getvapeasset('atlanticv5/assets/new/range.png')
 		knobknob.ImageColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 		knobknob.Position = UDim2.fromScale(0.5, 0.5)
 		knobknob.Size = UDim2.fromOffset(9, 16)
@@ -6836,7 +6654,7 @@ components = {
 		knobmaxknob.Rotation = 180
 		local arrow = Instance.new('ImageLabel')
 		arrow.BackgroundTransparency = 1
-		arrow.Image = getvapeasset('newvape/assets/new/rangeindicator.png')
+		arrow.Image = getvapeasset('atlanticv5/assets/new/rangeindicator.png')
 		arrow.ImageColor3 = color.Light(uipallet.Main, 0.14)
 		arrow.Position = UDim2.new(1, -56, 0, 10)
 		arrow.Size = UDim2.fromOffset(12, 6)
@@ -7003,14 +6821,14 @@ components = {
 		addCorner(search)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/search.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/search.png')
 		icon.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		icon.Position = UDim2.new(1, -25, 0, 11)
 		icon.Size = UDim2.fromOffset(14, 14)
 		icon.Parent = search
 		local legiticon = Instance.new('ImageButton')
 		legiticon.BackgroundTransparency = 1
-		legiticon.Image = getvapeasset('newvape/assets/new/legit_switch.png')
+		legiticon.Image = getvapeasset('atlanticv5/assets/new/legit_switch.png')
 		legiticon.Name = 'Legit'
 		legiticon.Position = UDim2.fromOffset(8, 11)
 		legiticon.Size = UDim2.fromOffset(29, 16)
@@ -7184,7 +7002,7 @@ components = {
 		local close = addCloseButton(pane, true)
 		local back = Instance.new('ImageButton')
 		back.BackgroundTransparency = 1
-		back.Image = getvapeasset('newvape/assets/new/backmini.png')
+		back.Image = getvapeasset('atlanticv5/assets/new/backmini.png')
 		back.ImageColor3 = color.Light(uipallet.Main, 0.37)
 		back.Position = UDim2.fromOffset(12, 14)
 		back.Size = UDim2.fromOffset(14, 14)
@@ -7216,7 +7034,7 @@ components = {
 			versionlabel.Position = UDim2.new(0, 0, 1, -16)
 			versionlabel.Size = UDim2.new(1, 0, 0, 16)
 			versionlabel.Text = 'Atlantic '..vape.Version..' '..(
-				isfile('newvape/profiles/commit.txt') and readfile('newvape/profiles/commit.txt'):sub(1, 6) or ''
+				isfile('atlanticv5/profiles/commit.txt') and readfile('atlanticv5/profiles/commit.txt'):sub(1, 6) or ''
 			)..' '
 			versionlabel.TextColor3 = color.Dark(uipallet.Text, 0.43)
 			versionlabel.TextSize = 10
@@ -7523,7 +7341,7 @@ components = {
 		addCorner(targetswindow)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/aim.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/aim.png')
 		icon.Position = UDim2.fromOffset(10, 15)
 		icon.Size = UDim2.fromOffset(18, 12)
 		icon.Parent = targetswindow
@@ -7610,7 +7428,7 @@ components = {
 		
 		component.Players = components.TargetsButton({
 			Position = UDim2.fromOffset(11, 45),
-			Icon = getvapeasset('newvape/assets/new/players.png'),
+			Icon = getvapeasset('atlanticv5/assets/new/players.png'),
 			IconSize = UDim2.fromOffset(16, 16),
 			IconParent = iconholder,
 			Targets = component,
@@ -7620,7 +7438,7 @@ components = {
 		
 		component.NPCs = components.TargetsButton({
 			Position = UDim2.fromOffset(112, 45),
-			Icon = getvapeasset('newvape/assets/new/npcs.png'),
+			Icon = getvapeasset('atlanticv5/assets/new/npcs.png'),
 			IconSize = UDim2.fromOffset(12, 16),
 			IconParent = iconholder,
 			Targets = component,
@@ -7950,7 +7768,7 @@ components = {
 		button.Parent = holder
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/allowediconmini.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/allowediconmini.png')
 		icon.Position = UDim2.fromOffset(10, 14)
 		icon.Size = UDim2.fromOffset(14, 12)
 		icon.Parent = button
@@ -7992,7 +7810,7 @@ components = {
 		addCorner(textlistwindow)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
-		icon.Image = getvapeasset('newvape/assets/new/allowedicon.png')
+		icon.Image = getvapeasset('atlanticv5/assets/new/allowedicon.png')
 		icon.Position = UDim2.fromOffset(10, 13)
 		icon.Size = UDim2.fromOffset(19, 16)
 		icon.Parent = textlistwindow
@@ -8048,7 +7866,7 @@ components = {
 		end
 		local add = Instance.new('ImageButton')
 		add.BackgroundTransparency = 1
-		add.Image = getvapeasset('newvape/assets/new/add.png')
+		add.Image = getvapeasset('atlanticv5/assets/new/add.png')
 		add.ImageColor3 = props.Color
 		add.ImageTransparency = 0.3
 		add.Position = UDim2.new(1, -26, 0, 8)
@@ -8129,7 +7947,7 @@ components = {
 				close.AutoButtonColor = false
 				close.BackgroundColor3 = Color3.new(1, 1, 1)
 				close.BackgroundTransparency = 1
-				close.Image = getvapeasset('newvape/assets/new/closetiny.png')
+				close.Image = getvapeasset('atlanticv5/assets/new/closetiny.png')
 				close.ImageColor3 = color.Light(uipallet.Text, 0.2)
 				close.ImageTransparency = 0.5
 				close.Position = UDim2.new(1, -27, 0, 8)
@@ -8411,6 +8229,944 @@ components = {
 		return component
 	end,
 }
+
+vape.Components = setmetatable(components, {
+	__newindex = function(_, index, callback)
+		for _, module in vape.Modules do
+			rawset(module, 'Create'..index, function(_, props)
+				return callback(props, module.Children, module)
+			end)
+		end
+
+		if vape.Legit then
+			for _, module in vape.Legit.Modules do
+				rawset(module, 'Create'..index, function(_, props)
+					return callback(props, module.Children, module)
+				end)
+			end
+		end
+
+		rawset(components, index, callback)
+	end
+})
+
+vape:LoadGUI()
+
+return vape) and data:sub(1, 8) ~= '\137PNG\r\n\26\n' then
+				error('Failed to download '..path)
+			end
+
+			if path:find('.lua') then
+				data = '--This watermark is used to delete the file if its cached, remove it to make the file persist after vape updates.\n'..data
+			end
+
+			writefile(path, data)
+		end
+
+		return (callback or readfile)(path)
+	end
+
+	getvapeasset = not inputService.TouchEnabled and getcustomasset and function(path)
+		local success, asset = pcall(downloadFile, path, getcustomasset)
+		if success and type(asset) == 'string' and asset ~= '' then
+			return asset
+		end
+
+		return ''
+	end or function(path)
+		return vapeAssets[path] or ''
+	end
+end
+
+--[[
+	Atlantic V5 motion helpers
+	Every animation in the interface goes through this table so the whole
+	GUI shares the same timing, and so players on weaker devices can turn
+	animations off from the GUI settings without losing functionality.
+]]
+
+motion = {
+	Enabled = true,
+	Presets = {
+		Snap = TweenInfo.new(0.08, Enum.EasingStyle.Linear),
+		Fast = TweenInfo.new(0.12, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		Smooth = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		Soft = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out),
+		Spring = TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	}
+}
+
+function motion:SetEnabled(enabled)
+	self.Enabled = enabled ~= false
+end
+
+function motion:IsEnabled()
+	return self.Enabled == true
+end
+
+function motion:Tween(obj, goal, preset)
+	if not obj then
+		return
+	end
+
+	if not self.Enabled then
+		for prop, value in goal do
+			obj[prop] = value
+		end
+
+		return
+	end
+
+	tween:Tween(obj, type(preset) == 'string' and (self.Presets[preset] or self.Presets.Smooth) or preset or self.Presets.Smooth, goal)
+end
+
+-- A short scale pulse, used on toggles and buttons to give presses weight.
+function motion:Pop(obj, scale, preset)
+	if not obj or not self.Enabled then
+		return
+	end
+
+	local uiScale = obj:FindFirstChildOfClass('UIScale')
+	if not uiScale then
+		uiScale = Instance.new('UIScale')
+		uiScale.Name = 'MotionScale'
+		uiScale.Parent = obj
+	end
+
+	uiScale.Scale = scale or 1.015
+	self:Tween(uiScale, {
+		Scale = 1
+	}, preset or 'Spring')
+end
+
+-- Slides a window into place from a small offset.
+function motion:Enter(obj, offset, delay)
+	if not obj or not self.Enabled then
+		return
+	end
+
+	local goal = obj.Position
+	obj.Position = UDim2.new(goal.X.Scale, goal.X.Offset, goal.Y.Scale, goal.Y.Offset + (offset or 8))
+
+	task.delay(delay or 0, function()
+		if obj.Parent then
+			self:Tween(obj, {
+				Position = goal
+			}, 'Soft')
+		end
+	end)
+end
+
+
+
+local tween = setmetatable({}, {
+	__index = function()
+		return {}
+	end
+})
+
+do
+	function tween:Tween(obj, info, goal, index)
+		index = self[index or 'tweens']
+		if index[obj] then
+			index[obj]:Cancel()
+			index[obj] = nil
+		end
+
+		if obj.Parent and (obj:IsA('UIStroke') or obj.Visible) then
+			index[obj] = tweenService:Create(obj, info, goal)
+			index[obj].Completed:Once(function()
+				if index then
+					index[obj] = nil
+					index = nil
+				end
+			end)
+
+			index[obj]:Play()
+		else
+			for prop, value in goal do
+				obj[prop] = value
+			end
+		end
+	end
+
+	function tween:Cancel(obj, index)
+		index = self[index or 'tweens']
+
+		if index[obj] then
+			index[obj]:Cancel()
+			index[obj] = nil
+		end
+	end
+end
+
+--[[
+	Atlantic V5 design tokens
+	A slightly cooler, deeper take on the classic light palette:
+	same layout, same components, cleaner contrast and a softer edge.
+]]
+
+local function makeFont(family, weight, style)
+	local success, font = pcall(function()
+		return Font.new(family, weight, style)
+	end)
+
+	return success and font or Font.fromEnum(Enum.Font.Arial, weight)
+end
+
+uipallet = {
+	Main = Color3.fromRGB(228, 231, 238),
+	Text = Color3.fromRGB(32, 36, 45),
+	Border = Color3.fromRGB(255, 255, 255),
+	Font = makeFont('rbxasset://fonts/families/GothamSSm.json'),
+	FontSemiBold = makeFont('rbxasset://fonts/families/GothamSSm.json', Enum.FontWeight.SemiBold),
+	FontBold = makeFont('rbxasset://fonts/families/GothamSSm.json', Enum.FontWeight.Bold),
+	FontBoldItalic = makeFont('rbxasset://fonts/families/GothamSSm.json', Enum.FontWeight.Bold, Enum.FontStyle.Italic),
+	Corner = UDim.new(0, 7),
+	Tween = TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+}
+
+do
+	local data = isfile('atlanticv5/profiles/color.txt') and loadJson('atlanticv5/profiles/color.txt')
+	if data then
+		uipallet.Main = data.Main and Color3.fromRGB(unpack(data.Main)) or uipallet.Main
+		uipallet.Text = data.Text and Color3.fromRGB(unpack(data.Text)) or uipallet.Text
+		uipallet.Font = data.Font and makeFont(
+			data.Font:find('rbxasset') and data.Font
+			or string.format('rbxasset://fonts/families/%s.json', data.Font)
+		) or uipallet.Font
+		uipallet.FontSemiBold = makeFont(uipallet.Font.Family, Enum.FontWeight.SemiBold)
+		uipallet.FontBold = makeFont(uipallet.Font.Family, Enum.FontWeight.Bold)
+		uipallet.FontBoldItalic = makeFont(uipallet.Font.Family, Enum.FontWeight.Bold, Enum.FontStyle.Italic)
+	end
+
+	fontsize.Font = uipallet.Font
+end
+
+
+vape.Libraries = {
+	color = color,
+	getfontbounds = getfontbounds,
+	getvapeasset = getvapeasset,
+	motion = motion,
+	tween = tween,
+	uipallet = uipallet,
+}
+
+local function addBlur(parent, notif, old)
+	local blur
+	if old then
+		blur = Instance.new('ImageLabel')
+		blur.Name = 'Blur'
+		blur.Size = UDim2.new(1, 89, 1, 52)
+		blur.Position = UDim2.fromOffset(-48, -31)
+		blur.BackgroundTransparency = 1
+		blur.Image = getvapeasset('atlanticv5/assets/new/'..(notif and 'blurnoti' or 'blur')..'.png')
+		blur.ScaleType = Enum.ScaleType.Slice
+		blur.SliceCenter = Rect.new(52, 31, 261, 502)
+		blur.Parent = parent
+	else
+		blur = Instance.new('UIShadow')
+		blur.BlurRadius = UDim.new(0, 13)
+		blur.Transparency = 0.25
+		blur.Parent = parent
+	end
+
+	return blur
+end
+
+local function addCorner(parent, radius)
+	local corner = Instance.new('UICorner')
+	corner.CornerRadius = radius or uipallet.Corner
+	corner.Parent = parent
+
+	return corner
+end
+
+local function addCloseButton(parent, mini, offset)
+	local close = Instance.new('ImageButton')
+	close.AutoButtonColor = false
+	close.BackgroundColor3 = uipallet.Text
+	close.BackgroundTransparency = 1
+	close.Image = getvapeasset('atlanticv5/assets/new/'..(mini and 'closemini' or 'close')..'.png')
+	close.ImageColor3 = color.Light(uipallet.Text, 0.2)
+	close.ImageTransparency = 0.5
+	close.Name = 'Close'
+	close.Position = offset or (mini and UDim2.new(1, -28, 0, 11) or UDim2.new(1, -35, 0, 9))
+	close.Size = mini and UDim2.fromOffset(20, 20) or UDim2.fromOffset(24, 24)
+	close.Parent = parent
+	addCorner(close, UDim.new(1, 0))
+
+	close.MouseEnter:Connect(function()
+		close.ImageTransparency = 0.3
+		motion:Tween(close, {
+			BackgroundTransparency = 0.75
+		}, 'Fast')
+	end)
+
+	close.MouseLeave:Connect(function()
+		close.ImageTransparency = 0.5
+		motion:Tween(close, {
+			BackgroundTransparency = 1
+		}, 'Fast')
+	end)
+
+	return close
+end
+
+local function addDragHandler(gui, window)
+	gui.InputBegan:Connect(function(input)
+		if window and not window.Visible then return end
+
+		if
+			(input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch)
+			and (input.Position.Y - gui.AbsolutePosition.Y < 40 or window)
+		then
+			local dragPosition = Vector2.new(
+				gui.AbsolutePosition.X - input.Position.X,
+				gui.AbsolutePosition.Y - input.Position.Y + guiService:GetGuiInset().Y
+			) / scale.Scale
+
+			local releaseConnection
+			local moveConnection = inputService.InputChanged:Connect(function(newInput)
+				if newInput.UserInputType == (input.UserInputType == Enum.UserInputType.MouseButton1 and Enum.UserInputType.MouseMovement or Enum.UserInputType.Touch) then
+					local position = newInput.Position
+					if inputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+						dragPosition = (dragPosition // 3) * 3
+						position = (position // 3) * 3
+					end
+
+					gui.Position = UDim2.fromOffset((position.X / scale.Scale) + dragPosition.X, (position.Y / scale.Scale) + dragPosition.Y)
+				end
+			end)
+
+			releaseConnection = input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					moveConnection:Disconnect()
+					releaseConnection:Disconnect()
+				end
+			end)
+		end
+	end)
+end
+
+local function addMaid(obj)
+	obj.Connections = {}
+
+	function obj:Clean(callback)
+		if typeof(callback) == 'Instance' then
+			table.insert(self.Connections, {
+				Disconnect = function()
+					callback:ClearAllChildren()
+					callback:Destroy()
+				end
+			})
+		elseif type(callback) == 'thread' then
+			table.insert(self.Connections, {
+				Disconnect = function()
+					if coroutine.status(callback) ~= 'dead' then
+						task.cancel(callback)
+					end
+				end
+			})
+		elseif type(callback) == 'function' then
+			table.insert(self.Connections, {
+				Disconnect = callback
+			})
+		else
+			table.insert(self.Connections, callback)
+		end
+	end
+end
+
+local function addTooltip(gui, text, customText, visCheck)
+	if not text then return end
+
+	local function tooltipMoved(x, y)
+		if visCheck and visCheck() then
+			return
+		end
+
+		local isRight = x + 16 + tooltip.Size.X.Offset > (scale.Scale * 1920)
+		tooltip.Position = UDim2.fromOffset(
+			(isRight and x - (tooltip.Size.X.Offset * scale.Scale) - 16 or x + 16) / scale.Scale,
+			((y + 11) - (tooltip.Size.Y.Offset / 2)) / scale.Scale
+		)
+
+		tooltip.Visible = toolblur.Enabled
+	end
+
+	local function callback()
+		local newText = customText()
+		tooltip.Text = newText
+		local tooltipSize = getfontbounds(tooltip.ContentText, tooltip.TextSize, uipallet.Font)
+		tooltip.Size = UDim2.fromOffset(tooltipSize.X + 10, tooltipSize.Y + 10)
+	end
+
+	gui.MouseEnter:Connect(function(x, y)
+		if visCheck and visCheck() then
+			return
+		end
+
+		tooltip.Text = text
+		local tooltipSize = getfontbounds(tooltip.ContentText, tooltip.TextSize, uipallet.Font)
+		tooltip.Size = UDim2.fromOffset(tooltipSize.X + 10, tooltipSize.Y + 10)
+		tooltipMoved(x, y)
+
+		if customText then
+			vape.CurrentTooltip = callback
+			callback()
+		end
+	end)
+	gui.MouseMoved:Connect(tooltipMoved)
+	gui.MouseLeave:Connect(function()
+		if visCheck and visCheck() then
+			return
+		end
+
+		tooltip.Visible = false
+		vape.CurrentTooltip = nil
+	end)
+end
+
+local function createSignal()
+	local signal = {
+		Connections = {}
+	}
+
+	function signal:Connect(callback)
+		table.insert(self.Connections, callback)
+
+		return {
+			Disconnect = function()
+				local index = table.find(signal.Connections, callback)
+				if index then
+					table.remove(signal.Connections, index)
+				end
+			end
+		}
+	end
+
+	function signal:Fire(...)
+		for _, callback in self.Connections do
+			task.spawn(callback, ...)
+		end
+	end
+
+	return signal
+end
+
+local function checkKeybinds(compare, target, key)
+	if type(target) == 'table' then
+		if table.find(target, key) then
+			for _, key in target do
+				if not table.find(compare, key) then
+					return false
+				end
+			end
+
+			return true
+		end
+	end
+
+	return false
+end
+
+local function getPlayerFromText(text)
+	if text ~= '' then
+		for _, plr in playersService:GetPlayers() do
+			if plr.Name:sub(1, #text):lower() == text:lower() then
+				return plr.Name
+			end
+		end
+	end
+end
+
+local function getTableSize(dict)
+	local size = 0
+	for _ in dict do
+		size += 1
+	end
+
+	return size
+end
+
+local function loopClean(obj)
+	for index, value in obj do
+		if type(value) == 'table' then
+			loopClean(value)
+		end
+
+		obj[index] = nil
+	end
+end
+
+local function randomString()
+	local array = {}
+	for i = 1, math.random(10, 100) do
+		array[i] = string.char(math.random(32, 126))
+	end
+
+	return table.concat(array)
+end
+
+local function removeTags(text)
+	text = text:gsub('<br%s*/>', '\n')
+	return text:gsub('<[^<>]->', '')
+end
+
+function vape:BlurCheck()
+	if self.ThreadFix then
+		setthreadidentity(8)
+		runService:SetRobloxGuiFocused((clickgui.Visible or guiService:GetErrorType() ~= Enum.ConnectionError.OK) and self.Blur.Enabled)
+	end
+end
+
+function vape:CreateCategory(props)
+	return components.Category(props)
+end
+
+function vape:CreateCategoryList(props)
+	return components.CategoryList(props)
+end
+
+function vape:CreateNotification(title, text, duration, type)
+	if not self.Notifications.Enabled then
+		return
+	end
+
+	task.delay(0, function()
+		if self.ThreadFix then
+			setthreadidentity(8)
+		end
+
+		local index = #notifications:GetChildren() + 1
+		local notification = Instance.new('ImageLabel')
+		notification.BackgroundTransparency = 1
+		notification.Position = UDim2.new(1, 0, 1, -(29 + (78 * index)))
+		notification.Image = getvapeasset('atlanticv5/assets/new/notification.png')
+		notification.ScaleType = Enum.ScaleType.Slice
+		notification.SliceCenter = Rect.new(7, 7, 9, 9)
+		notification.ZIndex = 5
+		notification.Parent = notifications
+		addBlur(notification, true, true)
+		local accentbar = Instance.new('Frame')
+		accentbar.BackgroundColor3 =
+			type == 'alert' and Color3.fromRGB(250, 50, 56)
+			or type == 'warning' and Color3.fromRGB(236, 129, 44)
+			or Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+		accentbar.BorderSizePixel = 0
+		accentbar.Position = UDim2.new(0, 0, 0, 14)
+		accentbar.Size = UDim2.new(0, 2, 1, -28)
+		accentbar.ZIndex = 5
+		accentbar.Parent = notification
+		addCorner(accentbar, UDim.new(1, 0))
+		local iconshadow = Instance.new('ImageLabel')
+		iconshadow.BackgroundTransparency = 1
+		iconshadow.Image = getvapeasset('atlanticv5/assets/new/noti_'..(type or 'info')..'.png')
+		iconshadow.ImageColor3 = Color3.new()
+		iconshadow.ImageTransparency = 0.5
+		iconshadow.Position = UDim2.fromOffset(-5, -8)
+		iconshadow.Size = UDim2.fromOffset(60, 60)
+		iconshadow.ZIndex = 5
+		iconshadow.Parent = notification
+		local icon = iconshadow:Clone()
+		icon.ImageColor3 = Color3.new(1, 1, 1)
+		icon.ImageTransparency = 0
+		icon.Position = UDim2.fromOffset(-1, -1)
+		icon.Parent = iconshadow
+		motion:Pop(iconshadow, 1.12, 'Spring')
+		local label = Instance.new('TextLabel')
+		label.AutoLocalize = false
+		label.BackgroundTransparency = 1
+		label.FontFace = uipallet.FontSemiBold
+		label.Position = UDim2.fromOffset(46, 16)
+		label.RichText = true
+		label.Size = UDim2.new(1, -56, 0, 20)
+		label.Text = "<stroke joins='round' thickness='0.3' transparency='0.5'>"..title..'</stroke>'
+		label.TextColor3 = type == 'alert' and Color3.fromRGB(250, 50, 56) or Color3.new(1, 1, 1)
+		label.TextSize = 14
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.TextYAlignment = Enum.TextYAlignment.Top
+		label.ZIndex = 5
+		label.Parent = notification
+		local textshadow = Instance.fromExisting(label)
+		textshadow.FontFace = uipallet.Font
+		textshadow.Position = UDim2.fromOffset(47, 44)
+		textshadow.RichText = false
+		textshadow.Text = removeTags(text)
+		textshadow.TextColor3 = Color3.new()
+		textshadow.TextTransparency = 0.5
+		textshadow.Parent = notification
+		notification.Size = UDim2.fromOffset(math.max(getfontbounds(textshadow.Text, 14, uipallet.Font).X + 80, 266), 75)
+		local textlabel = Instance.fromExisting(textshadow)
+		textlabel.Position = UDim2.fromOffset(-1, -1)
+		textlabel.RichText = true
+		textlabel.Text = text
+		textlabel.TextColor3 = Color3.fromRGB(170, 170, 170)
+		textlabel.TextTransparency = 0
+		textlabel.Parent = textshadow
+		local progress = Instance.new('Frame')
+		progress.BackgroundColor3 = accentbar.BackgroundColor3
+		progress.BorderSizePixel = 0
+		progress.Position = UDim2.new(0, 3, 1, -4)
+		progress.Size = UDim2.new(1, -13, 0, 1)
+		progress.ZIndex = 5
+		progress.Parent = notification
+
+		if tween.Tween then
+			tween:Tween(notification, TweenInfo.new(0.38, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+				AnchorPoint = Vector2.new(1, 0)
+			}, 'tweenstwo')
+
+			tween:Tween(progress, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+				Size = UDim2.fromOffset(0, 1)
+			})
+		end
+
+		task.delay(duration, function()
+			if tween.Tween then
+				tween:Tween(notification, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+					AnchorPoint = Vector2.new(0, 0)
+				}, 'tweenstwo')
+			end
+
+			task.wait(0.2)
+			notification:ClearAllChildren()
+			notification:Destroy()
+		end)
+	end)
+end
+
+function vape:CreateOverlay(props)
+	return components.Overlay(props)
+end
+
+function vape:Load(skipgui, profile)
+	local guiData = {Categories = {}}
+	local oldProfile = self.Profile
+	local canSave = true
+	local toggleCount = 0
+
+	if isfile('atlanticv5/profiles/'..game.GameId..'.gui.txt') then
+		guiData = loadJson('atlanticv5/profiles/'..game.GameId..'.gui.txt')
+		if not guiData then
+			guiData = {Categories = {}}
+			self:CreateNotification('Atlantic', 'Failed to load GUI settings.', 10, 'alert')
+			canSave = false
+		end
+
+		if guiData.v ~= 1 then
+			guiData.Categories.Main = nil
+		end
+
+		self.Profile = profile or guiData.Profile or 'default'
+		if self.ProfileLabel then
+			self.ProfileLabel.Text = #self.Profile > 10 and self.Profile:sub(1, 10)..'...' or self.Profile
+			self.ProfileLabel.Size = UDim2.fromOffset(getfontbounds(self.ProfileLabel.Text, self.ProfileLabel.TextSize, self.ProfileLabel.Font).X + 16, 24)
+		end
+
+		if not skipgui then
+			for name, data in guiData.Categories do
+				local category = self.Categories[name]
+				if category then
+					category:Load(data)
+				end
+			end
+		end
+	end
+
+	if not self.Categories.Profiles:GetValue('default') then
+		self.Categories.Profiles:ChangeValue('default', true)
+	end
+
+	if isfile('atlanticv5/profiles/'..self.Profile..self.Place..'.txt') then
+		local mainData = loadJson('atlanticv5/profiles/'..self.Profile..self.Place..'.txt')
+		if not mainData then
+			mainData = {Categories = {}, Modules = {}, Legit = {}}
+			self:CreateNotification('Atlantic', 'Failed to load '..self.Profile..' profile.', 10, 'alert')
+			canSave = false
+		end
+
+		if mainData.v ~= 1 then
+			for _, data in mainData.Modules do
+				data.Bind = {Keys = data.Bind}
+				data.Visible = true
+			end
+		end
+
+		for name, data in mainData.Categories do
+			local category = self.Categories[name]
+			if category then
+				category:Load(data)
+			end
+		end
+
+		for name, data in mainData.Modules do
+			local module = self.Modules[name]
+			if module then
+				module:Load(data)
+				toggleCount += module.Enabled and 1 or 0
+			end
+		end
+
+		for name, data in mainData.Legit do
+			local module = self.Legit.Modules[name]
+			if module then
+				module:Load(data)
+			end
+		end
+
+		self:UpdateTextGUI(true)
+	else
+		self:Save()
+	end
+
+	if self.Profile ~= oldProfile and skipgui then
+		self:CreateNotification('Profile swap to <font color="#FFAA00">'..self.Profile..'</font>', toggleCount..' modules enabled', 3)
+	end
+
+	if self.Downloader then
+		self.Downloader:Destroy()
+		self.Downloader = nil
+	end
+
+	self.Loaded = canSave
+
+	if inputService.TouchEnabled and not skipgui then
+		local button = Instance.new('TextButton')
+		button.BackgroundColor3 = Color3.new()
+		button.BackgroundTransparency = 0.2
+		button.Position = UDim2.new(1, -90, 0, 4)
+		button.Size = UDim2.fromOffset(32, 32)
+		button.Text = ''
+		button.Parent = gui
+		local image = Instance.new('ImageLabel')
+		image.BackgroundTransparency = 1
+		image.Image = getvapeasset('atlanticv5/assets/new/vape.png')
+		image.Position = UDim2.fromOffset(6, 6)
+		image.Size = UDim2.fromOffset(20, 20)
+		image.Parent = button
+		addCorner(button, UDim.new(1, 0))
+
+		button.MouseButton1Click:Connect(function()
+			self.GUIBind.Triggered:Fire(true)
+		end)
+	end
+
+	return toggleData
+end
+
+function vape:LoadOptions(obj, data)
+	for name, componentData in data do
+		local component = obj.Options[name]
+
+		if component then
+			component:Load(componentData)
+		end
+	end
+end
+
+function vape:LoadGUI()
+--Init
+end
+
+function vape:Remove(obj)
+	local container = (self.Modules[obj] and self.Modules or self.Legit.Modules[obj] and self.Legit.Modules or self.Categories)
+	if container and container[obj] then
+		local component = container[obj]
+		local isModule = component.Type == 'Module'
+		if self.ThreadFix then
+			setthreadidentity(8)
+		end
+
+		if component.Destroy then
+			component:Destroy()
+		end
+
+		for _, child in {'Object', 'Children', 'Toggle', 'Button'} do
+			child = typeof(component[child]) == 'table' and component[child].Object or component[child]
+
+			if typeof(child) == 'Instance' then
+				child:Destroy()
+				child:ClearAllChildren()
+			end
+		end
+
+		loopClean(component)
+		container[obj] = nil
+
+		if isModule then
+			self:SortCategories()
+		end
+	end
+end
+
+function vape:Save(newProfile)
+	if not self.Loaded then
+		return
+	end
+
+	local guiData = {
+		Categories = {},
+		Profile = newProfile or self.Profile,
+		v = 1
+	}
+
+	local mainData = {
+		Modules = {},
+		Categories = {},
+		Legit = {},
+		v = 1
+	}
+
+	for name, category in self.Categories do
+		category:Save((category.Type == 'Overlay' and mainData or guiData).Categories)
+	end
+
+	for _, module in self.Modules do
+		module:Save(mainData.Modules)
+	end
+
+	for _, module in self.Legit.Modules do
+		module:Save(mainData.Legit)
+	end
+
+	writefile('atlanticv5/profiles/'..game.GameId..'.gui.txt', httpService:JSONEncode(guiData))
+	writefile('atlanticv5/profiles/'..self.Profile..self.Place..'.txt', httpService:JSONEncode(mainData))
+end
+
+function vape:SaveOptions(obj)
+	local data = {}
+	for _, component in obj.Options do
+		if not component.Save then
+			continue
+		end
+
+		component:Save(data)
+	end
+
+	return data
+end
+
+function vape:SortCategories()
+	local sorting = {}
+	for _, module in self.Modules do
+		sorting[module.Category] = sorting[module.Category] or {}
+		table.insert(sorting[module.Category], module.Name)
+	end
+
+	for _, sort in sorting do
+		table.sort(sort)
+
+		local index = 2
+		for _, name in sort do
+			self.Modules[name].Index = index / 2
+			self.Modules[name].Object.LayoutOrder = index
+			self.Modules[name].Children.LayoutOrder = index + 1
+			index += 2
+		end
+	end
+end
+
+function vape:Uninject()
+	self:Save()
+	self.Loaded = nil
+
+	for _, module in self.Modules do
+		if module.Enabled then
+			module:Toggle()
+		end
+	end
+
+	for _, module in self.Legit.Modules do
+		if module.Enabled then
+			module:Toggle()
+		end
+	end
+
+	for _, category in self.Categories do
+		if category.Type == 'Overlay' and category.Button.Enabled then
+			category.Button:Toggle()
+		end
+	end
+
+	for _, connection in self.Connections do
+		pcall(function()
+			connection:Disconnect()
+		end)
+	end
+
+	if self.ThreadFix then
+		setthreadidentity(8)
+		clickgui.Visible = false
+		self:BlurCheck()
+	end
+
+	gui:ClearAllChildren()
+	gui:Destroy()
+	table.clear(self.Connections)
+	table.clear(self.Libraries)
+	loopClean(self)
+
+	shared.vape = nil
+	shared.vapereload = nil
+	shared.VapeIndependent = nil
+end
+
+local guiUpdate
+function vape:UpdateGUI()
+	if guiUpdate then
+		return
+	end
+
+	guiUpdate = runService.RenderStepped:Once(function()
+		if vape.Loaded ~= nil then
+			vape:UpdateGUIQueue(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+		end
+
+		guiUpdate = nil
+	end)
+end
+
+function vape:UpdateGUIQueue(hue, sat, val)
+	if TextGUI.Button.Enabled then
+		TextGUI:UpdateColor(hue, sat, val, default)
+	end
+
+	if not clickgui.Visible and not vape.Legit.Window.Visible then return end
+	local isRainbow = vape.GUIColor.Rainbow and vape.RainbowMode.Value ~= 'Retro'
+
+	for name, component in vape.Categories do
+		component:Color(hue, sat, val, isRainbow)
+	end
+
+	for _, component in vape.Modules do
+		component:Color(hue, sat, val, isRainbow)
+	end
+
+	for _, component in vape.Overlays.Options do
+		if component.Color then
+			component:Color(hue, sat, val, isRainbow)
+		end
+	end
+
+	for _, pane in vape.Settings do
+		for _, component in pane.Options do
+			if component.Color then
+				component:Color(hue, sat, val, isRainbow)
+			end
+		end
+	end
+
+	if vape.Legit.Window.Visible then
+		for _, component in vape.Legit.Modules do
+			component:Color(hue, sat, val, isRainbow)
+		end
+	end
+end
+
+--Components
 
 vape.Components = setmetatable(components, {
 	__newindex = function(_, index, callback)

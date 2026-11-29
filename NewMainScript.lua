@@ -14,7 +14,7 @@ local buildFolder = 'dist'
 local assetVersion = '2'
 
 local function currentCommit()
-	local success, data = pcall(readfile, 'newvape/profiles/commit.txt')
+	local success, data = pcall(readfile, 'atlanticv5/profiles/commit.txt')
 	if success and type(data) == 'string' and #data >= 7 then
 		return (data:gsub('%s+', ''))
 	end
@@ -23,7 +23,7 @@ local function currentCommit()
 end
 
 local function compiledUrl(path)
-	return 'https://raw.githubusercontent.com/'..repo..'/'..currentCommit()..'/'..buildFolder..'/'..select(1, path:gsub('newvape/', ''))
+	return 'https://raw.githubusercontent.com/'..repo..'/'..currentCommit()..'/'..buildFolder..'/'..select(1, path:gsub('atlanticv5/', ''))
 end
 
 local function fetchCommit()
@@ -67,7 +67,7 @@ local function wipeFolder(path)
 	end
 end
 
-for _, folder in {'newvape', 'newvape/games', 'newvape/profiles', 'newvape/assets', 'newvape/libraries', 'newvape/guis'} do
+for _, folder in {'atlanticv5', 'atlanticv5/games', 'atlanticv5/profiles', 'atlanticv5/assets', 'atlanticv5/libraries', 'atlanticv5/guis'} do
 	if not isfolder(folder) then
 		makefolder(folder)
 	end
@@ -76,19 +76,19 @@ end
 if not shared.VapeDeveloper then
 	local commit = fetchCommit()
 
-	if commit == branch or (isfile('newvape/profiles/commit.txt') and (readfile('newvape/profiles/commit.txt'):gsub('%s+', '')) or '') ~= commit then
-		wipeFolder('newvape')
-		wipeFolder('newvape/games')
-		wipeFolder('newvape/guis')
-		wipeFolder('newvape/libraries')
+	if commit == branch or (isfile('atlanticv5/profiles/commit.txt') and (readfile('atlanticv5/profiles/commit.txt'):gsub('%s+', '')) or '') ~= commit then
+		wipeFolder('atlanticv5')
+		wipeFolder('atlanticv5/games')
+		wipeFolder('atlanticv5/guis')
+		wipeFolder('atlanticv5/libraries')
 	end
 
-	if (isfile('newvape/profiles/asset.txt') and readfile('newvape/profiles/asset.txt') or '') ~= assetVersion then
-		wipeFolder('newvape/assets')
+	if (isfile('atlanticv5/profiles/asset.txt') and readfile('atlanticv5/profiles/asset.txt') or '') ~= assetVersion then
+		wipeFolder('atlanticv5/assets')
 	end
 
-	writefile('newvape/profiles/asset.txt', assetVersion)
-	writefile('newvape/profiles/commit.txt', commit)
+	writefile('atlanticv5/profiles/asset.txt', assetVersion)
+	writefile('atlanticv5/profiles/commit.txt', commit)
 end
 
-return loadstring(downloadFile('newvape/main.lua'), 'main')()
+return loadstring(downloadFile('atlanticv5/main.lua'), 'main')()

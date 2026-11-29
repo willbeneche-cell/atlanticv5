@@ -15,7 +15,7 @@ end
 local function downloadFile(path, func)
 	if not isfile(path) then
 		local suc, res = pcall(function()
-			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/'..select(1, path:gsub('newvape/', '')), true)
+			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/'..select(1, path:gsub('atlanticv5/', '')), true)
 		end)
 		if not suc or res == '404: Not Found' then
 			error(res)
@@ -29,11 +29,11 @@ local function downloadFile(path, func)
 end
 
 vape.Place = 6872274481
-if isfile('newvape/games/'..vape.Place..'.lua') then
-	loadstring(readfile('newvape/games/'..vape.Place..'.lua'), 'bedwars')()
+if isfile('atlanticv5/games/'..vape.Place..'.lua') then
+	loadstring(readfile('atlanticv5/games/'..vape.Place..'.lua'), 'bedwars')()
 else
 	if not shared.VapeDeveloper then
-		local success, result = pcall(downloadFile, 'newvape/games/'..vape.Place..'.lua')
+		local success, result = pcall(downloadFile, 'atlanticv5/games/'..vape.Place..'.lua')
 		if success and result then
 			loadstring(result, 'bedwars')()
 		end

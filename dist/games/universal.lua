@@ -14,7 +14,7 @@ end
 local function downloadFile(path, func)
 	if not isfile(path) then
 		local suc, res = pcall(function()
-			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('newvape/profiles/commit.txt')..'/dist/'..select(1, path:gsub('newvape/', '')), true)
+			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/'..select(1, path:gsub('atlanticv5/', '')), true)
 		end)
 		if not suc or res == '404: Not Found' then
 			error(res)
@@ -71,7 +71,7 @@ local function addBlur(parent)
 	blur.Size = UDim2.new(1, 89, 1, 52)
 	blur.Position = UDim2.fromOffset(-48, -31)
 	blur.BackgroundTransparency = 1
-	blur.Image = getvapeasset('newvape/assets/new/blur.png')
+	blur.Image = getvapeasset('atlanticv5/assets/new/blur.png')
 	blur.ScaleType = Enum.ScaleType.Slice
 	blur.SliceCenter = Rect.new(52, 31, 261, 502)
 	blur.Parent = parent
@@ -233,9 +233,9 @@ local function motorMove(target, cf)
 	task.delay(0, part.Destroy, part)
 end
 
-local hash = loadstring(downloadFile('newvape/libraries/hash.lua'), 'hash')()
-local prediction = loadstring(downloadFile('newvape/libraries/prediction.lua'), 'prediction')()
-entitylib = loadstring(downloadFile('newvape/libraries/entity.lua'), 'entitylibrary')()
+local hash = loadstring(downloadFile('atlanticv5/libraries/hash.lua'), 'hash')()
+local prediction = loadstring(downloadFile('atlanticv5/libraries/prediction.lua'), 'prediction')()
+entitylib = loadstring(downloadFile('atlanticv5/libraries/entity.lua'), 'entitylibrary')()
 local whitelist = {
 	customtags = {},
 	tagcallback = {},
@@ -805,7 +805,7 @@ run(function()
 		if success then
 			return sendToast({
 				toastTitle = text,
-				iconImage = img or getvapeasset('newvape/assets/new/vape.png'),
+				iconImage = img or getvapeasset('atlanticv5/assets/new/vape.png'),
 				swipeUpDismiss = true,
 				onActivated = function() end
 			})
@@ -876,7 +876,7 @@ run(function()
 		iconframe.Parent = mainframe
 		local icon = Instance.new('ImageLabel')
 		icon.Size = UDim2.fromOffset(36, 36)
-		icon.Image = img or getvapeasset('newvape/assets/new/vape.png')
+		icon.Image = img or getvapeasset('atlanticv5/assets/new/vape.png')
 		icon.BackgroundTransparency = 1
 		icon.Parent = iconframe
 		constraint.MaxSize = Vector2.new(math.max(getfontbounds(text, 20, textlabel.FontFace).X + 80, 600), math.huge)
@@ -912,7 +912,7 @@ run(function()
 
 		if not first or self.textdata ~= self.olddata then
 			if not first then
-				self.olddata = isfile('newvape/profiles/whitelist.json') and readfile('newvape/profiles/whitelist.json') or nil
+				self.olddata = isfile('atlanticv5/profiles/whitelist.json') and readfile('atlanticv5/profiles/whitelist.json') or nil
 			end
 
 			local suc, res = pcall(function()
@@ -962,7 +962,7 @@ run(function()
 
 				self.olddata = self.textdata
 				pcall(function()
-					writefile('newvape/profiles/whitelist.json', self.textdata)
+					writefile('atlanticv5/profiles/whitelist.json', self.textdata)
 				end)
 			end
 
@@ -4133,7 +4133,7 @@ run(function()
 		arrow.BackgroundTransparency = 1
 		arrow.BorderSizePixel = 0
 		arrow.Visible = false
-		arrow.Image = getvapeasset('newvape/assets/new/arrow.png')
+		arrow.Image = getvapeasset('atlanticv5/assets/new/arrow.png')
 		arrow.ImageColor3 = entitylib.getEntityColor(entity) or Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
 		arrow.Parent = Folder
 		Reference[entity] = arrow
@@ -6124,7 +6124,7 @@ run(function()
 	
 	Radar = vape:CreateOverlay({
 		Name = 'Radar',
-		Icon = getvapeasset('newvape/assets/new/radar.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/radar.png'),
 		Size = UDim2.fromOffset(14, 14),
 		Position = UDim2.fromOffset(12, 13),
 		Function = function(callback)
@@ -6355,7 +6355,7 @@ run(function()
 	
 	SessionInfo = vape:CreateOverlay({
 		Name = 'Session Info',
-		Icon = getvapeasset('newvape/assets/new/textgui.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/textgui.png'),
 		Size = UDim2.fromOffset(16, 12),
 		Position = UDim2.fromOffset(12, 14),
 		Function = function(callback)
@@ -6582,7 +6582,7 @@ run(function()
 	
 	Spotify = vape:CreateOverlay({
 		Name = 'Spotify',
-		Icon = getvapeasset('newvape/assets/new/spotify.png'),
+		Icon = getvapeasset('atlanticv5/assets/new/spotify.png'),
 		Size = UDim2.fromOffset(16, 16),
 		Position = UDim2.fromOffset(12, 13),
 		Function = function(callback)
@@ -7118,17 +7118,17 @@ run(function()
 		end
 	
 		function SpotifyHandler:Start()
-			if not isfile('newvape/profiles/spotify.txt') then
+			if not isfile('atlanticv5/profiles/spotify.txt') then
 				notif('Spotify', 'Missing cookie! (dump sp_dc from the browser and write to profiles/spotify.txt)', 30, 'warning')
 				return
 			end
 	
 			self.Headers = {
-				Cookie = 'sp_dc='..readfile('newvape/profiles/spotify.txt'):gsub('[\r\n]+', '')..';',
+				Cookie = 'sp_dc='..readfile('atlanticv5/profiles/spotify.txt'):gsub('[\r\n]+', '')..';',
 				['User-Agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0'
 			}
 	
-			local data = isfile('newvape/profiles/spotifydata.txt') and httpService:JSONDecode(readfile('newvape/profiles/spotifydata.txt')) or {expireTime = 0}
+			local data = isfile('atlanticv5/profiles/spotifydata.txt') and httpService:JSONDecode(readfile('atlanticv5/profiles/spotifydata.txt')) or {expireTime = 0}
 			if data.expireTime > os.time() then
 				self.Data = data
 			else
@@ -7141,7 +7141,7 @@ run(function()
 	
 				if success then
 					notif('Spotify', 'Logged in!', 10, 'info')
-					writefile('newvape/profiles/spotifydata.txt', httpService:JSONEncode(data))
+					writefile('atlanticv5/profiles/spotifydata.txt', httpService:JSONEncode(data))
 					self.Data = data
 				else
 					notif('Spotify', data, 10, 'alert')

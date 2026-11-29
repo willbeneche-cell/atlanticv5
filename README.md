@@ -37,7 +37,7 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/willbeneche-cell/atla
 | `src/libraries` | Core libraries (entity, prediction, vm, hash, drawing) |
 | `dist/` | Compiled output served to the loader, rebuilt on every push to `main` |
 
-The loader reads the latest commit of this repository, downloads `dist/` into the local `newvape` folder and refreshes it whenever a new build is pushed.
+The loader reads the latest commit of this repository, downloads `dist/` into the local `atlanticv5` folder and refreshes it whenever a new build is pushed.
 
 ## Possible issues
 
@@ -45,7 +45,7 @@ Most of the time the scripting utility is at fault. Make sure it supports file f
 
 If that is not the case:
 
-1. Delete the `newvape` folder with the game closed.
+1. Delete the `atlanticv5` folder with the game closed.
 2. Make sure you have a connection to the [main loadstring](https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/main/NewMainScript.lua).
 3. Make sure no external script is conflicting with Atlantic.
 
