@@ -9,7 +9,9 @@ local loadstring = function(...)
 	end
 	return res
 end
-local queue_on_teleport = queue_on_teleport or function() end
+-- executors do not agree on the name of this function
+local queueFunction = queue_on_teleport or queueonteleport or syn and syn.queue_on_teleport or fluxus and fluxus.queue_on_teleport
+local queue_on_teleport = queueFunction or function() end
 local isfile = isfile or function(file)
 	local suc, res = pcall(function()
 		return readfile(file)
@@ -68,10 +70,15 @@ local function finishLoading()
 				teleportScript = 'shared.VapeCustomProfile = "'..shared.VapeCustomProfile..'"\n'..teleportScript
 			end
 
-			vape:Save()
+			-- queue first: a failing save must not lose the reload
 			queue_on_teleport(teleportScript)
+			vape:Save()
 		end
 	end))
+
+	if not queueFunction then
+		vape:CreateNotification('Atlantic', 'Your executor cannot reload the script after a teleport, add it to its autoexec folder', 15, 'alert')
+	end
 
 	if not shared.vapereload then
 		if not vape.Categories then return end
@@ -94,13 +101,18 @@ shared.vape = vape
 
 if not shared.VapeIndependent then
 	loadstring(downloadFile('atlanticv5/games/universal.lua'), 'universal')()
-	if isfile('atlanticv5/games/'..game.PlaceId..'.lua') then
-		loadstring(readfile('atlanticv5/games/'..game.PlaceId..'.lua'), tostring(game.PlaceId))(...)
+	-- Rivals plays its matches in other places of the same universe: same menu and same profile there
+	if game.GameId == 6035872082 then
+		vape.Place = 17625359962
+	end
+	local place = vape.Place
+	if isfile('atlanticv5/games/'..place..'.lua') then
+		loadstring(readfile('atlanticv5/games/'..place..'.lua'), tostring(place))(...)
 	else
 		if not shared.VapeDeveloper then
-			local success, data = pcall(downloadFile, 'atlanticv5/games/'..game.PlaceId..'.lua')
+			local success, data = pcall(downloadFile, 'atlanticv5/games/'..place..'.lua')
 			if success then
-				loadstring(data, tostring(game.PlaceId))(...)
+				loadstring(data, tostring(place))(...)
 			end
 		end
 	end
