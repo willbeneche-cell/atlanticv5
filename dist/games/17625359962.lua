@@ -70,6 +70,74 @@ vape:CreateCategory({
 
 -- skin changer --
 
+-- names used by the game, "Default" means no change
+local skinLists = {
+	["Assault Rifle"] = {"Default", "AK-47", "AUG", "Tommy Gun", "Boneclaw Rifle", "Gingerbread AUG", "AKEY-47", "100K Visits", "10 Billion Visits", "Phoenix Rifle"},
+	["Bow"] = {"Default", "Compound Bow", "Raven Bow", "Dream Bow", "Bat Bow", "Frostbite Bow", "Beloved Bow", "Balloon Bow", "Glorious Bow", "Key Bow", "Arch Bow"},
+	["Burst Rifle"] = {"Default", "Electro Burst", "Aqua Burst", "FAMAS", "Spectral Burst", "Pine Burst"},
+	["Crossbow"] = {"Default", "Pixel Crossbow", "Harpoon Crossbow", "Violin Crossbow", "Crossbone", "Frostbite Crossbow", "Arch Crossbow", "Glorious Crossbow"},
+	["Distortion"] = {"Default", "Plasma Distortion", "Magma Distortion", "Cyber Distortion", "Expirement D15", "Sleighstortion"},
+	["Energy Rifle"] = {"Default", "Hacker Rifle", "Hydro Rifle", "Void Rifle", "Soul Rifle", "New Years Energy Rifle"},
+	["Flamethrower"] = {"Default", "Pixel Flamethrower", "Lamethrower", "Glitterthrower", "Jack O' Thrower", "Snowblower", "Keythrower", "Rainbowthrower"},
+	["Grenade Launcher"] = {"Default", "Swashbuckler", "Uranium Launcher", "Gearnade Launcher", "Skull Grenade Launcher", "Snowball Launcher"},
+	["Gunblade"] = {"Default", "Hyper Gunblade", "Crude Gunblade", "Gunsaw", "Boneblade", "Elf's Gunblade"},
+	["Minigun"] = {"Default", "Lasergun 3000", "Pixel Minigun", "Fighter Jet", "Pumpkin Minigun", "Wrapped Minigun"},
+	["Paintball Gun"] = {"Default", "Slime Gun", "Boba Gun", "Ketchup Gun", "Brain Gun", "Snowball Gun"},
+	["RPG"] = {"Default", "Nuke Launcher", "Spaceship Launcher", "Squid Launcher", "Pumpkin Launcher", "Firework Launcher"},
+	["Shotgun"] = {"Default", "Balloon Shotgun", "Hyper Shotgun", "Cactus Shotgun", "Broomstick", "Wrapped Shotgun"},
+	["Sniper"] = {"Default", "Pixel Sniper", "Hyper Sniper", "Event Horizon", "Eyething Sniper", "Gingerbread Sniper", "Keyper", "Glorious Sniper"},
+	["Daggers"] = {"Default", "Aces", "Paper Planes", "Shurikens", "Bat Daggers", "Cookies", "Crystal Daggers", "Keynais"},
+	["Energy Pistols"] = {"Default", "Void Pistols", "Hydro Pistols", "Soul Pistols", "New Years Energy Pistols"},
+	["Exogun"] = {"Default", "Singularity", "Raygun", "Repulsor", "Exogourd", "Midnight Festive Exogun"},
+	["Flare Gun"] = {"Default", "Firework Gun", "Dynamite Gun", "Banana Flare", "Vexed Flare Gun", "Wrapped Flare Gun"},
+	["Handgun"] = {"Default", "Blaster", "Hand Gun", "Gumball Handgun", "Pumpkin Handgun", "Gingerbread Handgun"},
+	["Revolver"] = {"Default", "Desert Eagle", "Sheriff", "Peppergun", "Boneclaw Revolver", "Peppermint Sheriff"},
+	["Shorty"] = {"Default", "Not So Shorty", "Lovely Shorty", "Balloon Shorty", "Demon Shorty", "Wrapped Shorty"},
+	["Slingshot"] = {"Default", "Stick", "Goal Post", "Harp", "Boneshot", "Reindeer Slingshot", "Lucky Horseshoe"},
+	["Spray"] = {"Default", "Lovely Spray", "Nail Gun", "Bottle Spray", "Boneclaw Spray", "Pine Spray", "Key Spray"},
+	["Uzi"] = {"Default", "Water Uzi", "Electro Uzi", "Money Gun", "Demon Uzi", "Pine Uzi"},
+	["Warper"] = {"Default", "Glitter Warper", "Arcane Warper", "Hotel Bell", "Experiment W4", "Frost Warper"},
+	["Battle Axe"] = {"Default", "The Shred", "Ban Axe", "Cerulean Axe", "Mimic Axe", "Nordic Axe"},
+	["Chainsaw"] = {"Default", "Blobsaw", "Handsaws", "Mega Drill", "Buzzsaw", "Festive Buzzsaw"},
+	["Fists"] = {"Default", "Boxing Gloves", "Brass Knuckles", "Fists Of Hurt", "Pumpkin Claws", "Festive Fists"},
+	["Katana"] = {"Default", "Saber", "Lightning Bolt", "Stellar Katana", "Evil Trident", "New Years Katana", "Keytana", "Arch Katana", "Crystal Katana", "Pixel Katana", "Glorious Katana"},
+	["Knife"] = {"Default", "Chancla", "Karambit", "Balisong", "Machete", "Candy Cane", "Keylisong", "Keyrambit", "Caladbolg"},
+	["Riot Shield"] = {"Default", "Door", "Energy Shield", "Masterpiece", "Tombstone Shield", "Sled"},
+	["Scythe"] = {"Default", "Scythe of Death", "Anchor", "Sakura Scythe", "Bat Scythe", "Cryo Scythe", "Crystal Scythe", "Keythe", "Bug Net", "Arch Scythe"},
+	["Trowel"] = {"Default", "Plastic Shovel", "Garden Shovel", "Paintbrush", "Pumpkin Carver", "Snow Shovel"},
+	["Flashbang"] = {"Default", "Disco Ball", "Camera", "Lightbulb", "Skullbang", "Shining Star"},
+	["Freeze Ray"] = {"Default", "Temporal Ray", "Bubble Ray", "Gum Ray", "Spider Ray", "Wrapped Freeze Ray"},
+	["Grenade"] = {"Default", "Whoopee Cushion", "Water Balloon", "Dynamite", "Soul Grenade", "Jingle Grenade"},
+	["Jump Pad"] = {"Default", "Trampoline", "Bounce House", "Shady Chicken Sandwich", "Spider Web", "Jolly Man"},
+	["Medkit"] = {"Default", "Sandwich", "Laptop", "Medkitty", "Bucket of Candy", "Milk & Cookies", "Box of Chocolates", "Briefcase"},
+	["Molotov"] = {"Default", "Coffee", "Torch", "Lava Lamp", "Vexed Candle", "Hot Coals", "Arch Molotov"},
+	["Satchel"] = {"Default", "Advanced Satchel", "Notebook Satchel", "Bag O' Money", "Potion Satchel", "Suspicious Gift"},
+	["Smoke Grenade"] = {"Default", "Emoji Cloud", "Balance", "Hourglass", "Eyeball", "Snowglobe"},
+	["Subspace Tripmine"] = {"Default", "Don't Press", "Spring", "DIY Tripmine", "Trick or Treat", "Dev In the Box", "Pot O Keys"},
+	["War Horn"] = {"Default", "Trumpet", "Megaphone", "Air Horn", "Boneclaw Horn", "Mammoth Horn"},
+	["Warpstone"] = {"Default", "Cyber Warpstone", "Teleport Disc", "Electropunk Warpstone", "Warpbone", "Warpstar"},
+	["Permafrost"] = {"Default", "Snowman Permafrost", "Ice Permafrost", "Glorious Permafrost"}
+}
+
+-- "None" is left out: it has no data to swap with
+local wrapList = {
+	"Gold", "Diamond", "Midas Touch", "Community Wrap", "Blush Wrapping", "Brain", "Crystalliz",
+	"Damascus", "Black Damascus", ".exe wrap", "Groove", "Hollow Wrap", "Hesper", "Hyperdrive",
+	"Gingerbread", "Neon Lights", "Hologram Arena", "Sunset", "Pink Lemonade", "Lovely Leopard",
+	"Dawn", "Spectral", "Danger", "Termination", "Moonstone", "Starfall", "Black Glass",
+	"Rift Wrap", "Starblaze", "Maganite", "Watermelon", "Reptile", "Water", "OranGG", "A5", "Cheese",
+	"Nova", "Supernova", "Glass", "Mesh", "Meat Wrap", "Black Dark Wrap", "Cardinal", "Pixel Camo",
+	"Nauseite", "Sensite", "Urban Camo", "Frosted", "Slime Wrap", "Carpet Wrap", "Cross Wrap",
+	"Mainframe Wrap", "Honeycomb Wrap", "Black Opal Wrap", "Patriot", "PB&J Wrap", "Digital Camo",
+	"Street Camo", "Ocean Camo", "Circuit", "Clouds", "Woven", "Ladybug"
+}
+
+local weaponList = {}
+for name in skinLists do
+	table.insert(weaponList, name)
+end
+table.sort(weaponList)
+
 local effectFolders = {
 	'Misc/MuzzleFlashes', 'Misc/SmokeClouds', 'Misc/BurningEffects',
 	'Misc/MolotovExplosionEffects', 'Misc/FlamethrowerFlames',
@@ -82,6 +150,8 @@ local effectFolders = {
 local SkinChanger
 local Weapon
 local Skin
+local OwnedWrap
+local NewWrap
 local Skins
 local undo = {}
 local generation = 0
@@ -239,7 +309,7 @@ local function apply()
 	end
 
 	if not next(pairsList) then
-		vape:CreateNotification('Skin Changer', 'Fill in Weapon and Skin, then press Apply skin', 8)
+		vape:CreateNotification('Skin Changer', 'Pick a skin or a wrap, then press Apply', 8)
 		return
 	end
 
@@ -278,41 +348,64 @@ SkinChanger = vape.Categories.Misc:CreateModule({
 	end,
 	Tooltip = 'Client side skins and wraps, only you can see them'
 })
-Weapon = SkinChanger:CreateTextBox({
+-- saves "from: to", one entry per "from"; no "to" only removes the entry
+local function save(from, to)
+	for index = #Skins.List, 1, -1 do
+		local entry = Skins.List[index]
+		local saved = entry:match('^%s*(.-)%s*:')
+		if not saved or saved == from then
+			table.remove(Skins.List, index)
+			local enabled = table.find(Skins.ListEnabled, entry)
+			if enabled then
+				table.remove(Skins.ListEnabled, enabled)
+			end
+		end
+	end
+
+	Skins:ChangeValue(to and from..': '..to or nil)
+	if to and not SkinChanger.Enabled then
+		SkinChanger:Toggle()
+	end
+end
+
+Weapon = SkinChanger:CreateDropdown({
 	Name = 'Weapon',
-	Placeholder = 'Weapon name'
+	List = weaponList,
+	Function = function(value)
+		if Skin then
+			Skin:Change(skinLists[value])
+		end
+	end
 })
-Skin = SkinChanger:CreateTextBox({
+Skin = SkinChanger:CreateDropdown({
 	Name = 'Skin',
-	Placeholder = 'Skin name'
+	List = skinLists[Weapon.Value]
 })
 SkinChanger:CreateButton({
 	Name = 'Apply skin',
 	Function = function()
-		local weapon = Weapon.Value:match('^%s*(.-)%s*$')
-		local skin = Skin.Value:match('^%s*(.-)%s*$')
-		if weapon == '' or skin == '' then
-			vape:CreateNotification('Skin Changer', 'Fill in both Weapon and Skin first', 6, 'alert')
+		save(Weapon.Value, Skin.Value ~= 'Default' and Skin.Value or nil)
+	end,
+	Tooltip = 'Default restores the original skin'
+})
+OwnedWrap = SkinChanger:CreateDropdown({
+	Name = 'Your wrap',
+	List = wrapList,
+	Tooltip = 'The wrap you have equipped'
+})
+NewWrap = SkinChanger:CreateDropdown({
+	Name = 'New wrap',
+	List = wrapList
+})
+SkinChanger:CreateButton({
+	Name = 'Apply wrap',
+	Function = function()
+		if OwnedWrap.Value == NewWrap.Value then
+			vape:CreateNotification('Skin Changer', 'Pick two different wraps', 6, 'alert')
 			return
 		end
 
-		-- one saved skin per weapon, drop the previous one and any broken entry
-		for index = #Skins.List, 1, -1 do
-			local entry = Skins.List[index]
-			local saved = entry:match('^%s*(.-)%s*:')
-			if not saved or saved == weapon then
-				table.remove(Skins.List, index)
-				local enabled = table.find(Skins.ListEnabled, entry)
-				if enabled then
-					table.remove(Skins.ListEnabled, enabled)
-				end
-			end
-		end
-
-		Skins:ChangeValue(weapon..': '..skin)
-		if not SkinChanger.Enabled then
-			SkinChanger:Toggle()
-		end
+		save(OwnedWrap.Value, NewWrap.Value)
 	end
 })
 Skins = SkinChanger:CreateTextList({
