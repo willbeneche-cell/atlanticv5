@@ -585,26 +585,59 @@ local function addHeader(parent, y)
 	return line, recolor
 end
 
--- windows that turn translucent in glassmorphism mode
-local function addGlass(obj)
-	vape.GlassSurfaces = vape.GlassSurfaces or {}
-	table.insert(vape.GlassSurfaces, obj)
-	obj.BackgroundTransparency = vape.Glass and 0.35 or 0
+-- Glass: a very see-through pane with a diagonal light falloff and a bright edge.
+-- The drop shadow is hidden because it shows through and turns the glass grey.
+local function paintGlass(obj)
+	local glass = vape.Glass == true
+	obj.BackgroundTransparency = glass and 0.66 or 0
+
+	local shadow = obj:FindFirstChildOfClass('UIShadow')
+	if shadow then
+		shadow.Transparency = glass and 1 or 0.25
+	end
+
+	local stroke = obj:FindFirstChildOfClass('UIStroke')
+	if stroke then
+		if stroke:GetAttribute('BaseTransparency') == nil then
+			stroke:SetAttribute('BaseTransparency', stroke.Transparency)
+			stroke:SetAttribute('BaseColor', stroke.Color)
+		end
+
+		stroke.Color = glass and Color3.new(1, 1, 1) or stroke:GetAttribute('BaseColor')
+		stroke.Transparency = glass and 0.3 or stroke:GetAttribute('BaseTransparency')
+	end
+
+	local gradient = obj:FindFirstChildOfClass('UIGradient')
+	if not gradient then
+		gradient = Instance.new('UIGradient')
+		gradient.Rotation = 90
+		gradient.Parent = obj
+	end
+	gradient.Transparency = NumberSequence.new(0, glass and 0.6 or 0)
 end
 
 function vape:SetGlass(enabled)
 	self.Glass = enabled
 
-	for _, obj in self.GlassSurfaces or {} do
-		motion:Tween(obj, {
-			BackgroundTransparency = enabled and 0.35 or 0
-		}, 'Smooth')
-	end
-
 	for _, module in self.Modules do
 		if module.Style then
 			module:Style()
+			module:StyleSwitch()
 		end
+	end
+
+	for _, category in self.Categories do
+		if category.Style then
+			category:Style()
+		end
+	end
+
+	if self.Dock then
+		self.Dock:Style()
+	end
+
+	if self.SearchBar then
+		self.SearchBar:Style()
 	end
 end
 
@@ -3215,7 +3248,6 @@ components = {
 		local header, recolor = addHeader(window, 39)
 		local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 		local muted = color.Light(uipallet.Main, 0.45)
-		addGlass(window)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
 		icon.Image = props.Icon
@@ -3331,12 +3363,27 @@ components = {
 			end
 		end
 		
+		function component:Style(accentColor)
+			local glass = vape.Glass == true
+			local white = Color3.new(1, 1, 1)
+			accentColor = accentColor or Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+		
+			paintGlass(window)
+			title.TextColor3 = glass and white or uipallet.Text
+			title.TextStrokeTransparency = glass and 0.6 or 1
+			icon.ImageColor3 = glass and white or accentColor
+			count.BackgroundColor3 = glass and white or accentColor
+			count.TextColor3 = glass and white or accentColor
+			count.TextStrokeTransparency = glass and 0.6 or 1
+			arrow.ImageColor3 = glass and white or muted
+			pencil.ImageColor3 = glass and white or muted
+			done.TextColor3 = glass and white or muted
+		end
+		
 		function component:Color(hue, sat, val, isRainbow)
 			local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 			recolor(accent)
-			icon.ImageColor3 = accent
-			count.BackgroundColor3 = accent
-			count.TextColor3 = accent
+			self:Style(accent)
 			divider.BackgroundColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 			divider.BackgroundTransparency = 0.7
 		end
@@ -3505,6 +3552,7 @@ components = {
 		
 		component.Object = window
 		vape.Categories[props.Name] = component
+		component:Style()
 		
 		return component
 	end,
@@ -3533,7 +3581,6 @@ components = {
 		addDragHandler(window)
 		local header, recolor = addHeader(window, 41)
 		local muted = color.Light(uipallet.Main, 0.45)
-		addGlass(window)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
 		icon.Image = props.Icon
@@ -3926,6 +3973,19 @@ components = {
 			end
 		end
 		
+		function component:Style(accentColor)
+			local glass = vape.Glass == true
+			local white = Color3.new(1, 1, 1)
+			accentColor = accentColor or Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+		
+			paintGlass(window)
+			title.TextColor3 = glass and white or uipallet.Text
+			title.TextStrokeTransparency = glass and 0.6 or 1
+			icon.ImageColor3 = glass and white or accentColor
+			arrow.ImageColor3 = glass and white or muted
+			settings.ImageColor3 = glass and white or muted
+		end
+		
 		function component:Color(hue, sat, val, isRainbow)
 			for _, component in self.Options do
 				if component.Color then
@@ -3935,7 +3995,7 @@ components = {
 		
 			local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 			recolor(accent)
-			icon.ImageColor3 = accent
+			self:Style(accent)
 		
 			addbutton.ImageColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 		
@@ -4151,6 +4211,7 @@ components = {
 		
 		component.Object = window
 		vape.Categories[props.Name] = component
+		component:Style()
 		
 		return component
 	end,
@@ -4619,7 +4680,6 @@ components = {
 		dock.Parent = clickgui
 		component.Object = dock
 		addBlur(dock)
-		addGlass(dock)
 		addCorner(dock, UDim.new(0, 18))
 		local stroke = Instance.new('UIStroke')
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -4666,6 +4726,8 @@ components = {
 		logotext.Visible = logoimage.Image == ''
 		logotext.Parent = logo
 		
+		local separators = {}
+		
 		local function addSeparator(order)
 			local separator = Instance.new('Frame')
 			separator.BackgroundColor3 = color.Light(uipallet.Main, 0.1)
@@ -4673,6 +4735,7 @@ components = {
 			separator.LayoutOrder = order
 			separator.Size = UDim2.fromOffset(1, 28)
 			separator.Parent = holder
+			table.insert(separators, separator)
 		end
 		addSeparator(200)
 		addSeparator(300)
@@ -4691,7 +4754,7 @@ components = {
 		local function refresh(item)
 			local active = item.Window ~= nil and item.Window.Visible and not item.Window:GetAttribute('Closing')
 			local labelled = active or item.Hover or item.Icon.Image == ''
-			local foreground = active and accentText or color.Dark(uipallet.Text, 0.1)
+			local foreground = active and accentText or vape.Glass and Color3.new(1, 1, 1) or color.Dark(uipallet.Text, 0.1)
 		
 			item.Dot.BackgroundColor3 = accent
 			item.Dot.Visible = active
@@ -4817,6 +4880,22 @@ components = {
 			return button
 		end
 		
+		function component:Style()
+			local glass = vape.Glass == true
+			local white = Color3.new(1, 1, 1)
+		
+			paintGlass(dock)
+			logoimage.ImageColor3 = glass and white or uipallet.Text
+			logotext.TextColor3 = glass and white or uipallet.Text
+			for _, separator in separators do
+				separator.BackgroundColor3 = glass and white or color.Light(uipallet.Main, 0.1)
+			end
+		
+			for _, item in self.Items do
+				refresh(item)
+			end
+		end
+		
 		function component:Color(hue, sat, val, isRainbow)
 			accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 			accentText = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
@@ -4857,6 +4936,7 @@ components = {
 		list:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(resize)
 		clickgui:GetPropertyChangedSignal('AbsoluteSize'):Connect(resize)
 		resize()
+		component:Style()
 		
 		return component
 		
@@ -6766,8 +6846,43 @@ components = {
 			end
 		end
 		
+		local switchLook
+		
 		function component:Style()
-			button.BackgroundTransparency = vape.Glass and (self.Enabled and 0.15 or 0.55) or 0
+			local glass = vape.Glass == true
+			local white = Color3.new(1, 1, 1)
+			local lit = isHover or modulechildren.Visible
+		
+			button.BackgroundTransparency = glass and (self.Enabled and 0.2 or lit and 0.75 or 1) or 0
+			button.TextStrokeTransparency = glass and 0.6 or 1
+		
+			if not self.Enabled then
+				button.TextColor3 = glass and white or lit and uipallet.Text or color.Dark(uipallet.Text, 0.16)
+				button.BackgroundColor3 = glass and white or lit and color.Light(uipallet.Main, 0.035) or uipallet.Main
+				dots.ImageColor3 = glass and white or color.Light(uipallet.Main, 0.37)
+		
+				if self.Bind then
+					self.Bind:SetColor(glass and white or color.Dark(uipallet.Text, 0.43))
+				end
+			end
+		end
+		
+		function component:StyleSwitch()
+			local switchColor, switchTransparency = switchLook(self.Enabled)
+			switch.BackgroundColor3 = switchColor
+			switch.BackgroundTransparency = switchTransparency
+		end
+		
+		function switchLook(enabled)
+			if enabled then
+				return Color3.new(1, 1, 1), 0.55
+			end
+		
+			if vape.Glass then
+				return Color3.new(0, 0, 0), 0.65
+			end
+		
+			return color.Light(uipallet.Main, 0.14), 0
 		end
 		
 		function component:Toggle(multiple)
@@ -6780,9 +6895,11 @@ components = {
 			gradient.Enabled = self.Enabled
 			local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 			sheen.Visible = self.Enabled
+			self:Style()
+			local switchColor, switchTransparency = switchLook(self.Enabled)
 			motion:Tween(switch, {
-				BackgroundColor3 = self.Enabled and Color3.new(1, 1, 1) or color.Light(uipallet.Main, 0.14),
-				BackgroundTransparency = self.Enabled and 0.55 or 0
+				BackgroundColor3 = switchColor,
+				BackgroundTransparency = switchTransparency
 			}, 'Fast')
 			motion:Tween(knob, {
 				Position = UDim2.fromOffset(self.Enabled and 14 or 2, 2)
@@ -6796,7 +6913,6 @@ components = {
 			motion:Pop(button, self.Enabled and 1.012 or 1.006)
 			button.TextColor3 = (isHover or modulechildren.Visible) and uipallet.Text or color.Dark(uipallet.Text, 0.16)
 			button.BackgroundColor3 = (isHover or modulechildren.Visible) and color.Light(uipallet.Main, 0.035) or uipallet.Main
-			self:Style()
 			dots.ImageColor3 = self.Enabled and uipallet.Text or color.Light(uipallet.Main, 0.37)
 			component.Bind:SetColor(color.Dark(uipallet.Text, 0.43))
 		
@@ -6838,6 +6954,7 @@ components = {
 			end
 		
 			component.Bind:SetVisible(isHover or modulechildren.Visible)
+			component:Style()
 		end)
 		
 		button.MouseLeave:Connect(function()
@@ -6848,6 +6965,7 @@ components = {
 			end
 		
 			component.Bind:SetVisible(isHover or modulechildren.Visible)
+			component:Style()
 		end)
 		
 		button.MouseButton1Click:Connect(function()
@@ -6863,6 +6981,7 @@ components = {
 			if modulechildren.Visible then
 				motion:Cascade(modulechildren)
 			end
+			component:Style()
 		end)
 		
 		dotsbutton.MouseButton1Click:Connect(function()
@@ -6870,6 +6989,7 @@ components = {
 			if modulechildren.Visible then
 				motion:Cascade(modulechildren)
 			end
+			component:Style()
 		end)
 		
 		dotsbutton.MouseButton2Click:Connect(function()
@@ -6877,6 +6997,7 @@ components = {
 			if modulechildren.Visible then
 				motion:Cascade(modulechildren)
 			end
+			component:Style()
 		end)
 		
 		dotsbutton.MouseEnter:Connect(function()
@@ -6984,6 +7105,7 @@ components = {
 		
 		vape.Modules[props.Name] = component
 		component:Style()
+		component:StyleSwitch()
 		if api.UpdateCount then
 			api:UpdateCount()
 		end
@@ -7654,7 +7776,6 @@ components = {
 		search.Parent = clickgui
 		component.Object = search
 		addBlur(search)
-		addGlass(search)
 		addCorner(search)
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
@@ -7810,7 +7931,19 @@ components = {
 			}, 'Smooth')
 		end)
 		
+		function component:Style()
+			local glass = vape.Glass == true
+			local white = Color3.new(1, 1, 1)
+		
+			paintGlass(search)
+			box.TextColor3 = glass and white or uipallet.Text
+			icon.ImageColor3 = glass and white or color.Light(uipallet.Main, 0.37)
+		end
+		
+		component:Style()
+		
 		return component
+		
 	end,
 	SettingsPane = function(props, children, api)
 		local component = {
