@@ -129,10 +129,15 @@ addMaid(component)
 
 function component:Color(hue, sat, val, isRainbow)
 	if self.Enabled then
+		local isRainbow = isRainbow and not vape.Xmas
 		local accent = isRainbow and Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)) or Color3.fromHSV(hue, sat, val)
+		if vape.Xmas then
+			accent = Color3.fromRGB(200, 32, 47)
+		end
+
 		button.BackgroundColor3 = accent
-		button.TextColor3 = vape.GUIColor.Rainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
-		sheen.Visible = not isRainbow
+		button.TextColor3 = vape.Xmas and Color3.new(1, 1, 1) or vape.GUIColor.Rainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+		sheen.Visible = not isRainbow and not vape.Xmas
 		button.UIGradient.Enabled = isRainbow and vape.RainbowMode.Value == 'Gradient'
 
 		if button.UIGradient.Enabled then
@@ -254,7 +259,7 @@ function component:Toggle(multiple)
 	divider.Visible = self.Enabled
 	gradient.Enabled = self.Enabled
 	local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
-	sheen.Visible = self.Enabled
+	sheen.Visible = self.Enabled and not vape.Xmas
 	self:Style()
 	local switchColor, switchTransparency = switchLook(self.Enabled)
 	motion:Tween(switch, {

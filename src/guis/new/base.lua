@@ -114,7 +114,19 @@ local function addHeader(parent, y)
 	gradient.Parent = line
 
 	local function recolor(accent)
-		gradient.Color = ColorSequence.new(accent, accent:Lerp(Color3.fromRGB(56, 199, 232), 0.8))
+		line.Size = UDim2.new(1, -28, 0, vape.Xmas and 3 or 2)
+
+		if vape.Xmas then
+			local keypoints = {}
+			for index = 0, 7 do
+				local stripe = index % 2 == 1 and Color3.new(1, 1, 1) or index % 4 == 0 and Color3.fromRGB(200, 32, 47) or Color3.fromRGB(17, 138, 85)
+				table.insert(keypoints, ColorSequenceKeypoint.new(index / 8, stripe))
+				table.insert(keypoints, ColorSequenceKeypoint.new((index + 1) / 8 - (index < 7 and 0.001 or 0), stripe))
+			end
+			gradient.Color = ColorSequence.new(keypoints)
+		else
+			gradient.Color = ColorSequence.new(accent, accent:Lerp(Color3.fromRGB(56, 199, 232), 0.8))
+		end
 	end
 	recolor(Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value))
 

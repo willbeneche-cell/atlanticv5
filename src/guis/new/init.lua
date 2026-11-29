@@ -200,6 +200,7 @@ vape:Clean(targets.Update)
 
 components.LegitWindow()
 vape.SearchBar = components.SearchBar()
+vape.Christmas = components.Christmas()
 vape.Categories.Main:CreateOverlayBar()
 
 --[[
@@ -376,6 +377,14 @@ guipane:CreateToggle({
 		vape:SetGlass(enabled)
 	end,
 	Tooltip = 'Translucent glass windows and dock'
+})
+
+guipane:CreateToggle({
+	Name = 'Christmas',
+	Function = function(enabled)
+		vape.Christmas:Set(enabled)
+	end,
+	Tooltip = 'Snow, Santa and holiday decorations'
 })
 
 guipane:CreateToggle({
