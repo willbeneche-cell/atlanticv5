@@ -13,11 +13,11 @@ dock.AnchorPoint = Vector2.new(0.5, 1)
 dock.BackgroundColor3 = uipallet.Main
 dock.Name = 'Dock'
 dock.Position = UDim2.new(0.5, 0, 1, -48)
-dock.Size = UDim2.fromOffset(80, 82)
+dock.Size = UDim2.fromOffset(70, 68)
 dock.Parent = clickgui
 component.Object = dock
 addBlur(dock)
-addCorner(dock, UDim.new(0, 22))
+addCorner(dock, UDim.new(0, 18))
 local stroke = Instance.new('UIStroke')
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 stroke.Color = uipallet.Border
@@ -34,7 +34,7 @@ holder.Size = UDim2.new(1, -12, 1, 0)
 holder.Parent = dock
 local list = Instance.new('UIListLayout')
 list.FillDirection = Enum.FillDirection.Horizontal
-list.Padding = UDim.new(0, 6)
+list.Padding = UDim.new(0, 4)
 list.SortOrder = Enum.SortOrder.LayoutOrder
 list.VerticalAlignment = Enum.VerticalAlignment.Center
 list.Parent = holder
@@ -43,7 +43,7 @@ local logo = Instance.new('ImageLabel')
 logo.BackgroundTransparency = 1
 logo.Image = ''
 logo.LayoutOrder = 0
-logo.Size = UDim2.fromOffset(136, 64)
+logo.Size = UDim2.fromOffset(110, 52)
 logo.Parent = holder
 local logoimage = Instance.new('ImageLabel')
 logoimage.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -51,7 +51,7 @@ logoimage.BackgroundTransparency = 1
 logoimage.Image = getvapeasset('atlanticv5/assets/new/atlanticmini.png')
 logoimage.ImageColor3 = uipallet.Text
 logoimage.Position = UDim2.fromScale(0.5, 0.5)
-logoimage.Size = UDim2.fromOffset(122, 12)
+logoimage.Size = UDim2.fromOffset(98, 10)
 logoimage.Parent = logo
 local logotext = Instance.new('TextLabel')
 logotext.BackgroundTransparency = 1
@@ -59,7 +59,7 @@ logotext.FontFace = uipallet.FontBoldItalic
 logotext.Size = UDim2.fromScale(1, 1)
 logotext.Text = 'ATLANTIC V5'
 logotext.TextColor3 = uipallet.Text
-logotext.TextSize = 17
+logotext.TextSize = 14
 logotext.Visible = logoimage.Image == ''
 logotext.Parent = logo
 
@@ -68,7 +68,7 @@ local function addSeparator(order)
 	separator.BackgroundColor3 = color.Dark(uipallet.Main, 0.1)
 	separator.BorderSizePixel = 0
 	separator.LayoutOrder = order
-	separator.Size = UDim2.fromOffset(1, 36)
+	separator.Size = UDim2.fromOffset(1, 28)
 	separator.Parent = holder
 end
 addSeparator(200)
@@ -100,7 +100,7 @@ local function refresh(item)
 	}, 'Fast')
 	motion:Tween(item.Icon, {
 		ImageColor3 = foreground,
-		Position = UDim2.new(0.5, 0, 0.5, labelled and -8 or 0)
+		Position = UDim2.new(0.5, 0, 0.5, labelled and -7 or 0)
 	}, 'Fast')
 end
 
@@ -128,32 +128,32 @@ function component:Add(name, icon, iconSize, onClick, window)
 	button.BackgroundTransparency = 1
 	button.LayoutOrder = orders[name] or 100 + added
 	button.Name = name
-	button.Size = UDim2.fromOffset(68, 64)
+	button.Size = UDim2.fromOffset(54, 52)
 	button.Text = ''
 	button.Parent = holder
-	addCorner(button, UDim.new(0, 15))
+	addCorner(button, UDim.new(0, 12))
 	local image = Instance.new('ImageLabel')
 	image.AnchorPoint = Vector2.new(0.5, 0.5)
 	image.BackgroundTransparency = 1
 	image.Image = icon or ''
 	image.Position = UDim2.fromScale(0.5, 0.5)
 	local size = iconSize or UDim2.fromOffset(16, 16)
-	image.Size = UDim2.fromOffset(size.X.Offset * 1.5, size.Y.Offset * 1.5)
+	image.Size = UDim2.fromOffset(size.X.Offset * 1.2, size.Y.Offset * 1.2)
 	image.Parent = button
 	local label = Instance.new('TextLabel')
 	label.BackgroundTransparency = 1
 	label.FontFace = uipallet.Font
-	label.Position = UDim2.new(0, 0, 1, -20)
-	label.Size = UDim2.new(1, 0, 0, 14)
+	label.Position = UDim2.new(0, 0, 1, -16)
+	label.Size = UDim2.new(1, 0, 0, 12)
 	label.Text = name
-	label.TextSize = 11
+	label.TextSize = 10
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Parent = button
 	local dot = Instance.new('Frame')
 	dot.AnchorPoint = Vector2.new(0.5, 0)
 	dot.BorderSizePixel = 0
 	dot.Position = UDim2.new(0.5, 0, 1, 2)
-	dot.Size = UDim2.fromOffset(20, 3)
+	dot.Size = UDim2.fromOffset(16, 2)
 	dot.Parent = button
 	addCorner(dot, UDim.new(1, 0))
 
@@ -248,7 +248,7 @@ local function resize()
 	local available = clickgui.AbsoluteSize.X / scale.Scale - 12
 
 	holder.CanvasSize = UDim2.fromOffset(content, 0)
-	dock.Size = UDim2.fromOffset(available > 0 and math.min(content + 12, available) or content + 12, 82)
+	dock.Size = UDim2.fromOffset(available > 0 and math.min(content + 12, available) or content + 12, 68)
 end
 
 list:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(resize)
