@@ -2643,6 +2643,75 @@ function vape:LoadGUI()
 		vape:BlurCheck()
 	end))
 	
+	local mouseButtons = {
+		[Enum.UserInputType.MouseButton1] = 'Mouse1',
+		[Enum.UserInputType.MouseButton2] = 'Mouse2',
+		[Enum.UserInputType.MouseButton3] = 'Mouse3'
+	}
+	local mouseKeys = {Mouse1 = true, Mouse2 = true, Mouse3 = true, Mouse4 = true, Mouse5 = true}
+	
+	local function getInputName(input)
+		if input.KeyCode ~= Enum.KeyCode.Unknown then
+			return input.KeyCode.Name
+		end
+	
+		return mouseButtons[input.UserInputType]
+	end
+	
+	local function keyPressed(name)
+		if inputService:GetFocusedTextBox() then return end
+		table.insert(vape.HeldKeybinds, name)
+	
+		if vape.Binding then
+			vape.Binding.Pressed[name] = true
+			return
+		end
+	
+		for _, bind in vape.ActiveBinds do
+			-- clicks made inside the menu must not toggle modules
+			if mouseKeys[name] and clickgui.Visible and bind ~= vape.GUIBind then continue end
+	
+			if checkKeybinds(vape.HeldKeybinds, bind.Keys, name) then
+				bind.Triggered:Fire(true)
+			end
+		end
+	end
+	
+	local function keyReleased(name)
+		if not inputService:GetFocusedTextBox() then
+			local binding = vape.Binding
+			if binding then
+				-- ignore the click that started the binding, the click on its own button (removes it),
+				-- and left or right click for the menu bind
+				local ignored = mouseKeys[name] and (
+					not binding.Pressed[name]
+					or name == 'Mouse1' and binding.Hovered
+					or binding == vape.GUIBind and (name == 'Mouse1' or name == 'Mouse2')
+				)
+	
+				if not ignored then
+					if not vape.MultiKeybind.Enabled then
+						vape.HeldKeybinds = {name}
+					end
+	
+					binding:SetBind(vape.HeldKeybinds, true)
+					vape.Binding = nil
+				end
+			else
+				for _, bind in vape.ActiveBinds do
+					if bind.Hold and checkKeybinds(vape.HeldKeybinds, bind.Keys, name) then
+						bind.Triggered:Fire(false)
+					end
+				end
+			end
+		end
+	
+		local index = table.find(vape.HeldKeybinds, name)
+		if index then
+			table.remove(vape.HeldKeybinds, index)
+		end
+	end
+	
 	vape:Clean(inputService.InputBegan:Connect(function(input)
 		if vape.CurrentTooltip and input.KeyCode == Enum.KeyCode.LeftShift then
 			vape.CurrentTooltip()
@@ -2652,15 +2721,9 @@ function vape:LoadGUI()
 			vape.Autocomplete()
 		end
 	
-		if not inputService:GetFocusedTextBox() and input.KeyCode ~= Enum.KeyCode.Unknown then
-			table.insert(vape.HeldKeybinds, input.KeyCode.Name)
-			if vape.Binding then return end
-	
-			for _, bind in vape.ActiveBinds do
-				if checkKeybinds(vape.HeldKeybinds, bind.Keys, input.KeyCode.Name) then
-					bind.Triggered:Fire(true)
-				end
-			end
+		local name = getInputName(input)
+		if name then
+			keyPressed(name)
 		end
 	end))
 	
@@ -2669,28 +2732,38 @@ function vape:LoadGUI()
 			vape.CurrentTooltip()
 		end
 	
-		if not inputService:GetFocusedTextBox() and input.KeyCode ~= Enum.KeyCode.Unknown then
-			if vape.Binding then
-				if not vape.MultiKeybind.Enabled then
-					vape.HeldKeybinds = {input.KeyCode.Name}
-				end
+		local name = getInputName(input)
+		if name then
+			keyReleased(name)
+		end
+	end))
 	
-				vape.Binding:SetBind(vape.HeldKeybinds, true)
-				vape.Binding = nil
-			else
-				for _, bind in vape.ActiveBinds do
-					if bind.Hold and checkKeybinds(vape.HeldKeybinds, bind.Keys, input.KeyCode.Name) then
-						bind.Triggered:Fire(false)
+	-- Roblox does not report the side buttons, only executors with iskeypressed can read them
+	if iskeypressed then
+		local sideButtons = {Mouse4 = 0x05, Mouse5 = 0x06}
+		local sideDown = {}
+	
+		vape:Clean(runService.RenderStepped:Connect(function()
+			for name, code in sideButtons do
+				local success, result = pcall(iskeypressed, code)
+				local down = success and result == true
+	
+				if down ~= (sideDown[name] or false) then
+					sideDown[name] = down
+	
+					if vape.ThreadFix then
+						setthreadidentity(8)
+					end
+	
+					if down then
+						keyPressed(name)
+					else
+						keyReleased(name)
 					end
 				end
 			end
-		end
-	
-		local index = table.find(vape.HeldKeybinds, input.KeyCode.Name)
-		if index then
-			table.remove(vape.HeldKeybinds, index)
-		end
-	end))
+		end))
+	end
 end
 
 function vape:Remove(obj)
@@ -3137,6 +3210,7 @@ components = {
 		end
 		
 		bind.MouseEnter:Connect(function()
+			component.Hovered = true
 			label.Visible = false
 			icon.Visible = not label.Visible
 			icon.Image = getvapeasset(component.Binding and 'atlanticv5/assets/new/close.png' or 'atlanticv5/assets/new/edit.png')
@@ -3147,6 +3221,7 @@ components = {
 		end)
 		
 		bind.MouseLeave:Connect(function()
+			component.Hovered = false
 			label.Visible = #component.Keys > 0
 			icon.Visible = not label.Visible
 			icon.Image = getvapeasset(component.Binding and 'atlanticv5/assets/new/close.png' or 'atlanticv5/assets/new/bind.png')
@@ -3182,6 +3257,7 @@ components = {
 			end
 		
 			component.Binding = true
+			component.Pressed = {}
 			icon.Image = getvapeasset('atlanticv5/assets/new/close.png')
 			vape.Binding = component
 		end)
