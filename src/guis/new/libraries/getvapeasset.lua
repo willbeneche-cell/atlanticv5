@@ -102,7 +102,11 @@ do
 
 			-- Never cache an error page as if it were an image, it would make the
 			-- asset fail forever since cached files are not downloaded again.
-			if path:find('%.png$') and data:sub(1, 8) ~= '\137PNG\r\n\26\n' then
+			-- Kept free of pattern anchors and escape sequences on purpose, the
+			-- bundler mangles them when it copies the sources.
+			local pngSignature = string.char(137)..'PNG'
+
+			if path:find('%.png') and data:sub(1, #pngSignature) ~= pngSignature then
 				error('Failed to download '..path)
 			end
 
