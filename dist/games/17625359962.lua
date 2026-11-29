@@ -632,7 +632,8 @@ local function findSound(emote)
 	local wanted = simplify(emote)
 
 	for _, file in listfiles(soundFolder) do
-		local name, extension = file:match('([^/\\]+)%.(%a+)$')
+		-- %w and not %a: "mp3" has a digit in it
+		local name, extension = file:match('([^/\\]+)%.(%w+)$')
 		extension = extension and extension:lower()
 
 		if extension == 'mp3' or extension == 'ogg' then
