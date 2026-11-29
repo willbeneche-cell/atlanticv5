@@ -121,26 +121,59 @@ local function addHeader(parent, y)
 	return line, recolor
 end
 
--- windows that turn translucent in glassmorphism mode
-local function addGlass(obj)
-	vape.GlassSurfaces = vape.GlassSurfaces or {}
-	table.insert(vape.GlassSurfaces, obj)
-	obj.BackgroundTransparency = vape.Glass and 0.35 or 0
+-- Glass: a very see-through pane with a diagonal light falloff and a bright edge.
+-- The drop shadow is hidden because it shows through and turns the glass grey.
+local function paintGlass(obj)
+	local glass = vape.Glass == true
+	obj.BackgroundTransparency = glass and 0.66 or 0
+
+	local shadow = obj:FindFirstChildOfClass('UIShadow')
+	if shadow then
+		shadow.Transparency = glass and 1 or 0.25
+	end
+
+	local stroke = obj:FindFirstChildOfClass('UIStroke')
+	if stroke then
+		if stroke:GetAttribute('BaseTransparency') == nil then
+			stroke:SetAttribute('BaseTransparency', stroke.Transparency)
+			stroke:SetAttribute('BaseColor', stroke.Color)
+		end
+
+		stroke.Color = glass and Color3.new(1, 1, 1) or stroke:GetAttribute('BaseColor')
+		stroke.Transparency = glass and 0.3 or stroke:GetAttribute('BaseTransparency')
+	end
+
+	local gradient = obj:FindFirstChildOfClass('UIGradient')
+	if not gradient then
+		gradient = Instance.new('UIGradient')
+		gradient.Rotation = 90
+		gradient.Parent = obj
+	end
+	gradient.Transparency = NumberSequence.new(0, glass and 0.6 or 0)
 end
 
 function vape:SetGlass(enabled)
 	self.Glass = enabled
 
-	for _, obj in self.GlassSurfaces or {} do
-		motion:Tween(obj, {
-			BackgroundTransparency = enabled and 0.35 or 0
-		}, 'Smooth')
-	end
-
 	for _, module in self.Modules do
 		if module.Style then
 			module:Style()
+			module:StyleSwitch()
 		end
+	end
+
+	for _, category in self.Categories do
+		if category.Style then
+			category:Style()
+		end
+	end
+
+	if self.Dock then
+		self.Dock:Style()
+	end
+
+	if self.SearchBar then
+		self.SearchBar:Style()
 	end
 end
 

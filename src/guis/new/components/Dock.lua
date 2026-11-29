@@ -17,7 +17,6 @@ dock.Size = UDim2.fromOffset(70, 68)
 dock.Parent = clickgui
 component.Object = dock
 addBlur(dock)
-addGlass(dock)
 addCorner(dock, UDim.new(0, 18))
 local stroke = Instance.new('UIStroke')
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -64,6 +63,8 @@ logotext.TextSize = 14
 logotext.Visible = logoimage.Image == ''
 logotext.Parent = logo
 
+local separators = {}
+
 local function addSeparator(order)
 	local separator = Instance.new('Frame')
 	separator.BackgroundColor3 = color.Light(uipallet.Main, 0.1)
@@ -71,6 +72,7 @@ local function addSeparator(order)
 	separator.LayoutOrder = order
 	separator.Size = UDim2.fromOffset(1, 28)
 	separator.Parent = holder
+	table.insert(separators, separator)
 end
 addSeparator(200)
 addSeparator(300)
@@ -89,7 +91,7 @@ local added = 0
 local function refresh(item)
 	local active = item.Window ~= nil and item.Window.Visible and not item.Window:GetAttribute('Closing')
 	local labelled = active or item.Hover or item.Icon.Image == ''
-	local foreground = active and accentText or color.Dark(uipallet.Text, 0.1)
+	local foreground = active and accentText or vape.Glass and Color3.new(1, 1, 1) or color.Dark(uipallet.Text, 0.1)
 
 	item.Dot.BackgroundColor3 = accent
 	item.Dot.Visible = active
@@ -215,6 +217,22 @@ function component:Add(name, icon, iconSize, onClick, window)
 	return button
 end
 
+function component:Style()
+	local glass = vape.Glass == true
+	local white = Color3.new(1, 1, 1)
+
+	paintGlass(dock)
+	logoimage.ImageColor3 = glass and white or uipallet.Text
+	logotext.TextColor3 = glass and white or uipallet.Text
+	for _, separator in separators do
+		separator.BackgroundColor3 = glass and white or color.Light(uipallet.Main, 0.1)
+	end
+
+	for _, item in self.Items do
+		refresh(item)
+	end
+end
+
 function component:Color(hue, sat, val, isRainbow)
 	accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 	accentText = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
@@ -255,5 +273,6 @@ end
 list:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(resize)
 clickgui:GetPropertyChangedSignal('AbsoluteSize'):Connect(resize)
 resize()
+component:Style()
 
 return component

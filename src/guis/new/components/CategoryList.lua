@@ -22,7 +22,6 @@ addCorner(window, UDim.new(0, 14))
 addDragHandler(window)
 local header, recolor = addHeader(window, 41)
 local muted = color.Light(uipallet.Main, 0.45)
-addGlass(window)
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
 icon.Image = props.Icon
@@ -415,6 +414,19 @@ function component:ChangeValue(value, skipGUI)
 	end
 end
 
+function component:Style(accentColor)
+	local glass = vape.Glass == true
+	local white = Color3.new(1, 1, 1)
+	accentColor = accentColor or Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+
+	paintGlass(window)
+	title.TextColor3 = glass and white or uipallet.Text
+	title.TextStrokeTransparency = glass and 0.6 or 1
+	icon.ImageColor3 = glass and white or accentColor
+	arrow.ImageColor3 = glass and white or muted
+	settings.ImageColor3 = glass and white or muted
+end
+
 function component:Color(hue, sat, val, isRainbow)
 	for _, component in self.Options do
 		if component.Color then
@@ -424,7 +436,7 @@ function component:Color(hue, sat, val, isRainbow)
 
 	local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 	recolor(accent)
-	icon.ImageColor3 = accent
+	self:Style(accent)
 
 	addbutton.ImageColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 
@@ -640,5 +652,6 @@ component.Button = vape.Categories.Main:CreateGUIButton({
 
 component.Object = window
 vape.Categories[props.Name] = component
+component:Style()
 
 return component

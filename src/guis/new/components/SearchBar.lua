@@ -22,7 +22,6 @@ search.Size = UDim2.fromOffset(220, 37)
 search.Parent = clickgui
 component.Object = search
 addBlur(search)
-addGlass(search)
 addCorner(search)
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
@@ -177,5 +176,16 @@ windowlist:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()
 		Size = UDim2.fromOffset(220, math.min(37 + windowlist.AbsoluteContentSize.Y / scale.Scale, 437))
 	}, 'Smooth')
 end)
+
+function component:Style()
+	local glass = vape.Glass == true
+	local white = Color3.new(1, 1, 1)
+
+	paintGlass(search)
+	box.TextColor3 = glass and white or uipallet.Text
+	icon.ImageColor3 = glass and white or color.Light(uipallet.Main, 0.37)
+end
+
+component:Style()
 
 return component

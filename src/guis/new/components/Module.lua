@@ -206,8 +206,43 @@ function component:SetVisible(isVisible, isLoad)
 	end
 end
 
+local switchLook
+
 function component:Style()
-	button.BackgroundTransparency = vape.Glass and (self.Enabled and 0.15 or 0.55) or 0
+	local glass = vape.Glass == true
+	local white = Color3.new(1, 1, 1)
+	local lit = isHover or modulechildren.Visible
+
+	button.BackgroundTransparency = glass and (self.Enabled and 0.2 or lit and 0.75 or 1) or 0
+	button.TextStrokeTransparency = glass and 0.6 or 1
+
+	if not self.Enabled then
+		button.TextColor3 = glass and white or lit and uipallet.Text or color.Dark(uipallet.Text, 0.16)
+		button.BackgroundColor3 = glass and white or lit and color.Light(uipallet.Main, 0.035) or uipallet.Main
+		dots.ImageColor3 = glass and white or color.Light(uipallet.Main, 0.37)
+
+		if self.Bind then
+			self.Bind:SetColor(glass and white or color.Dark(uipallet.Text, 0.43))
+		end
+	end
+end
+
+function component:StyleSwitch()
+	local switchColor, switchTransparency = switchLook(self.Enabled)
+	switch.BackgroundColor3 = switchColor
+	switch.BackgroundTransparency = switchTransparency
+end
+
+function switchLook(enabled)
+	if enabled then
+		return Color3.new(1, 1, 1), 0.55
+	end
+
+	if vape.Glass then
+		return Color3.new(0, 0, 0), 0.65
+	end
+
+	return color.Light(uipallet.Main, 0.14), 0
 end
 
 function component:Toggle(multiple)
@@ -220,9 +255,11 @@ function component:Toggle(multiple)
 	gradient.Enabled = self.Enabled
 	local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 	sheen.Visible = self.Enabled
+	self:Style()
+	local switchColor, switchTransparency = switchLook(self.Enabled)
 	motion:Tween(switch, {
-		BackgroundColor3 = self.Enabled and Color3.new(1, 1, 1) or color.Light(uipallet.Main, 0.14),
-		BackgroundTransparency = self.Enabled and 0.55 or 0
+		BackgroundColor3 = switchColor,
+		BackgroundTransparency = switchTransparency
 	}, 'Fast')
 	motion:Tween(knob, {
 		Position = UDim2.fromOffset(self.Enabled and 14 or 2, 2)
@@ -236,7 +273,6 @@ function component:Toggle(multiple)
 	motion:Pop(button, self.Enabled and 1.012 or 1.006)
 	button.TextColor3 = (isHover or modulechildren.Visible) and uipallet.Text or color.Dark(uipallet.Text, 0.16)
 	button.BackgroundColor3 = (isHover or modulechildren.Visible) and color.Light(uipallet.Main, 0.035) or uipallet.Main
-	self:Style()
 	dots.ImageColor3 = self.Enabled and uipallet.Text or color.Light(uipallet.Main, 0.37)
 	component.Bind:SetColor(color.Dark(uipallet.Text, 0.43))
 
@@ -278,6 +314,7 @@ button.MouseEnter:Connect(function()
 	end
 
 	component.Bind:SetVisible(isHover or modulechildren.Visible)
+	component:Style()
 end)
 
 button.MouseLeave:Connect(function()
@@ -288,6 +325,7 @@ button.MouseLeave:Connect(function()
 	end
 
 	component.Bind:SetVisible(isHover or modulechildren.Visible)
+	component:Style()
 end)
 
 button.MouseButton1Click:Connect(function()
@@ -303,6 +341,7 @@ button.MouseButton2Click:Connect(function()
 	if modulechildren.Visible then
 		motion:Cascade(modulechildren)
 	end
+	component:Style()
 end)
 
 dotsbutton.MouseButton1Click:Connect(function()
@@ -310,6 +349,7 @@ dotsbutton.MouseButton1Click:Connect(function()
 	if modulechildren.Visible then
 		motion:Cascade(modulechildren)
 	end
+	component:Style()
 end)
 
 dotsbutton.MouseButton2Click:Connect(function()
@@ -317,6 +357,7 @@ dotsbutton.MouseButton2Click:Connect(function()
 	if modulechildren.Visible then
 		motion:Cascade(modulechildren)
 	end
+	component:Style()
 end)
 
 dotsbutton.MouseEnter:Connect(function()
@@ -424,6 +465,7 @@ bind.Object.Position = UDim2.new(1, -62, 0, 10)
 
 vape.Modules[props.Name] = component
 component:Style()
+component:StyleSwitch()
 if api.UpdateCount then
 	api:UpdateCount()
 end

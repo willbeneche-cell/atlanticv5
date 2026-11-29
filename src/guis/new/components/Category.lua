@@ -23,7 +23,6 @@ sheen.Parent = window
 local header, recolor = addHeader(window, 39)
 local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 local muted = color.Light(uipallet.Main, 0.45)
-addGlass(window)
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
 icon.Image = props.Icon
@@ -139,12 +138,27 @@ function component:UpdateCount()
 	end
 end
 
+function component:Style(accentColor)
+	local glass = vape.Glass == true
+	local white = Color3.new(1, 1, 1)
+	accentColor = accentColor or Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+
+	paintGlass(window)
+	title.TextColor3 = glass and white or uipallet.Text
+	title.TextStrokeTransparency = glass and 0.6 or 1
+	icon.ImageColor3 = glass and white or accentColor
+	count.BackgroundColor3 = glass and white or accentColor
+	count.TextColor3 = glass and white or accentColor
+	count.TextStrokeTransparency = glass and 0.6 or 1
+	arrow.ImageColor3 = glass and white or muted
+	pencil.ImageColor3 = glass and white or muted
+	done.TextColor3 = glass and white or muted
+end
+
 function component:Color(hue, sat, val, isRainbow)
 	local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 	recolor(accent)
-	icon.ImageColor3 = accent
-	count.BackgroundColor3 = accent
-	count.TextColor3 = accent
+	self:Style(accent)
 	divider.BackgroundColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 	divider.BackgroundTransparency = 0.7
 end
@@ -313,5 +327,6 @@ component.Button = vape.Categories.Main:CreateGUIButton({
 
 component.Object = window
 vape.Categories[props.Name] = component
+component:Style()
 
 return component
