@@ -12,7 +12,7 @@ do
 			index[obj] = nil
 		end
 
-		if obj.Parent and (obj:IsA('UIStroke') or obj.Visible) then
+		if obj.Parent and (not obj:IsA('GuiObject') or obj.Visible) then
 			index[obj] = tweenService:Create(obj, info, goal)
 			index[obj].Completed:Once(function()
 				if index then
