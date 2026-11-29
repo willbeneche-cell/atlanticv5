@@ -5934,9 +5934,28 @@ run(function()
 	-- free creator store models without scripts
 	local brainrots = {
 		['Tung Tung Sahur'] = 138151705692565,
-		['Tralalero Tralala'] = 83018340261801
+		['Tralalero Tralala'] = 83018340261801,
+		['Bombardiro Crocodilo'] = 111138597903728,
+		['Cappuccino Assassino'] = 80869891423748,
+		['Brr Brr Patapim'] = 100538198930997,
+		['Chimpanzini Bananini'] = 135653383055664,
+		['Lirili Larila'] = 132142269279297,
+		['IShowSpeed'] = 12940931799,
+		['Mr Beast'] = 8943672912,
+		['John Pork'] = 121024015071563,
+		['Quandale Dingle'] = 9546574163,
+		['GigaChad'] = 14588080330,
+		['Skibidi Toilet'] = 17759547081,
+		['Grimace'] = 14013198350,
+		['Capybara'] = 14709196047,
+		['Doge'] = 16355248838,
+		['Among Us'] = 5663984750
 	}
-	local brainrotNames = {'Tung Tung Sahur', 'Tralalero Tralala'}
+	local brainrotNames = {}
+	for name in brainrots do
+		table.insert(brainrotNames, name)
+	end
+	table.sort(brainrotNames)
 	local height = 5
 	
 	local function adjustment()
@@ -6149,9 +6168,12 @@ run(function()
 		end,
 		Tooltip = 'Turns players into brainrots or a custom mesh'
 	})
+	local modelList = table.clone(brainrotNames)
+	table.insert(modelList, 1, 'Random')
+	table.insert(modelList, 'Custom mesh')
 	Model = PlayerModel:CreateDropdown({
 		Name = 'Model',
-		List = {'Random', 'Tung Tung Sahur', 'Tralalero Tralala', 'Custom mesh'},
+		List = modelList,
 		Function = restart
 	})
 	Mode = PlayerModel:CreateDropdown({
