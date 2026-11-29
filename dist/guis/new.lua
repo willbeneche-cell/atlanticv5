@@ -372,6 +372,110 @@ function motion:Enter(obj, offset, delay)
 	end)
 end
 
+function motion:ScaleOf(obj)
+	local uiScale = obj:FindFirstChildOfClass('UIScale')
+	if not uiScale then
+		uiScale = Instance.new('UIScale')
+		uiScale.Name = 'MotionScale'
+		uiScale.Parent = obj
+	end
+
+	return uiScale
+end
+
+function motion:PopIn(obj, delay, from)
+	if not self.Enabled then
+		return
+	end
+
+	local uiScale = self:ScaleOf(obj)
+	uiScale.Scale = from or 0.85
+
+	task.delay(delay or 0, function()
+		if obj.Parent then
+			self:Tween(uiScale, {Scale = 1}, 'Spring')
+		end
+	end)
+end
+
+function motion:Cascade(container)
+	local delay = 0
+	for _, row in container:GetChildren() do
+		if row:IsA('GuiObject') and row.Visible and delay < 0.25 then
+			self:PopIn(row, delay, 0.7)
+			delay += 0.018
+		end
+	end
+end
+
+-- Opens or closes a window. While closing it stays Visible with the Closing attribute set.
+function motion:Show(window, visible)
+	local token = (window:GetAttribute('ShowToken') or 0) + 1
+	window:SetAttribute('ShowToken', token)
+	local uiScale = self:ScaleOf(window)
+
+	if not self.Enabled then
+		uiScale.Scale = 1
+		window:SetAttribute('Closing', false)
+		window.Visible = visible
+		return
+	end
+
+	window:SetAttribute('Closing', not visible)
+
+	if visible then
+		if not window.Visible then
+			uiScale.Scale = 0.6
+		end
+
+		window.Visible = true
+		self:Tween(uiScale, {Scale = 1}, 'Spring')
+
+		local rows = window:FindFirstChild('Children')
+		if rows then
+			self:Cascade(rows)
+		end
+	else
+		self:Tween(uiScale, {Scale = 0.6}, 'Fast')
+
+		task.delay(0.12, function()
+			if window:GetAttribute('ShowToken') == token then
+				if vape.ThreadFix then
+					setthreadidentity(8)
+				end
+
+				window.Visible = false
+				window:SetAttribute('Closing', false)
+				uiScale.Scale = 1
+			end
+		end)
+	end
+end
+
+function motion:Ripple(button, rippleColor)
+	if not self.Enabled or not button.Visible then
+		return
+	end
+
+	button.ClipsDescendants = true
+	local circle = Instance.new('Frame')
+	circle.AnchorPoint = Vector2.new(0.5, 0.5)
+	circle.BackgroundColor3 = rippleColor
+	circle.BackgroundTransparency = 0.55
+	circle.BorderSizePixel = 0
+	circle.Position = UDim2.new(1, -42, 0.5, 0)
+	circle.Size = UDim2.fromOffset(0, 0)
+	circle.Parent = button
+	local corner = Instance.new('UICorner')
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = circle
+
+	self:Tween(circle, {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(420, 420)
+	}, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
+	task.delay(0.5, circle.Destroy, circle)
+end
 
 
 --[[
@@ -456,6 +560,27 @@ local function addCorner(parent, radius)
 	return corner
 end
 
+-- accent coloured title bar; create it before the title so it renders underneath
+local function addHeader(parent, height)
+	local header = Instance.new('Frame')
+	header.BackgroundColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+	header.BorderSizePixel = 0
+	header.Name = 'Header'
+	header.Size = UDim2.new(1, 0, 0, height)
+	header.Parent = parent
+	addCorner(header, UDim.new(0, 14))
+	-- squares off the bottom corners while the window is expanded
+	local filler = Instance.new('Frame')
+	filler.BackgroundColor3 = header.BackgroundColor3
+	filler.BorderSizePixel = 0
+	filler.Name = 'Filler'
+	filler.Position = UDim2.new(0, 0, 1, -14)
+	filler.Size = UDim2.new(1, 0, 0, 14)
+	filler.Parent = header
+
+	return header, filler, vape:TextColor(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+end
+
 local function addCloseButton(parent, mini, offset)
 	local close = Instance.new('ImageButton')
 	close.AutoButtonColor = false
@@ -500,6 +625,11 @@ local function addDragHandler(gui, window)
 				gui.AbsolutePosition.Y - input.Position.Y + guiService:GetGuiInset().Y
 			) / scale.Scale
 
+			local lift = gui.Parent == clickgui and motion:ScaleOf(gui)
+			if lift then
+				motion:Tween(lift, {Scale = 1.03}, 'Fast')
+			end
+
 			local releaseConnection
 			local moveConnection = inputService.InputChanged:Connect(function(newInput)
 				if newInput.UserInputType == (input.UserInputType == Enum.UserInputType.MouseButton1 and Enum.UserInputType.MouseMovement or Enum.UserInputType.Touch) then
@@ -517,6 +647,10 @@ local function addDragHandler(gui, window)
 				if input.UserInputState == Enum.UserInputState.End then
 					moveConnection:Disconnect()
 					releaseConnection:Disconnect()
+
+					if lift then
+						motion:Tween(lift, {Scale = 1}, 'Spring')
+					end
 				end
 			end)
 		end
@@ -2329,8 +2463,8 @@ function vape:LoadGUI()
 		local delay = 0.02
 		for _, category in vape.Categories do
 			if (category.Type == 'Category' or category.Type == 'CategoryList') and category.Object.Visible then
-				motion:Enter(category.Object, 10, delay)
-				delay += 0.018
+				motion:PopIn(category.Object, delay, 0.6)
+				delay += 0.045
 			end
 		end
 	end
@@ -3037,16 +3171,18 @@ components = {
 		window.Visible = false
 		window.Parent = clickgui
 		addBlur(window)
-		addCorner(window)
+		addCorner(window, UDim.new(0, 14))
 		addDragHandler(window)
 		local sheen = Instance.new('UIGradient')
 		sheen.Color = ColorSequence.new(color.Light(uipallet.Main, 0.012), color.Dark(uipallet.Main, 0.012))
 		sheen.Rotation = 90
 		sheen.Parent = window
+		local header, filler, headerText = addHeader(window, 41)
+		filler.Visible = false
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
 		icon.Image = props.Icon
-		icon.ImageColor3 = uipallet.Text
+		icon.ImageColor3 = headerText
 		icon.Position = UDim2.fromOffset(12, (icon.Size.X.Offset > 20 and 14 or 13))
 		icon.Size = props.Size
 		icon.Parent = window
@@ -3056,7 +3192,7 @@ components = {
 		title.Size = UDim2.new(1, -(props.Size.X.Offset > 18 and 40 or 33), 0, 41)
 		title.Position = UDim2.fromOffset(math.abs(title.Size.X.Offset), 0)
 		title.Text = props.Name
-		title.TextColor3 = uipallet.Text
+		title.TextColor3 = headerText
 		title.TextSize = 13
 		title.TextXAlignment = Enum.TextXAlignment.Left
 		title.Parent = window
@@ -3071,7 +3207,7 @@ components = {
 		local pencil = Instance.new('ImageLabel')
 		pencil.BackgroundTransparency = 1
 		pencil.Image = getvapeasset('atlanticv5/assets/new/editlarge.png')
-		pencil.ImageColor3 = Color3.fromRGB(140, 140, 140)
+		pencil.ImageColor3 = headerText
 		pencil.Size = UDim2.fromOffset(12, 12)
 		pencil.Position = UDim2.fromOffset(4, 14)
 		pencil.Parent = pencilbutton
@@ -3084,7 +3220,7 @@ components = {
 		local arrow = Instance.new('ImageLabel')
 		arrow.BackgroundTransparency = 1
 		arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
-		arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
+		arrow.ImageColor3 = headerText
 		arrow.Size = UDim2.fromOffset(9, 4)
 		arrow.Position = UDim2.fromOffset(9, 18)
 		arrow.Rotation = 180
@@ -3095,20 +3231,32 @@ components = {
 		done.Position = UDim2.new(1, -73, 0, 0)
 		done.Size = UDim2.fromOffset(42, 40)
 		done.Text = 'DONE'
-		done.TextColor3 = Color3.fromRGB(140, 140, 140)
+		done.TextColor3 = headerText
 		done.TextSize = 12
 		done.Visible = false
 		done.Parent = window
 		component.Done = done
+		local count = Instance.new('TextLabel')
+		count.BackgroundColor3 = Color3.new(1, 1, 1)
+		count.BackgroundTransparency = 0.8
+		count.FontFace = uipallet.Font
+		count.Name = 'Count'
+		count.Position = UDim2.new(1, -112, 0, 12)
+		count.Size = UDim2.fromOffset(36, 18)
+		count.Text = '0/0'
+		count.TextColor3 = headerText
+		count.TextSize = 11
+		count.Parent = window
+		addCorner(count, UDim.new(1, 0))
 		local children = Instance.new('ScrollingFrame')
 		children.BackgroundTransparency = 1
 		children.BorderSizePixel = 0
 		children.CanvasSize = UDim2.new()
 		children.Name = 'Children'
-		children.Position = UDim2.fromOffset(0, 37)
+		children.Position = UDim2.fromOffset(0, 45)
 		children.ScrollBarThickness = 2
 		children.ScrollBarImageTransparency = 0.75
-		children.Size = UDim2.new(1, 0, 1, -41)
+		children.Size = UDim2.new(1, 0, 1, -49)
 		children.Visible = false
 		children.Parent = window
 		local divider = Instance.new('Frame')
@@ -3126,21 +3274,52 @@ components = {
 		stroke.Parent = window
 		local windowlist = Instance.new('UIListLayout')
 		windowlist.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		windowlist.Padding = UDim.new(0, 3)
 		windowlist.SortOrder = Enum.SortOrder.LayoutOrder
 		windowlist.Parent = children
 		
+		function component:UpdateCount()
+			local enabled, total = 0, 0
+			for _, module in vape.Modules do
+				if module.Category == props.Name then
+					total += 1
+					enabled += module.Enabled and 1 or 0
+				end
+			end
+		
+			local text = enabled..'/'..total
+			if count.Text ~= text then
+				count.Text = text
+				motion:Pop(count, 1.35)
+			end
+		end
+		
 		function component:Color(hue, sat, val, isRainbow)
+			local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
+			local foreground = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+			header.BackgroundColor3 = accent
+			filler.BackgroundColor3 = accent
+			icon.ImageColor3 = foreground
+			title.TextColor3 = foreground
+			arrow.ImageColor3 = foreground
+			pencil.ImageColor3 = foreground
+			done.TextColor3 = foreground
+			count.TextColor3 = foreground
 			divider.BackgroundColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 			divider.BackgroundTransparency = 0.7
 		end
 		
 		local function expandedHeight()
-			return math.min(41 + windowlist.AbsoluteContentSize.Y / scale.Scale, 601)
+			return math.min(51 + windowlist.AbsoluteContentSize.Y / scale.Scale, 601)
 		end
 		
 		function component:Expand()
 			self.Expanded = not self.Expanded
 			children.Visible = self.Expanded
+			filler.Visible = self.Expanded
+			if self.Expanded then
+				motion:Cascade(children)
+			end
 			divider.Visible = children.CanvasPosition.Y > 10 and children.Visible
 			motion:Tween(window, {
 				Size = UDim2.fromOffset(220, self.Expanded and expandedHeight() or 41)
@@ -3190,11 +3369,11 @@ components = {
 		end)
 		
 		arrowbutton.MouseEnter:Connect(function()
-			arrow.ImageColor3 = Color3.fromRGB(220, 220, 220)
+			arrow.ImageTransparency = 0.35
 		end)
 		
 		arrowbutton.MouseLeave:Connect(function()
-			arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
+			arrow.ImageTransparency = 0
 		end)
 		
 		done.MouseButton1Click:Connect(function()
@@ -3215,11 +3394,11 @@ components = {
 		end)
 		
 		done.MouseEnter:Connect(function()
-			done.TextColor3 = Color3.fromRGB(220, 220, 220)
+			done.TextTransparency = 0.35
 		end)
 		
 		done.MouseLeave:Connect(function()
-			done.TextColor3 = Color3.fromRGB(140, 140, 140)
+			done.TextTransparency = 0
 		end)
 		
 		pencilbutton.MouseButton1Click:Connect(function()
@@ -3244,11 +3423,11 @@ components = {
 		end)
 		
 		pencilbutton.MouseEnter:Connect(function()
-			pencil.ImageColor3 = Color3.fromRGB(220, 220, 220)
+			pencil.ImageTransparency = 0.35
 		end)
 		
 		pencilbutton.MouseLeave:Connect(function()
-			pencil.ImageColor3 = Color3.fromRGB(140, 140, 140)
+			pencil.ImageTransparency = 0
 		end)
 		
 		window.MouseEnter:Connect(function()
@@ -3319,12 +3498,14 @@ components = {
 		window.Visible = false
 		window.Parent = clickgui
 		addBlur(window)
-		addCorner(window)
+		addCorner(window, UDim.new(0, 14))
 		addDragHandler(window)
+		local header, filler, headerText = addHeader(window, 45)
+		filler.Visible = false
 		local icon = Instance.new('ImageLabel')
 		icon.BackgroundTransparency = 1
 		icon.Image = props.Icon
-		icon.ImageColor3 = uipallet.Text
+		icon.ImageColor3 = headerText
 		icon.Name = 'Icon'
 		icon.Size = props.Size
 		icon.Position = props.Position or UDim2.fromOffset(12, (props.Size.X.Offset > 20 and 13 or 12))
@@ -3336,7 +3517,7 @@ components = {
 		title.Size = UDim2.new(1, -(props.Size.X.Offset > 20 and 44 or 36), 0, 20)
 		title.Position = UDim2.fromOffset(math.abs(title.Size.X.Offset), 12)
 		title.Text = props.Name
-		title.TextColor3 = uipallet.Text
+		title.TextColor3 = headerText
 		title.TextSize = 13
 		title.TextXAlignment = Enum.TextXAlignment.Left
 		title.Parent = window
@@ -3353,7 +3534,7 @@ components = {
 		arrow.Position = UDim2.fromOffset(15, 20)
 		arrow.BackgroundTransparency = 1
 		arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
-		arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
+		arrow.ImageColor3 = headerText
 		arrow.Rotation = 180
 		arrow.Parent = arrowbutton
 		local children = Instance.new('ScrollingFrame')
@@ -3376,7 +3557,7 @@ components = {
 		settings.AutoButtonColor = false
 		settings.BackgroundTransparency = 1
 		settings.Image = getvapeasset('atlanticv5/assets/new/settings.png')
-		settings.ImageColor3 = color.Dark(uipallet.Text, 0.43)
+		settings.ImageColor3 = headerText
 		settings.Name = 'Settings'
 		settings.Position = UDim2.new(1, -56, 0, 15)
 		settings.Size = UDim2.fromOffset(14, 14)
@@ -3420,11 +3601,11 @@ components = {
 		addvalue.ClearTextOnFocus = false
 		addvalue.FontFace = uipallet.Font
 		addvalue.PlaceholderText = props.Placeholder or 'Add entry...'
-		addvalue.PlaceholderColor3 = Color3.new(0.8, 0.8, 0.8)
+		addvalue.PlaceholderColor3 = color.Light(uipallet.Main, 0.4)
 		addvalue.Position = UDim2.fromOffset(10, 0)
 		addvalue.Size = UDim2.new(1, -35, 1, 0)
 		addvalue.Text = ''
-		addvalue.TextColor3 = Color3.new(1, 1, 1)
+		addvalue.TextColor3 = uipallet.Text
 		addvalue.TextSize = 13
 		addvalue.TextXAlignment = Enum.TextXAlignment.Left
 		addvalue.Parent = addbkg
@@ -3720,6 +3901,15 @@ components = {
 				end
 			end
 		
+			local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
+			local foreground = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+			header.BackgroundColor3 = accent
+			filler.BackgroundColor3 = accent
+			icon.ImageColor3 = foreground
+			title.TextColor3 = foreground
+			arrow.ImageColor3 = foreground
+			settings.ImageColor3 = foreground
+		
 			addbutton.ImageColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 		
 			if self.Selected then
@@ -3734,6 +3924,7 @@ components = {
 		function component:Expand()
 			self.Expanded = not self.Expanded
 			children.Visible = self.Expanded
+			filler.Visible = self.Expanded
 			arrow.Rotation = self.Expanded and 0 or 180
 			window.Size = UDim2.fromOffset(220, self.Expanded and math.min(51 + windowlist.AbsoluteContentSize.Y / scale.Scale, 611) or 45)
 			divider.Visible = children.CanvasPosition.Y > 10 and children.Visible
@@ -3828,11 +4019,11 @@ components = {
 		end)
 		
 		arrowbutton.MouseEnter:Connect(function()
-			arrow.ImageColor3 = Color3.fromRGB(220, 220, 220)
+			arrow.ImageTransparency = 0.35
 		end)
 		
 		arrowbutton.MouseLeave:Connect(function()
-			arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
+			arrow.ImageTransparency = 0
 		end)
 		
 		arrowbutton.MouseButton1Click:Connect(function()
@@ -3887,11 +4078,11 @@ components = {
 		end)
 		
 		settings.MouseEnter:Connect(function()
-			settings.ImageColor3 = uipallet.Text
+			settings.ImageTransparency = 0.35
 		end)
 		
 		settings.MouseLeave:Connect(function()
-			settings.ImageColor3 = color.Light(uipallet.Main, 0.37)
+			settings.ImageTransparency = 0
 		end)
 		
 		settings.MouseButton1Click:Connect(function()
@@ -4398,11 +4589,11 @@ components = {
 		dock.BackgroundColor3 = uipallet.Main
 		dock.Name = 'Dock'
 		dock.Position = UDim2.new(0.5, 0, 1, -48)
-		dock.Size = UDim2.fromOffset(60, 60)
+		dock.Size = UDim2.fromOffset(80, 82)
 		dock.Parent = clickgui
 		component.Object = dock
 		addBlur(dock)
-		addCorner(dock, UDim.new(0, 16))
+		addCorner(dock, UDim.new(0, 22))
 		local stroke = Instance.new('UIStroke')
 		stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 		stroke.Color = uipallet.Border
@@ -4419,7 +4610,7 @@ components = {
 		holder.Parent = dock
 		local list = Instance.new('UIListLayout')
 		list.FillDirection = Enum.FillDirection.Horizontal
-		list.Padding = UDim.new(0, 4)
+		list.Padding = UDim.new(0, 6)
 		list.SortOrder = Enum.SortOrder.LayoutOrder
 		list.VerticalAlignment = Enum.VerticalAlignment.Center
 		list.Parent = holder
@@ -4428,7 +4619,7 @@ components = {
 		logo.BackgroundTransparency = 1
 		logo.Image = ''
 		logo.LayoutOrder = 0
-		logo.Size = UDim2.fromOffset(96, 46)
+		logo.Size = UDim2.fromOffset(136, 64)
 		logo.Parent = holder
 		local logoimage = Instance.new('ImageLabel')
 		logoimage.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -4436,7 +4627,7 @@ components = {
 		logoimage.Image = getvapeasset('atlanticv5/assets/new/atlanticmini.png')
 		logoimage.ImageColor3 = uipallet.Text
 		logoimage.Position = UDim2.fromScale(0.5, 0.5)
-		logoimage.Size = UDim2.fromOffset(84, 8)
+		logoimage.Size = UDim2.fromOffset(122, 12)
 		logoimage.Parent = logo
 		local logotext = Instance.new('TextLabel')
 		logotext.BackgroundTransparency = 1
@@ -4444,7 +4635,7 @@ components = {
 		logotext.Size = UDim2.fromScale(1, 1)
 		logotext.Text = 'ATLANTIC V5'
 		logotext.TextColor3 = uipallet.Text
-		logotext.TextSize = 12
+		logotext.TextSize = 17
 		logotext.Visible = logoimage.Image == ''
 		logotext.Parent = logo
 		
@@ -4453,7 +4644,7 @@ components = {
 			separator.BackgroundColor3 = color.Dark(uipallet.Main, 0.1)
 			separator.BorderSizePixel = 0
 			separator.LayoutOrder = order
-			separator.Size = UDim2.fromOffset(1, 26)
+			separator.Size = UDim2.fromOffset(1, 36)
 			separator.Parent = holder
 		end
 		addSeparator(200)
@@ -4471,7 +4662,7 @@ components = {
 		local added = 0
 		
 		local function refresh(item)
-			local active = item.Window ~= nil and item.Window.Visible
+			local active = item.Window ~= nil and item.Window.Visible and not item.Window:GetAttribute('Closing')
 			local labelled = active or item.Hover or item.Icon.Image == ''
 			local foreground = active and accentText or color.Dark(uipallet.Text, 0.1)
 		
@@ -4485,8 +4676,24 @@ components = {
 			}, 'Fast')
 			motion:Tween(item.Icon, {
 				ImageColor3 = foreground,
-				Position = UDim2.new(0.5, 0, 0.5, labelled and -6 or 0)
+				Position = UDim2.new(0.5, 0, 0.5, labelled and -8 or 0)
 			}, 'Fast')
+		end
+		
+		-- hovered icon grows, its neighbours follow
+		local function magnify(hovered)
+			local order = table.clone(component.Items)
+			table.sort(order, function(a, b)
+				return a.Object.LayoutOrder < b.Object.LayoutOrder
+			end)
+			local center = table.find(order, hovered)
+		
+			for index, item in order do
+				local distance = center and math.abs(index - center)
+				motion:Tween(motion:ScaleOf(item.Object), {
+					Scale = distance == 0 and 1.2 or distance == 1 and 1.08 or 1
+				}, 'Spring')
+			end
 		end
 		
 		function component:Add(name, icon, iconSize, onClick, window)
@@ -4497,31 +4704,32 @@ components = {
 			button.BackgroundTransparency = 1
 			button.LayoutOrder = orders[name] or 100 + added
 			button.Name = name
-			button.Size = UDim2.fromOffset(52, 46)
+			button.Size = UDim2.fromOffset(68, 64)
 			button.Text = ''
 			button.Parent = holder
-			addCorner(button, UDim.new(0, 11))
+			addCorner(button, UDim.new(0, 15))
 			local image = Instance.new('ImageLabel')
 			image.AnchorPoint = Vector2.new(0.5, 0.5)
 			image.BackgroundTransparency = 1
 			image.Image = icon or ''
 			image.Position = UDim2.fromScale(0.5, 0.5)
-			image.Size = iconSize or UDim2.fromOffset(16, 16)
+			local size = iconSize or UDim2.fromOffset(16, 16)
+			image.Size = UDim2.fromOffset(size.X.Offset * 1.5, size.Y.Offset * 1.5)
 			image.Parent = button
 			local label = Instance.new('TextLabel')
 			label.BackgroundTransparency = 1
 			label.FontFace = uipallet.Font
-			label.Position = UDim2.new(0, 0, 1, -16)
-			label.Size = UDim2.new(1, 0, 0, 12)
+			label.Position = UDim2.new(0, 0, 1, -20)
+			label.Size = UDim2.new(1, 0, 0, 14)
 			label.Text = name
-			label.TextSize = 9
+			label.TextSize = 11
 			label.TextTruncate = Enum.TextTruncate.AtEnd
 			label.Parent = button
 			local dot = Instance.new('Frame')
 			dot.AnchorPoint = Vector2.new(0.5, 0)
 			dot.BorderSizePixel = 0
 			dot.Position = UDim2.new(0.5, 0, 1, 2)
-			dot.Size = UDim2.fromOffset(14, 2)
+			dot.Size = UDim2.fromOffset(20, 3)
 			dot.Parent = button
 			addCorner(dot, UDim.new(1, 0))
 		
@@ -4537,11 +4745,13 @@ components = {
 			button.MouseEnter:Connect(function()
 				item.Hover = true
 				refresh(item)
+				magnify(item)
 			end)
 		
 			button.MouseLeave:Connect(function()
 				item.Hover = false
 				refresh(item)
+				magnify(nil)
 			end)
 		
 			button.MouseButton1Click:Connect(function()
@@ -4551,6 +4761,14 @@ components = {
 		
 			if window then
 				window:GetPropertyChangedSignal('Visible'):Connect(function()
+					if vape.ThreadFix then
+						setthreadidentity(8)
+					end
+		
+					refresh(item)
+				end)
+		
+				window:GetAttributeChangedSignal('Closing'):Connect(function()
 					if vape.ThreadFix then
 						setthreadidentity(8)
 					end
@@ -4606,7 +4824,7 @@ components = {
 			local available = clickgui.AbsoluteSize.X / scale.Scale - 12
 		
 			holder.CanvasSize = UDim2.fromOffset(content, 0)
-			dock.Size = UDim2.fromOffset(available > 0 and math.min(content + 12, available) or content + 12, 60)
+			dock.Size = UDim2.fromOffset(available > 0 and math.min(content + 12, available) or content + 12, 82)
 		end
 		
 		list:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(resize)
@@ -4931,6 +5149,11 @@ components = {
 		component.Settings = settingspane
 		component.Accent = accent
 		
+		-- the old sidebar content is never shown, this window is only a panel host now
+		for _, obj in {logo, logotext, accent, children, settingsbutton, discord} do
+			obj.Visible = false
+		end
+		
 		function component:Color(hue, sat, val, isRainbow)
 			local accentColor = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 		
@@ -4938,6 +5161,11 @@ components = {
 			accent.BackgroundColor3 = accentColor
 			logo.ImageColor3 = uipallet.Text
 			logotext.TextColor3 = uipallet.Text
+		
+			if self.Settings then
+				self.Settings.Header.BackgroundColor3 = accentColor
+				self.Settings.Header.Filler.BackgroundColor3 = accentColor
+			end
 		
 			if vape.Dock then
 				vape.Dock:Color(hue, sat, val, isRainbow)
@@ -4966,9 +5194,6 @@ components = {
 				end
 			end
 		
-			if data.Position then
-				window.Position = UDim2.fromOffset(data.Position.X, data.Position.Y)
-			end
 		end
 		
 		function component:Save(data)
@@ -5049,7 +5274,10 @@ components = {
 				return
 			end
 		
+			window.Size = UDim2.fromOffset(220, name == 'Settings' and 460 or overlays.Window.Size.Y.Offset + 5)
+			window.Position = UDim2.new(0.5, -110, 0.5, -260)
 			window.Visible = true
+			motion:PopIn(window, 0, 0.6)
 			if name == 'Settings' then
 				settingspane.Object.Visible = true
 			else
@@ -5106,7 +5334,6 @@ components = {
 				setthreadidentity(8)
 			end
 		
-			window.Size = UDim2.fromOffset(220, 42 + windowlist.AbsoluteContentSize.Y / scale.Scale)
 			for _, button in component.Buttons do
 				if button.Icon then
 					button.Object.Text = string.rep(' ', 39 * scale.Scale)..button.Name
@@ -5208,7 +5435,7 @@ components = {
 				end
 		
 				button.BackgroundColor3 = color.Light(uipallet.Main, 0.02)
-				props.Window.Visible = self.Enabled
+				motion:Show(props.Window, self.Enabled)
 			else
 				motion:Pop(button, 0.985)
 				props.Function()
@@ -5252,7 +5479,7 @@ components = {
 		if props.Window and vape.Dock then
 			vape.Dock:Add(props.Name, props.DockIcon or props.Icon, props.DockSize or props.Size, function()
 				-- the search bar can reveal a window without toggling its button
-				if props.Window.Visible and not component.Enabled then
+				if props.Window.Visible and not component.Enabled and not props.Window:GetAttribute('Closing') then
 					props.Window.Visible = false
 				else
 					component:Toggle()
@@ -6320,17 +6547,33 @@ components = {
 		local isHover = false
 		local button = Instance.new('TextButton')
 		button.AutoButtonColor = false
-		button.BackgroundColor3 = uipallet.Main
+		button.BackgroundColor3 = color.Dark(uipallet.Main, 0.035)
 		button.BorderSizePixel = 0
 		button.FontFace = uipallet.Font
 		button.Name = props.Name
-		button.Size = UDim2.fromOffset(220, 40)
+		button.Size = UDim2.fromOffset(208, 40)
 		button.Text = string.rep(' ', 12)..props.Name
 		button.TextColor3 = color.Dark(uipallet.Text, 0.16)
 		button.TextSize = 14
 		button.TextXAlignment = Enum.TextXAlignment.Left
 		button.Parent = children
 		component.Object = button
+		addCorner(button, UDim.new(0, 10))
+		local switch = Instance.new('Frame')
+		switch.BackgroundColor3 = color.Light(uipallet.Main, 0.14)
+		switch.BorderSizePixel = 0
+		switch.Name = 'Switch'
+		switch.Position = UDim2.new(1, -55, 0, 13)
+		switch.Size = UDim2.fromOffset(26, 14)
+		switch.Parent = button
+		addCorner(switch, UDim.new(1, 0))
+		local knob = Instance.new('Frame')
+		knob.BackgroundColor3 = Color3.new(1, 1, 1)
+		knob.BorderSizePixel = 0
+		knob.Position = UDim2.fromOffset(2, 2)
+		knob.Size = UDim2.fromOffset(10, 10)
+		knob.Parent = switch
+		addCorner(knob, UDim.new(1, 0))
 		addTooltip(button, props.Tooltip)
 		local gradient = Instance.new('UIGradient')
 		gradient.Enabled = false
@@ -6340,8 +6583,11 @@ components = {
 		stripe.BackgroundColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 		stripe.BorderSizePixel = 0
 		stripe.Name = 'Accent'
-		stripe.Size = UDim2.new(0, 0, 1, 0)
+		stripe.AnchorPoint = Vector2.new(0, 0.5)
+		stripe.Position = UDim2.fromOffset(2, 20)
+		stripe.Size = UDim2.fromOffset(0, 18)
 		stripe.Parent = button
+		addCorner(stripe, UDim.new(1, 0))
 		local modulechildren = Instance.new('Frame')
 		modulechildren.BackgroundColor3 = color.Dark(uipallet.Main, 0.02)
 		modulechildren.BorderSizePixel = 0
@@ -6370,7 +6616,7 @@ components = {
 		dots.Parent = dotsbutton
 		local divider = Instance.new('Frame')
 		divider.BackgroundColor3 = Color3.new(0.19, 0.19, 0.19)
-		divider.BackgroundTransparency = 0.52
+		divider.BackgroundTransparency = 1
 		divider.BorderSizePixel = 0
 		divider.Name = 'Divider'
 		divider.Position = UDim2.new(0, 0, 1, -1)
@@ -6402,16 +6648,17 @@ components = {
 		function component:Color(hue, sat, val, isRainbow)
 			if self.Enabled then
 				local accent = isRainbow and Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)) or Color3.fromHSV(hue, sat, val)
-				button.BackgroundColor3 = accent
+				button.BackgroundColor3 = uipallet.Main:Lerp(accent, 0.22)
 				stripe.BackgroundColor3 = accent
-				button.TextColor3 = vape.GUIColor.Rainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+				switch.BackgroundColor3 = accent
+				button.TextColor3 = uipallet.Text
 				button.UIGradient.Enabled = isRainbow and vape.RainbowMode.Value == 'Gradient'
 		
 				if button.UIGradient.Enabled then
 					button.BackgroundColor3 = Color3.new(1, 1, 1)
 					button.UIGradient.Color = ColorSequence.new({
-						ColorSequenceKeypoint.new(0, Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1))),
-						ColorSequenceKeypoint.new(1, Color3.fromHSV(vape:Color((hue - ((self.Index + 1) * 0.025)) % 1)))
+						ColorSequenceKeypoint.new(0, uipallet.Main:Lerp(Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)), 0.35)),
+						ColorSequenceKeypoint.new(1, uipallet.Main:Lerp(Color3.fromHSV(vape:Color((hue - ((self.Index + 1) * 0.025)) % 1)), 0.35))
 					})
 				end
 		
@@ -6486,13 +6733,27 @@ components = {
 			self.Enabled = not self.Enabled
 			divider.Visible = self.Enabled
 			gradient.Enabled = self.Enabled
+			local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+			stripe.BackgroundColor3 = accent
 			motion:Tween(stripe, {
-				Size = UDim2.new(0, self.Enabled and 3 or 0, 1, 0)
+				Size = UDim2.fromOffset(self.Enabled and 3 or 0, 18)
 			}, 'Spring')
+			motion:Tween(switch, {
+				BackgroundColor3 = self.Enabled and accent or color.Light(uipallet.Main, 0.14)
+			}, 'Fast')
+			motion:Tween(knob, {
+				Position = UDim2.fromOffset(self.Enabled and 14 or 2, 2)
+			}, 'Spring')
+			if self.Enabled and clickgui.Visible then
+				motion:Ripple(button, accent)
+			end
+			if api.UpdateCount then
+				api:UpdateCount()
+			end
 			motion:Pop(button, self.Enabled and 1.012 or 1.006)
 			button.TextColor3 = (isHover or modulechildren.Visible) and uipallet.Text or color.Dark(uipallet.Text, 0.16)
-			button.BackgroundColor3 = (isHover or modulechildren.Visible) and color.Light(uipallet.Main, 0.02) or uipallet.Main
-			dots.ImageColor3 = self.Enabled and Color3.fromRGB(50, 50, 50) or color.Light(uipallet.Main, 0.37)
+			button.BackgroundColor3 = color.Dark(uipallet.Main, (isHover or modulechildren.Visible) and 0.065 or 0.035)
+			dots.ImageColor3 = self.Enabled and uipallet.Text or color.Light(uipallet.Main, 0.37)
 			component.Bind:SetColor(color.Dark(uipallet.Text, 0.43))
 		
 			if not self.Enabled then
@@ -6529,7 +6790,7 @@ components = {
 			isHover = true
 			if not component.Enabled and not modulechildren.Visible then
 				button.TextColor3 = uipallet.Text
-				button.BackgroundColor3 = color.Light(uipallet.Main, 0.02)
+				button.BackgroundColor3 = color.Dark(uipallet.Main, 0.065)
 			end
 		
 			component.Bind:SetVisible(isHover or modulechildren.Visible)
@@ -6539,7 +6800,7 @@ components = {
 			isHover = false
 			if not component.Enabled and not modulechildren.Visible then
 				button.TextColor3 = color.Dark(uipallet.Text, 0.16)
-				button.BackgroundColor3 = uipallet.Main
+				button.BackgroundColor3 = color.Dark(uipallet.Main, 0.035)
 			end
 		
 			component.Bind:SetVisible(isHover or modulechildren.Visible)
@@ -6555,14 +6816,23 @@ components = {
 		
 		button.MouseButton2Click:Connect(function()
 			modulechildren.Visible = not modulechildren.Visible
+			if modulechildren.Visible then
+				motion:Cascade(modulechildren)
+			end
 		end)
 		
 		dotsbutton.MouseButton1Click:Connect(function()
 			modulechildren.Visible = not modulechildren.Visible
+			if modulechildren.Visible then
+				motion:Cascade(modulechildren)
+			end
 		end)
 		
 		dotsbutton.MouseButton2Click:Connect(function()
 			modulechildren.Visible = not modulechildren.Visible
+			if modulechildren.Visible then
+				motion:Cascade(modulechildren)
+			end
 		end)
 		
 		dotsbutton.MouseEnter:Connect(function()
@@ -6665,7 +6935,13 @@ components = {
 			end)
 		end
 		
+		-- the keybind chip sits left of the switch
+		bind.Object.Position = UDim2.new(1, -62, 0, 10)
+		
 		vape.Modules[props.Name] = component
+		if api.UpdateCount then
+			api:UpdateCount()
+		end
 		vape:SortCategories()
 		
 		return component
@@ -7052,11 +7328,12 @@ components = {
 		end)
 		
 		component.Shadow = shadow
+		component.Window = window
 		
 		function component:Open()
 			shadow.Visible = true
 			tween:Tween(shadow, uipallet.Tween, {
-				BackgroundTransparency = 0.5
+				BackgroundTransparency = 1
 			})
 		
 			tween:Tween(window, uipallet.Tween, {
@@ -7407,6 +7684,7 @@ components = {
 				if name:lower():find(box.Text:lower()) then
 					local button = module.Object:Clone()
 					button.Bind:Destroy()
+					button.Switch:Destroy()
 		
 					button.MouseButton1Click:Connect(function()
 						module:Toggle()
@@ -7426,7 +7704,7 @@ components = {
 							BackgroundTransparency = 1
 						})
 						task.delay(0.5, highlight.Destroy, highlight)
-						frame.CanvasPosition = Vector2.new(0, (module.Object.LayoutOrder * 40) - (math.min(frame.CanvasSize.Y.Offset, 600) / 2))
+						frame.CanvasPosition = Vector2.new(0, (module.Object.LayoutOrder * 43) - (math.min(frame.CanvasSize.Y.Offset, 600) / 2))
 					end)
 		
 					for _, prop in {'Text', 'TextColor3', 'BackgroundColor3'} do
@@ -7502,6 +7780,12 @@ components = {
 		pane.Text = ''
 		pane.Visible = false
 		pane.Parent = component.Parent
+		local header, headerText
+		if props.Main then
+			local _
+			header, _, headerText = addHeader(pane, 41)
+			component.Header = header
+		end
 		local title = Instance.new('TextLabel')
 		title.BackgroundTransparency = 1
 		title.FontFace = uipallet.Font
@@ -7541,6 +7825,11 @@ components = {
 		listlayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		listlayout.Parent = settingschildren
 		if props.Main then
+			back.Visible = false
+			title.Position = UDim2.fromOffset(14, 11)
+			title.TextColor3 = headerText
+			close.ImageColor3 = headerText
+		
 			local versionlabel = Instance.new('TextLabel')
 			versionlabel.BackgroundTransparency = 1
 			versionlabel.FontFace = uipallet.Font
