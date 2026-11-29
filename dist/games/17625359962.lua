@@ -80,6 +80,8 @@ local effectFolders = {
 }
 
 local SkinChanger
+local Weapon
+local Skin
 local Skins
 local undo = {}
 local generation = 0
@@ -236,7 +238,10 @@ local function apply()
 		end
 	end
 
-	if not next(pairsList) then return end
+	if not next(pairsList) then
+		vape:CreateNotification('Skin Changer', 'Fill in Weapon and Skin, then press Apply skin', 8)
+		return
+	end
 
 	local playerScripts = lplr:WaitForChild('PlayerScripts', 20)
 	local assets = playerScripts and playerScripts:WaitForChild('Assets', 20)
@@ -273,8 +278,45 @@ SkinChanger = vape.Categories.Misc:CreateModule({
 	end,
 	Tooltip = 'Client side skins and wraps, only you can see them'
 })
+Weapon = SkinChanger:CreateTextBox({
+	Name = 'Weapon',
+	Placeholder = 'Weapon name'
+})
+Skin = SkinChanger:CreateTextBox({
+	Name = 'Skin',
+	Placeholder = 'Skin name'
+})
+SkinChanger:CreateButton({
+	Name = 'Apply skin',
+	Function = function()
+		local weapon = Weapon.Value:match('^%s*(.-)%s*$')
+		local skin = Skin.Value:match('^%s*(.-)%s*$')
+		if weapon == '' or skin == '' then
+			vape:CreateNotification('Skin Changer', 'Fill in both Weapon and Skin first', 6, 'alert')
+			return
+		end
+
+		-- one saved skin per weapon, drop the previous one and any broken entry
+		for index = #Skins.List, 1, -1 do
+			local entry = Skins.List[index]
+			local saved = entry:match('^%s*(.-)%s*:')
+			if not saved or saved == weapon then
+				table.remove(Skins.List, index)
+				local enabled = table.find(Skins.ListEnabled, entry)
+				if enabled then
+					table.remove(Skins.ListEnabled, enabled)
+				end
+			end
+		end
+
+		Skins:ChangeValue(weapon..': '..skin)
+		if not SkinChanger.Enabled then
+			SkinChanger:Toggle()
+		end
+	end
+})
 Skins = SkinChanger:CreateTextList({
-	Name = 'Skins',
+	Name = 'Saved skins',
 	Placeholder = 'Weapon: Skin',
 	Function = function()
 		if SkinChanger.Enabled then

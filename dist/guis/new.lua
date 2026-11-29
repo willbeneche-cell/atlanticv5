@@ -9069,7 +9069,7 @@ components = {
 		textbox.Position = UDim2.fromOffset(10, 0)
 		textbox.Size = UDim2.new(1, -35, 1, 0)
 		textbox.Text = ''
-		textbox.TextColor3 = Color3.new(1, 1, 1)
+		textbox.TextColor3 = uipallet.Text
 		textbox.TextSize = 13
 		textbox.TextXAlignment = Enum.TextXAlignment.Left
 		textbox.Parent = boxholder
@@ -9247,7 +9247,7 @@ components = {
 		
 		add.MouseButton1Click:Connect(function()
 			local newText = props.TextFunction and props.TextFunction(textbox.Text) or textbox.Text
-			if not table.find(component.List, newText) then
+			if newText ~= '' and not table.find(component.List, newText) then
 				component:ChangeValue(newText)
 				textbox.Text = ''
 			end
@@ -9273,7 +9273,7 @@ components = {
 		
 		textbox.FocusLost:Connect(function(enter)
 			local newText = props.TextFunction and props.TextFunction(textbox.Text) or textbox.Text
-			if enter and not table.find(component.List, newText) then
+			if enter and newText ~= '' and not table.find(component.List, newText) then
 				component:ChangeValue(newText)
 				textbox.Text = ''
 			end
