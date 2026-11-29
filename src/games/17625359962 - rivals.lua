@@ -651,12 +651,21 @@ local function getPlaceholder(name)
 	local file = folder..'/'..name..'.mp3'
 
 	if not isfile(file) then
-		local success, data = pcall(function()
-			local commit = (readfile('atlanticv5/profiles/commit.txt'):gsub('%s+', ''))
-			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..commit..'/emotes/'..(name:gsub(' ', '%%20'))..'.mp3', true)
-		end)
-		-- an mp3 starts with an ID3 tag or a frame marker, an error page does not
-		if not success or (data:sub(1, 3) ~= 'ID3' and data:byte(1) ~= 255) then return end
+		local data
+		-- emotes/loops holds a generated loop per emote, so that none stays silent
+		for _, repoFolder in {'/emotes/', '/emotes/loops/'} do
+			local success, body = pcall(function()
+				local commit = (readfile('atlanticv5/profiles/commit.txt'):gsub('%s+', ''))
+				return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..commit..repoFolder..(name:gsub(' ', '%%20'))..'.mp3', true)
+			end)
+
+			-- an mp3 starts with an ID3 tag or a frame marker, an error page does not
+			if success and (body:sub(1, 3) == 'ID3' or body:byte(1) == 255) then
+				data = body
+				break
+			end
+		end
+		if not data then return end
 
 		if not isfolder(folder) then
 			makefolder(folder)
