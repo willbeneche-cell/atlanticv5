@@ -1,0 +1,5 @@
+{
+    "DEV_PATH": "",
+    "PROD_PATH": "./dist",
+    "SRC_PATH": "./src"
+}

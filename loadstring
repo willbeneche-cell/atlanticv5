@@ -1,0 +1,1 @@
+loadstring(game:HttpGet("https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/main/NewMainScript.lua", true))()

@@ -1,0 +1,57 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  NODE_VERSION: '24.15.0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Clone source files
+      uses: actions/checkout@v4
+
+    - name: Clone bundler
+      uses: actions/checkout@v4
+      with:
+        repository: 7GrandDadPGN/VapeBundler
+        path: ./.VapeBundler
+
+    - name: Copy bundler configuration
+      run: mv ./.github/workflows/workflowConfig.json ./.VapeBundler/config.json
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+
+    - name: Install node packages
+      run: |
+        cd ./.VapeBundler
+        npm i
+
+    - name: Run bundler
+      run: node ./.VapeBundler/index.js prod
+
+    - name: Setup git commit
+      run: |
+        git config --global user.name "atlantic-build[bot]"
+        git config --global user.email "atlantic-build@users.noreply.github.com"
+
+    - name: Push build
+      run: |
+        git add -A dist
+        if git diff --cached --quiet; then
+          echo "No build changes."
+        else
+          git commit -m "build: update dist"
+          git push
+        fi
