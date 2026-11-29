@@ -642,9 +642,32 @@ local function findSound(emote)
 	end
 end
 
+-- generated loops kept in the repository, apart from the player's own files
+local function getPlaceholder(name)
+	if not (writefile and isfile and makefolder and isfolder) then return end
+	local folder = soundFolder..'/placeholders'
+	local file = folder..'/'..name..'.ogg'
+
+	if not isfile(file) then
+		local success, data = pcall(function()
+			local commit = (readfile('atlanticv5/profiles/commit.txt'):gsub('%s+', ''))
+			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..commit..'/emotes/'..(name:gsub(' ', '%%20'))..'.ogg', true)
+		end)
+		-- every ogg file starts with this tag, an error page does not
+		if not success or data:sub(1, 4) ~= 'OggS' then return end
+
+		if not isfolder(folder) then
+			makefolder(folder)
+		end
+		writefile(file, data)
+	end
+
+	return file
+end
+
 local function getMusic(emote)
 	local custom = getcustomasset or getsynasset
-	local file = custom and findSound(emote[1])
+	local file = custom and (findSound(emote[1]) or getPlaceholder(emote[1]))
 	if file then
 		local success, asset = pcall(custom, file)
 		if success then
@@ -685,15 +708,6 @@ local function playEmote(emote)
 	track.Looped = true
 	track:Play(0.2)
 
-	if Music.Enabled then
-		sound = Instance.new('Sound')
-		sound.SoundId = getMusic(emote)
-		sound.Looped = true
-		sound.Volume = Volume.Value / 100
-		sound.Parent = soundService
-		sound:Play()
-	end
-
 	runService:BindToRenderStep(cameraKey, Enum.RenderPriority.Last.Value, function()
 		danceCamera(character, root)
 	end)
@@ -704,6 +718,18 @@ local function playEmote(emote)
 			stopEmote()
 		end
 	end)
+
+	if Music.Enabled then
+		local soundId = getMusic(emote)
+		if current ~= request then return end
+
+		sound = Instance.new('Sound')
+		sound.SoundId = soundId
+		sound.Looped = true
+		sound.Volume = Volume.Value / 100
+		sound.Parent = soundService
+		sound:Play()
+	end
 end
 
 local function showPage(index)
