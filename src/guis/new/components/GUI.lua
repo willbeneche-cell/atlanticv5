@@ -9,6 +9,8 @@ window.BackgroundColor3 = uipallet.Main
 window.Name = 'GUICategory'
 window.Position = UDim2.fromOffset(6, 60)
 window.Text = ''
+-- hidden: the dock navigates, this window only hosts the Settings and Overlays panels
+window.Visible = false
 window.Parent = clickgui
 component.Object = window
 addBlur(window)
@@ -107,6 +109,10 @@ function component:Color(hue, sat, val, isRainbow)
 	logo.ImageColor3 = uipallet.Text
 	logotext.TextColor3 = uipallet.Text
 
+	if vape.Dock then
+		vape.Dock:Color(hue, sat, val, isRainbow)
+	end
+
 	for _, button in self.Buttons do
 		if button.Enabled then
 			button.Object.TextColor3 = isRainbow and Color3.fromHSV(vape:Color((hue - (button.Index * 0.025)) % 1)) or accentColor
@@ -155,7 +161,7 @@ for index, comp in components do
 	end
 end
 
-discord.MouseButton1Click:Connect(function()
+function component:JoinDiscord()
 	task.spawn(function()
 		local body = httpService:JSONEncode({
 			nonce = httpService:GenerateGUID(false),
@@ -187,6 +193,46 @@ discord.MouseButton1Click:Connect(function()
 		tooltip.Text = 'Copied!'
 		setclipboard('https://discord.gg/VZEQJxMSnG')
 	end)
+end
+
+discord.MouseButton1Click:Connect(function()
+	component:JoinDiscord()
+end)
+
+function component:HideWhenIdle()
+	if not settingspane.Object.Visible and not (vape.Overlays and vape.Overlays.Shadow.Visible) then
+		window.Visible = false
+	end
+end
+
+function component:TogglePanel(name)
+	local overlays = vape.Overlays
+	local isOpen = window.Visible and (name == 'Settings' and settingspane.Object.Visible or name == 'Overlays' and overlays.Shadow.Visible)
+
+	for _, pane in vape.Settings do
+		pane.Object.Visible = false
+	end
+	overlays.Shadow.Visible = false
+
+	if isOpen then
+		window.Visible = false
+		return
+	end
+
+	window.Visible = true
+	if name == 'Settings' then
+		settingspane.Object.Visible = true
+	else
+		overlays:Open()
+	end
+end
+
+settingspane.Object:GetPropertyChangedSignal('Visible'):Connect(function()
+	if vape.ThreadFix then
+		setthreadidentity(8)
+	end
+
+	component:HideWhenIdle()
 end)
 
 discord.MouseEnter:Connect(function()

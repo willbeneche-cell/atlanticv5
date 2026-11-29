@@ -127,6 +127,17 @@ button.MouseButton1Click:Connect(function()
 	component:Toggle()
 end)
 
+if props.Window and vape.Dock then
+	vape.Dock:Add(props.Name, props.DockIcon or props.Icon, props.DockSize or props.Size, function()
+		-- the search bar can reveal a window without toggling its button
+		if props.Window.Visible and not component.Enabled then
+			props.Window.Visible = false
+		else
+			component:Toggle()
+		end
+	end, props.Window)
+end
+
 api.Buttons[props.Name] = component
 
 return component

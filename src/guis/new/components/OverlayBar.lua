@@ -92,14 +92,7 @@ button.MouseLeave:Connect(function()
 end)
 
 button.MouseButton1Click:Connect(function()
-	shadow.Visible = true
-	tween:Tween(shadow, uipallet.Tween, {
-		BackgroundTransparency = 0.5
-	})
-
-	tween:Tween(window, uipallet.Tween, {
-		Position = UDim2.new(0, 0, 1, -(window.Size.Y.Offset))
-	})
+	component:Open()
 end)
 
 close.MouseButton1Click:Connect(function()
@@ -137,6 +130,27 @@ windowlist:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()
 
 	window.Size = UDim2.fromOffset(220, math.min(37 + windowlist.AbsoluteContentSize.Y / scale.Scale, 605))
 	childrentoggle.Size = UDim2.fromOffset(220, window.Size.Y.Offset - 5)
+end)
+
+component.Shadow = shadow
+
+function component:Open()
+	shadow.Visible = true
+	tween:Tween(shadow, uipallet.Tween, {
+		BackgroundTransparency = 0.5
+	})
+
+	tween:Tween(window, uipallet.Tween, {
+		Position = UDim2.new(0, 0, 1, -(window.Size.Y.Offset))
+	})
+end
+
+shadow:GetPropertyChangedSignal('Visible'):Connect(function()
+	if vape.ThreadFix then
+		setthreadidentity(8)
+	end
+
+	vape.Categories.Main:HideWhenIdle()
 end)
 
 vape.Overlays = component

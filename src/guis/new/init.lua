@@ -71,6 +71,7 @@ scale.Scale = math.max(gui.AbsoluteSize.X / 1920, 0.6)
 scale.Parent = scaledgui
 scaledgui.Size = UDim2.fromScale(1 / scale.Scale, 1 / scale.Scale)
 components.GUI({})
+vape.Dock = components.Dock()
 
 vape:CreateCategory({
 	Name = 'Combat',
@@ -588,8 +589,8 @@ local function playEntrance()
 		return
 	end
 
-	if vape.Categories.Main then
-		motion:Enter(vape.Categories.Main.Object, 10, 0)
+	if vape.Dock then
+		motion:Enter(vape.Dock.Object, 16, 0)
 	end
 
 	if vape.SearchBar then

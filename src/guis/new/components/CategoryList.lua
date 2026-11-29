@@ -626,6 +626,8 @@ component.Button = vape.Categories.Main:CreateGUIButton({
 	Name = props.Name,
 	Icon = props.CategoryIcon,
 	Size = props.CategorySize,
+	DockIcon = props.Icon,
+	DockSize = props.Size,
 	Window = window
 })
 

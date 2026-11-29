@@ -1,6 +1,8 @@
 local tween = setmetatable({}, {
-	__index = function()
-		return {}
+	__index = function(self, key)
+		local list = {}
+		rawset(self, key, list)
+		return list
 	end
 })
 
@@ -13,15 +15,17 @@ do
 		end
 
 		if obj.Parent and (not obj:IsA('GuiObject') or obj.Visible) then
-			index[obj] = tweenService:Create(obj, info, goal)
-			index[obj].Completed:Once(function()
-				if index then
-					index[obj] = nil
-					index = nil
+			local list = index
+			local playing = tweenService:Create(obj, info, goal)
+			list[obj] = playing
+			playing.Completed:Once(function()
+				-- a cancelled tween must not erase the one that replaced it
+				if list[obj] == playing then
+					list[obj] = nil
 				end
 			end)
 
-			index[obj]:Play()
+			playing:Play()
 		else
 			for prop, value in goal do
 				obj[prop] = value
