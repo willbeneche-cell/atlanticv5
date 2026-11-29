@@ -20,12 +20,13 @@ window.Parent = clickgui
 addBlur(window)
 addCorner(window, UDim.new(0, 14))
 addDragHandler(window)
-local header, filler, headerText = addHeader(window, 45)
-filler.Visible = false
+local header, recolor = addHeader(window, 41)
+local muted = color.Light(uipallet.Main, 0.45)
+addGlass(window)
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
 icon.Image = props.Icon
-icon.ImageColor3 = headerText
+icon.ImageColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 icon.Name = 'Icon'
 icon.Size = props.Size
 icon.Position = props.Position or UDim2.fromOffset(12, (props.Size.X.Offset > 20 and 13 or 12))
@@ -37,7 +38,7 @@ title.Name = 'Title'
 title.Size = UDim2.new(1, -(props.Size.X.Offset > 20 and 44 or 36), 0, 20)
 title.Position = UDim2.fromOffset(math.abs(title.Size.X.Offset), 12)
 title.Text = props.Name
-title.TextColor3 = headerText
+title.TextColor3 = uipallet.Text
 title.TextSize = 13
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = window
@@ -54,7 +55,7 @@ arrow.Size = UDim2.fromOffset(9, 4)
 arrow.Position = UDim2.fromOffset(15, 20)
 arrow.BackgroundTransparency = 1
 arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
-arrow.ImageColor3 = headerText
+arrow.ImageColor3 = muted
 arrow.Rotation = 180
 arrow.Parent = arrowbutton
 local children = Instance.new('ScrollingFrame')
@@ -77,7 +78,7 @@ local settings = Instance.new('ImageButton')
 settings.AutoButtonColor = false
 settings.BackgroundTransparency = 1
 settings.Image = getvapeasset('atlanticv5/assets/new/settings.png')
-settings.ImageColor3 = headerText
+settings.ImageColor3 = muted
 settings.Name = 'Settings'
 settings.Position = UDim2.new(1, -56, 0, 15)
 settings.Size = UDim2.fromOffset(14, 14)
@@ -422,13 +423,8 @@ function component:Color(hue, sat, val, isRainbow)
 	end
 
 	local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
-	local foreground = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
-	header.BackgroundColor3 = accent
-	filler.BackgroundColor3 = accent
-	icon.ImageColor3 = foreground
-	title.TextColor3 = foreground
-	arrow.ImageColor3 = foreground
-	settings.ImageColor3 = foreground
+	recolor(accent)
+	icon.ImageColor3 = accent
 
 	addbutton.ImageColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 
@@ -444,7 +440,6 @@ end
 function component:Expand()
 	self.Expanded = not self.Expanded
 	children.Visible = self.Expanded
-	filler.Visible = self.Expanded
 	arrow.Rotation = self.Expanded and 0 or 180
 	window.Size = UDim2.fromOffset(220, self.Expanded and math.min(51 + windowlist.AbsoluteContentSize.Y / scale.Scale, 611) or 45)
 	divider.Visible = children.CanvasPosition.Y > 10 and children.Visible

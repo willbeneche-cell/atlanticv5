@@ -22,6 +22,7 @@ search.Size = UDim2.fromOffset(220, 37)
 search.Parent = clickgui
 component.Object = search
 addBlur(search)
+addGlass(search)
 addCorner(search)
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
@@ -98,6 +99,7 @@ box:GetPropertyChangedSignal('Text'):Connect(function()
 			local button = module.Object:Clone()
 			button.Bind:Destroy()
 			button.Switch:Destroy()
+			listenProperty(module.Object.Sheen, button.Sheen, 'Visible', button)
 
 			button.MouseButton1Click:Connect(function()
 				module:Toggle()

@@ -20,12 +20,14 @@ local sheen = Instance.new('UIGradient')
 sheen.Color = ColorSequence.new(color.Light(uipallet.Main, 0.012), color.Dark(uipallet.Main, 0.012))
 sheen.Rotation = 90
 sheen.Parent = window
-local header, filler, headerText = addHeader(window, 41)
-filler.Visible = false
+local header, recolor = addHeader(window, 39)
+local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+local muted = color.Light(uipallet.Main, 0.45)
+addGlass(window)
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
 icon.Image = props.Icon
-icon.ImageColor3 = headerText
+icon.ImageColor3 = accent
 icon.Position = UDim2.fromOffset(12, (icon.Size.X.Offset > 20 and 14 or 13))
 icon.Size = props.Size
 icon.Parent = window
@@ -35,7 +37,7 @@ title.FontFace = uipallet.Font
 title.Size = UDim2.new(1, -(props.Size.X.Offset > 18 and 40 or 33), 0, 41)
 title.Position = UDim2.fromOffset(math.abs(title.Size.X.Offset), 0)
 title.Text = props.Name
-title.TextColor3 = headerText
+title.TextColor3 = uipallet.Text
 title.TextSize = 13
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = window
@@ -50,7 +52,7 @@ addTooltip(pencilbutton, 'Edit hidden modules')
 local pencil = Instance.new('ImageLabel')
 pencil.BackgroundTransparency = 1
 pencil.Image = getvapeasset('atlanticv5/assets/new/editlarge.png')
-pencil.ImageColor3 = headerText
+pencil.ImageColor3 = muted
 pencil.Size = UDim2.fromOffset(12, 12)
 pencil.Position = UDim2.fromOffset(4, 14)
 pencil.Parent = pencilbutton
@@ -63,7 +65,7 @@ arrowbutton.Parent = window
 local arrow = Instance.new('ImageLabel')
 arrow.BackgroundTransparency = 1
 arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
-arrow.ImageColor3 = headerText
+arrow.ImageColor3 = muted
 arrow.Size = UDim2.fromOffset(9, 4)
 arrow.Position = UDim2.fromOffset(9, 18)
 arrow.Rotation = 180
@@ -74,20 +76,20 @@ done.FontFace = uipallet.Font
 done.Position = UDim2.new(1, -73, 0, 0)
 done.Size = UDim2.fromOffset(42, 40)
 done.Text = 'DONE'
-done.TextColor3 = headerText
+done.TextColor3 = muted
 done.TextSize = 12
 done.Visible = false
 done.Parent = window
 component.Done = done
 local count = Instance.new('TextLabel')
-count.BackgroundColor3 = Color3.new(1, 1, 1)
-count.BackgroundTransparency = 0.8
+count.BackgroundColor3 = accent
+count.BackgroundTransparency = 0.86
 count.FontFace = uipallet.Font
 count.Name = 'Count'
 count.Position = UDim2.new(1, -112, 0, 12)
 count.Size = UDim2.fromOffset(36, 18)
 count.Text = '0/0'
-count.TextColor3 = headerText
+count.TextColor3 = accent
 count.TextSize = 11
 count.Parent = window
 addCorner(count, UDim.new(1, 0))
@@ -139,15 +141,10 @@ end
 
 function component:Color(hue, sat, val, isRainbow)
 	local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
-	local foreground = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
-	header.BackgroundColor3 = accent
-	filler.BackgroundColor3 = accent
-	icon.ImageColor3 = foreground
-	title.TextColor3 = foreground
-	arrow.ImageColor3 = foreground
-	pencil.ImageColor3 = foreground
-	done.TextColor3 = foreground
-	count.TextColor3 = foreground
+	recolor(accent)
+	icon.ImageColor3 = accent
+	count.BackgroundColor3 = accent
+	count.TextColor3 = accent
 	divider.BackgroundColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 	divider.BackgroundTransparency = 0.7
 end
@@ -159,7 +156,6 @@ end
 function component:Expand()
 	self.Expanded = not self.Expanded
 	children.Visible = self.Expanded
-	filler.Visible = self.Expanded
 	if self.Expanded then
 		motion:Cascade(children)
 	end

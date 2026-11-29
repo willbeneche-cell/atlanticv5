@@ -13,7 +13,7 @@ local function makeFont(family, weight, style)
 end
 
 uipallet = {
-	Main = Color3.fromRGB(228, 231, 238),
+	Main = Color3.fromRGB(248, 249, 251),
 	Text = Color3.fromRGB(32, 36, 45),
 	Border = Color3.fromRGB(255, 255, 255),
 	Font = makeFont('rbxasset://fonts/families/GothamSSm.json'),

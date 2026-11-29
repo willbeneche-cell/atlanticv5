@@ -96,25 +96,52 @@ local function addCorner(parent, radius)
 	return corner
 end
 
--- accent coloured title bar; create it before the title so it renders underneath
-local function addHeader(parent, height)
-	local header = Instance.new('Frame')
-	header.BackgroundColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
-	header.BorderSizePixel = 0
-	header.Name = 'Header'
-	header.Size = UDim2.new(1, 0, 0, height)
-	header.Parent = parent
-	addCorner(header, UDim.new(0, 14))
-	-- squares off the bottom corners while the window is expanded
-	local filler = Instance.new('Frame')
-	filler.BackgroundColor3 = header.BackgroundColor3
-	filler.BorderSizePixel = 0
-	filler.Name = 'Filler'
-	filler.Position = UDim2.new(0, 0, 1, -14)
-	filler.Size = UDim2.new(1, 0, 0, 14)
-	filler.Parent = header
+-- thin gradient line under a window title
+local function addHeader(parent, y)
+	local line = Instance.new('Frame')
+	line.BackgroundColor3 = Color3.new(1, 1, 1)
+	line.BorderSizePixel = 0
+	line.Name = 'Header'
+	line.Position = UDim2.fromOffset(14, y)
+	line.Size = UDim2.new(1, -28, 0, 2)
+	line.Parent = parent
+	local gradient = Instance.new('UIGradient')
+	gradient.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0),
+		NumberSequenceKeypoint.new(0.6, 0),
+		NumberSequenceKeypoint.new(1, 1)
+	})
+	gradient.Parent = line
 
-	return header, filler, vape:TextColor(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+	local function recolor(accent)
+		gradient.Color = ColorSequence.new(accent, accent:Lerp(Color3.fromRGB(56, 199, 232), 0.8))
+	end
+	recolor(Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value))
+
+	return line, recolor
+end
+
+-- windows that turn translucent in glassmorphism mode
+local function addGlass(obj)
+	vape.GlassSurfaces = vape.GlassSurfaces or {}
+	table.insert(vape.GlassSurfaces, obj)
+	obj.BackgroundTransparency = vape.Glass and 0.35 or 0
+end
+
+function vape:SetGlass(enabled)
+	self.Glass = enabled
+
+	for _, obj in self.GlassSurfaces or {} do
+		motion:Tween(obj, {
+			BackgroundTransparency = enabled and 0.35 or 0
+		}, 'Smooth')
+	end
+
+	for _, module in self.Modules do
+		if module.Style then
+			module:Style()
+		end
+	end
 end
 
 local function addCloseButton(parent, mini, offset)

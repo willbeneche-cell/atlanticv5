@@ -17,6 +17,7 @@ dock.Size = UDim2.fromOffset(70, 68)
 dock.Parent = clickgui
 component.Object = dock
 addBlur(dock)
+addGlass(dock)
 addCorner(dock, UDim.new(0, 18))
 local stroke = Instance.new('UIStroke')
 stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -65,7 +66,7 @@ logotext.Parent = logo
 
 local function addSeparator(order)
 	local separator = Instance.new('Frame')
-	separator.BackgroundColor3 = color.Dark(uipallet.Main, 0.1)
+	separator.BackgroundColor3 = color.Light(uipallet.Main, 0.1)
 	separator.BorderSizePixel = 0
 	separator.LayoutOrder = order
 	separator.Size = UDim2.fromOffset(1, 28)
@@ -95,7 +96,7 @@ local function refresh(item)
 	item.Label.TextColor3 = foreground
 	item.Label.Visible = labelled
 	motion:Tween(item.Object, {
-		BackgroundColor3 = active and accent or color.Dark(uipallet.Main, 0.06),
+		BackgroundColor3 = active and accent or color.Light(uipallet.Main, 0.07),
 		BackgroundTransparency = active and 0 or item.Hover and 0.2 or 1
 	}, 'Fast')
 	motion:Tween(item.Icon, {

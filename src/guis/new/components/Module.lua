@@ -13,7 +13,7 @@ local component = {
 local isHover = false
 local button = Instance.new('TextButton')
 button.AutoButtonColor = false
-button.BackgroundColor3 = color.Dark(uipallet.Main, 0.035)
+button.BackgroundColor3 = uipallet.Main
 button.BorderSizePixel = 0
 button.FontFace = uipallet.Font
 button.Name = props.Name
@@ -25,6 +25,22 @@ button.TextXAlignment = Enum.TextXAlignment.Left
 button.Parent = children
 component.Object = button
 addCorner(button, UDim.new(0, 10))
+-- a child frame, because a UIGradient on the button would tint its text too
+local sheen = Instance.new('Frame')
+sheen.BackgroundColor3 = Color3.fromRGB(56, 199, 232)
+sheen.BorderSizePixel = 0
+sheen.Name = 'Sheen'
+sheen.Size = UDim2.fromScale(1, 1)
+sheen.Visible = false
+sheen.Parent = button
+addCorner(sheen, UDim.new(0, 10))
+local fade = Instance.new('UIGradient')
+fade.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.45, 1),
+	NumberSequenceKeypoint.new(1, 0.45)
+})
+fade.Parent = sheen
 local switch = Instance.new('Frame')
 switch.BackgroundColor3 = color.Light(uipallet.Main, 0.14)
 switch.BorderSizePixel = 0
@@ -114,17 +130,16 @@ addMaid(component)
 function component:Color(hue, sat, val, isRainbow)
 	if self.Enabled then
 		local accent = isRainbow and Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)) or Color3.fromHSV(hue, sat, val)
-		button.BackgroundColor3 = uipallet.Main:Lerp(accent, 0.22)
-		stripe.BackgroundColor3 = accent
-		switch.BackgroundColor3 = accent
-		button.TextColor3 = uipallet.Text
+		button.BackgroundColor3 = accent
+		button.TextColor3 = vape.GUIColor.Rainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+		sheen.Visible = not isRainbow
 		button.UIGradient.Enabled = isRainbow and vape.RainbowMode.Value == 'Gradient'
 
 		if button.UIGradient.Enabled then
 			button.BackgroundColor3 = Color3.new(1, 1, 1)
 			button.UIGradient.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, uipallet.Main:Lerp(Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)), 0.35)),
-				ColorSequenceKeypoint.new(1, uipallet.Main:Lerp(Color3.fromHSV(vape:Color((hue - ((self.Index + 1) * 0.025)) % 1)), 0.35))
+				ColorSequenceKeypoint.new(0, Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1))),
+				ColorSequenceKeypoint.new(1, Color3.fromHSV(vape:Color((hue - ((self.Index + 1) * 0.025)) % 1)))
 			})
 		end
 
@@ -191,6 +206,10 @@ function component:SetVisible(isVisible, isLoad)
 	end
 end
 
+function component:Style()
+	button.BackgroundTransparency = vape.Glass and (self.Enabled and 0.15 or 0.55) or 0
+end
+
 function component:Toggle(multiple)
 	if vape.ThreadFix then
 		setthreadidentity(8)
@@ -200,25 +219,24 @@ function component:Toggle(multiple)
 	divider.Visible = self.Enabled
 	gradient.Enabled = self.Enabled
 	local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
-	stripe.BackgroundColor3 = accent
-	motion:Tween(stripe, {
-		Size = UDim2.fromOffset(self.Enabled and 3 or 0, 18)
-	}, 'Spring')
+	sheen.Visible = self.Enabled
 	motion:Tween(switch, {
-		BackgroundColor3 = self.Enabled and accent or color.Light(uipallet.Main, 0.14)
+		BackgroundColor3 = self.Enabled and Color3.new(1, 1, 1) or color.Light(uipallet.Main, 0.14),
+		BackgroundTransparency = self.Enabled and 0.55 or 0
 	}, 'Fast')
 	motion:Tween(knob, {
 		Position = UDim2.fromOffset(self.Enabled and 14 or 2, 2)
 	}, 'Spring')
 	if self.Enabled and clickgui.Visible then
-		motion:Ripple(button, accent)
+		motion:Ripple(button, Color3.new(1, 1, 1))
 	end
 	if api.UpdateCount then
 		api:UpdateCount()
 	end
 	motion:Pop(button, self.Enabled and 1.012 or 1.006)
 	button.TextColor3 = (isHover or modulechildren.Visible) and uipallet.Text or color.Dark(uipallet.Text, 0.16)
-	button.BackgroundColor3 = color.Dark(uipallet.Main, (isHover or modulechildren.Visible) and 0.065 or 0.035)
+	button.BackgroundColor3 = (isHover or modulechildren.Visible) and color.Light(uipallet.Main, 0.035) or uipallet.Main
+	self:Style()
 	dots.ImageColor3 = self.Enabled and uipallet.Text or color.Light(uipallet.Main, 0.37)
 	component.Bind:SetColor(color.Dark(uipallet.Text, 0.43))
 
@@ -256,7 +274,7 @@ button.MouseEnter:Connect(function()
 	isHover = true
 	if not component.Enabled and not modulechildren.Visible then
 		button.TextColor3 = uipallet.Text
-		button.BackgroundColor3 = color.Dark(uipallet.Main, 0.065)
+		button.BackgroundColor3 = color.Light(uipallet.Main, 0.035)
 	end
 
 	component.Bind:SetVisible(isHover or modulechildren.Visible)
@@ -266,7 +284,7 @@ button.MouseLeave:Connect(function()
 	isHover = false
 	if not component.Enabled and not modulechildren.Visible then
 		button.TextColor3 = color.Dark(uipallet.Text, 0.16)
-		button.BackgroundColor3 = color.Dark(uipallet.Main, 0.035)
+		button.BackgroundColor3 = uipallet.Main
 	end
 
 	component.Bind:SetVisible(isHover or modulechildren.Visible)
@@ -405,6 +423,7 @@ end
 bind.Object.Position = UDim2.new(1, -62, 0, 10)
 
 vape.Modules[props.Name] = component
+component:Style()
 if api.UpdateCount then
 	api:UpdateCount()
 end

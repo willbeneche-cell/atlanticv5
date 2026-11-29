@@ -371,6 +371,14 @@ guipane:CreateToggle({
 })
 
 guipane:CreateToggle({
+	Name = 'Glassmorphism',
+	Function = function(enabled)
+		vape:SetGlass(enabled)
+	end,
+	Tooltip = 'Translucent glass windows and dock'
+})
+
+guipane:CreateToggle({
 	Name = 'Interface animations',
 	Function = function(enabled)
 		motion:SetEnabled(enabled)

@@ -115,8 +115,7 @@ function component:Color(hue, sat, val, isRainbow)
 	logotext.TextColor3 = uipallet.Text
 
 	if self.Settings then
-		self.Settings.Header.BackgroundColor3 = accentColor
-		self.Settings.Header.Filler.BackgroundColor3 = accentColor
+		self.Settings.Recolor(accentColor)
 	end
 
 	if vape.Dock then
