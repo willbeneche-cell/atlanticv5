@@ -472,3 +472,372 @@ Skins = SkinChanger:CreateTextList({
 		end
 	end
 })
+
+-- emote wheel --
+
+local runService = cloneref(game:GetService('RunService'))
+local inputService = cloneref(game:GetService('UserInputService'))
+local tweenService = cloneref(game:GetService('TweenService'))
+local soundService = cloneref(game:GetService('SoundService'))
+
+-- {name, catalog emote id, music id}
+local emotePages = {
+	{Name = 'TikTok', Emotes = {
+		{'Griddy', 129149402922241, 78666225605635},
+		{'Renegade', 89159315725217, 137248427115861},
+		{'Savage', 103409080045176, 137248427115861},
+		{'Say So', 124586496099716, 1840025162},
+		{'Dougie', 114756515400742, 140336894268417},
+		{'Toosie Slide', 132431826795517, 140336894268417},
+		{'Sturdy', 120302905807132, 74037293261598},
+		{'Smeeze', 138492827713202, 74037293261598}
+	}},
+	{Name = 'Fortnite', Emotes = {
+		{'Default Dance', 99818263438846, 129727927754845},
+		{'Orange Justice', 110064349530772, 129727927754845},
+		{'Floss', 5917570207, 1844301271},
+		{'Take the L', 114693924122763, 132603353628722},
+		{'Electro Shuffle', 96426537876059, 1847238776},
+		{'Billy Bounce', 93450937830334, 107410816015171},
+		{'Whip Nae Nae', 123955691598090, 140336894268417},
+		{'Dab', 124450033904654, 129727927754845}
+	}},
+	{Name = 'Memes', Emotes = {
+		{'Rat Dance', 83606297144428, 119598380829349},
+		{'IShowSpeed', 83215289068456, 140336894268417},
+		{'Siuuu', 107447321843426, 75459386297792},
+		{'Rick Roll', 136988673134455, 6283514170},
+		{'Kazotsky Kick', 91616063091292, 1839900676},
+		{'Caramelldansen', 130815097772428, 83293656328683},
+		{'Sigma Walk', 76652628117042, 101382134303698},
+		{'Skibidi Shake', 83213430603200, 133664122932845}
+	}},
+	{Name = 'France & Monde', Emotes = {
+		{'Toc Toc', 132899764035296, 131436821410072},
+		{'French Style', 131722032935997, 109064513755588},
+		{'Tecktonik', 73657522845412, 78501744272032},
+		{'Jumpstyle', 99563839802389, 1839246711},
+		{'Gangnam Style', 80923445784018, 88329784011316},
+		{'Macarena', 73946479113094, 74547115940194},
+		{'APT', 91794290502203, 82714161279225},
+		{'Soda Pop', 105669765010094, 94165558109445}
+	}},
+	{Name = 'Trend', Emotes = {
+		{'Hype', 81224179573920, 1847238744},
+		{'Popular', 134522875770008, 136737694222129},
+		{'Slickback', 103789826265487, 91573311463790},
+		{'Moonwalk', 128788035323021, 103883340936672},
+		{'Breakdance', 119910677379813, 1836038918},
+		{'Worm', 108956933782219, 1847690763},
+		{'Helicopter', 80053913043265, 99103708154004},
+		{'Freestyle', 80724987439883, 137248427115861}
+	}}
+}
+
+local Emotes
+local Music
+local Volume
+local DanceCamera
+local wheel
+local title
+local slots = {}
+local page = 1
+local animations = {}
+local track
+local sound
+local watcher
+local request = 0
+local cameraKey = 'AtlanticEmoteCamera'
+local white = Color3.new(1, 1, 1)
+local dark = Color3.fromRGB(35, 38, 45)
+
+local function accentColor()
+	return Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+end
+
+local function tween(obj, time, props, style)
+	tweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quad), props):Play()
+end
+
+local function stopEmote()
+	request += 1
+
+	if watcher then
+		watcher:Disconnect()
+		watcher = nil
+		runService:UnbindFromRenderStep(cameraKey)
+	end
+
+	if track then
+		track:Stop(0.2)
+		track = nil
+	end
+
+	if sound then
+		sound:Destroy()
+		sound = nil
+	end
+end
+
+-- a catalog emote is a wrapper around the Animation that has to be played
+local function getAnimationId(id)
+	if not animations[id] then
+		local success, objects = pcall(function()
+			return game:GetObjects('rbxassetid://'..id)
+		end)
+		local object = success and objects[1]
+		local animation = object and (object:IsA('Animation') and object or object:FindFirstChildWhichIsA('Animation', true))
+		animations[id] = animation and animation.AnimationId
+	end
+
+	return animations[id]
+end
+
+local function danceCamera(character, root)
+	if not DanceCamera.Enabled then return end
+	local camera = workspace.CurrentCamera
+
+	camera.CFrame = CFrame.lookAt((root.CFrame * CFrame.new(0, 2.5, -11)).Position, root.Position + Vector3.new(0, 0.5, 0))
+
+	-- first person hides the own body, show it while dancing
+	for _, part in character:GetDescendants() do
+		if part:IsA('BasePart') or part:IsA('Decal') then
+			part.LocalTransparencyModifier = 0
+		end
+	end
+end
+
+local function playEmote(emote)
+	stopEmote()
+	local current = request
+
+	local animationId = getAnimationId(emote[2])
+	if current ~= request then return end
+
+	local character = lplr.Character
+	local humanoid = character and character:FindFirstChildOfClass('Humanoid')
+	local root = humanoid and humanoid.RootPart
+	if not animationId or not root then
+		vape:CreateNotification('Emotes', 'Could not load '..emote[1], 6, 'alert')
+		return
+	end
+
+	local animation = Instance.new('Animation')
+	animation.AnimationId = animationId
+	local success, loaded = pcall(function()
+		return (humanoid:FindFirstChildOfClass('Animator') or humanoid):LoadAnimation(animation)
+	end)
+	if not success then
+		vape:CreateNotification('Emotes', emote[1]..' is not allowed in this game', 6, 'alert')
+		return
+	end
+
+	track = loaded
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = true
+	track:Play(0.2)
+
+	if Music.Enabled then
+		sound = Instance.new('Sound')
+		sound.SoundId = 'rbxassetid://'..emote[3]
+		sound.Looped = true
+		sound.Volume = Volume.Value / 100
+		sound.Parent = soundService
+		sound:Play()
+	end
+
+	runService:BindToRenderStep(cameraKey, Enum.RenderPriority.Last.Value, function()
+		danceCamera(character, root)
+	end)
+
+	-- moving, jumping or dying ends the dance
+	watcher = runService.Heartbeat:Connect(function()
+		if lplr.Character ~= character or humanoid.Health <= 0 or humanoid.MoveDirection.Magnitude > 0.1 or humanoid.Jump then
+			stopEmote()
+		end
+	end)
+end
+
+local function showPage(index)
+	page = (index - 1) % #emotePages + 1
+	title.Text = emotePages[page].Name..'\n'..page..' / '..#emotePages
+
+	for slot, button in slots do
+		button.Text = emotePages[page].Emotes[slot][1]
+		local scale = button:FindFirstChildOfClass('UIScale')
+		scale.Scale = 0.4
+		task.delay((slot - 1) * 0.02, tween, scale, 0.25, {Scale = 1}, Enum.EasingStyle.Back)
+	end
+end
+
+local function make(class, parent, props)
+	local obj = Instance.new(class)
+	for name, value in props do
+		obj[name] = value
+	end
+	obj.Parent = parent
+
+	return obj
+end
+
+local function round(parent, radius)
+	make('UICorner', parent, {CornerRadius = radius or UDim.new(1, 0)})
+end
+
+local function wheelButton(parent, position, size, text, onClick)
+	local button = make('TextButton', parent, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		AutoButtonColor = false,
+		AutoLocalize = false,
+		BackgroundColor3 = white,
+		Font = Enum.Font.GothamBold,
+		Position = position,
+		Size = size,
+		Text = text,
+		TextColor3 = dark,
+		TextSize = 14,
+		TextWrapped = true,
+		ZIndex = 23
+	})
+	round(button, UDim.new(0, 16))
+	local scale = make('UIScale', button, {})
+
+	button.MouseEnter:Connect(function()
+		tween(button, 0.15, {BackgroundColor3 = accentColor(), TextColor3 = white})
+		tween(scale, 0.2, {Scale = 1.15}, Enum.EasingStyle.Back)
+	end)
+
+	button.MouseLeave:Connect(function()
+		tween(button, 0.15, {BackgroundColor3 = white, TextColor3 = dark})
+		tween(scale, 0.15, {Scale = 1})
+	end)
+
+	button.MouseButton1Click:Connect(onClick)
+
+	return button
+end
+
+local function buildWheel()
+	-- a modal button frees the mouse even in first person
+	wheel = make('TextButton', vape.gui, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		AutoButtonColor = false,
+		BackgroundColor3 = Color3.fromRGB(20, 24, 32),
+		BackgroundTransparency = 0.35,
+		Modal = true,
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(470, 470),
+		Text = '',
+		Visible = false,
+		ZIndex = 21
+	})
+	round(wheel)
+	make('UIScale', wheel, {})
+	local ring = make('UIStroke', wheel, {Color = white, Thickness = 2, Transparency = 0.5})
+	ring.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+	for slot = 1, 8 do
+		local angle = math.rad((slot - 1) * 45 - 90)
+		slots[slot] = wheelButton(wheel, UDim2.new(0.5, math.cos(angle) * 170, 0.5, math.sin(angle) * 170), UDim2.fromOffset(100, 62), '', function()
+			local emote = emotePages[page].Emotes[slot]
+			if Emotes.Enabled then
+				Emotes:Toggle()
+			end
+			task.spawn(playEmote, emote)
+		end)
+	end
+
+	title = make('TextLabel', wheel, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		AutoLocalize = false,
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		Position = UDim2.new(0.5, 0, 0.5, -28),
+		Size = UDim2.fromOffset(170, 48),
+		TextColor3 = white,
+		TextSize = 17,
+		ZIndex = 23
+	})
+	wheelButton(wheel, UDim2.new(0.5, -48, 0.5, 20), UDim2.fromOffset(40, 40), '<', function()
+		showPage(page - 1)
+	end)
+	wheelButton(wheel, UDim2.new(0.5, 48, 0.5, 20), UDim2.fromOffset(40, 40), '>', function()
+		showPage(page + 1)
+	end)
+	wheelButton(wheel, UDim2.new(0.5, 0, 0.5, 70), UDim2.fromOffset(76, 30), 'Stop', function()
+		stopEmote()
+		if Emotes.Enabled then
+			Emotes:Toggle()
+		end
+	end)
+
+	vape:Clean(wheel)
+	vape:Clean(inputService.InputChanged:Connect(function(input)
+		if wheel.Visible and input.UserInputType == Enum.UserInputType.MouseWheel then
+			showPage(page + (input.Position.Z > 0 and -1 or 1))
+		end
+	end))
+end
+
+local mouseIcon
+
+Emotes = vape.Categories.Misc:CreateModule({
+	Name = 'Emotes',
+	Function = function(callback)
+		if vape.ThreadFix then
+			setthreadidentity(8)
+		end
+
+		if callback then
+			if not wheel then
+				buildWheel()
+			end
+
+			mouseIcon = inputService.MouseIconEnabled
+			inputService.MouseIconEnabled = true
+
+			local size = math.min(workspace.CurrentCamera.ViewportSize.Y / 800, 1)
+			local scale = wheel:FindFirstChildOfClass('UIScale')
+			scale.Scale = size * 0.6
+			wheel.Rotation = -25
+			wheel.Visible = true
+			tween(scale, 0.3, {Scale = size}, Enum.EasingStyle.Back)
+			tween(wheel, 0.3, {Rotation = 0}, Enum.EasingStyle.Back)
+			showPage(page)
+		elseif wheel then
+			wheel.Visible = false
+			if mouseIcon ~= nil then
+				inputService.MouseIconEnabled = mouseIcon
+			end
+		end
+	end,
+	Tooltip = 'Bind a key to open the emote wheel, move to stop dancing'
+})
+Music = Emotes:CreateToggle({
+	Name = 'Music',
+	Default = true,
+	Function = function(callback)
+		if sound then
+			sound.Volume = callback and Volume.Value / 100 or 0
+		end
+	end,
+	Tooltip = 'Only you can hear it'
+})
+Volume = Emotes:CreateSlider({
+	Name = 'Volume',
+	Min = 0,
+	Max = 100,
+	Default = 50,
+	Function = function(value)
+		if sound then
+			sound.Volume = value / 100
+		end
+	end
+})
+DanceCamera = Emotes:CreateToggle({
+	Name = 'Dance camera',
+	Default = true,
+	Tooltip = 'Shows your character from the front while dancing'
+})
+
+vape:Clean(stopEmote)
