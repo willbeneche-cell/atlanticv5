@@ -35,29 +35,38 @@ for name in brainrots do
 end
 table.sort(brainrotNames)
 local height = 5
+-- a model with more visible parts than this is too heavy to copy on every player
+local maxParts = 40
+local loading = false
 
 local function adjustment()
 	return CFrame.new(Offsets[1].Value, Offsets[2].Value, Offsets[3].Value) * CFrame.Angles(math.rad(Rots[1].Value), math.rad(Rots[2].Value), math.rad(Rots[3].Value))
 end
 
 -- keeps only what is visible from a downloaded model, nothing else can come along
-local function getTemplate(name)
-	if templates[name] then
-		return templates[name]
-	end
-
+local function buildTemplate(name)
 	local success, objects = pcall(function()
 		return game:GetObjects('rbxassetid://'..brainrots[name])
 	end)
 	if not success then return end
 
-	local template = Instance.new('Model')
+	local visible = {}
 	for _, object in objects do
 		local parts = object:GetDescendants()
 		table.insert(parts, object)
 
 		for _, part in parts do
-			if not part:IsA('BasePart') or part.Transparency >= 1 then continue end
+			if part:IsA('BasePart') and part.Transparency < 1 then
+				table.insert(visible, part)
+			end
+		end
+	end
+
+	local template
+	if #visible > 0 and #visible <= maxParts then
+		template = Instance.new('Model')
+
+		for _, part in visible do
 			part.Archivable = true
 			local clone = part:Clone()
 
@@ -71,6 +80,7 @@ local function getTemplate(name)
 			clone.CanCollide = false
 			clone.CanQuery = false
 			clone.CanTouch = false
+			clone.CastShadow = false
 			clone.Massless = true
 			clone.Parent = template
 		end
@@ -80,10 +90,31 @@ local function getTemplate(name)
 		object:Destroy()
 	end
 
-	if #template:GetChildren() == 0 then return end
-	templates[name] = template
-
 	return template
+end
+
+-- downloads happen once per model and one at a time, a failure is not retried
+local function getTemplate(name)
+	while loading do
+		task.wait()
+	end
+
+	if templates[name] == nil then
+		if not PlayerModel.Enabled then return end
+
+		loading = true
+		local success, template = pcall(buildTemplate, name)
+		templates[name] = success and template or false
+		loading = false
+
+		if not templates[name] then
+			notif('PlayerModel', 'Could not load '..name..' (unavailable or too heavy)', 8, 'alert')
+		end
+
+		task.wait(0.2)
+	end
+
+	return templates[name] or nil
 end
 
 local function place(root, entry)
@@ -148,10 +179,7 @@ local function addMesh(entity)
 
 		-- downloading yields, the module or the entity may be gone afterwards
 		template = getTemplate(name)
-		if not template then
-			notif('PlayerModel', 'Could not load '..name, 8, 'alert')
-			return
-		end
+		if not template then return end
 	end
 
 	local root = entity.RootPart
