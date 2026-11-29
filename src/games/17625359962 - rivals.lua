@@ -537,6 +537,8 @@ local emotePages = {
 local Emotes
 local Music
 local Volume
+local showVolume
+local maxVolume = 300
 local DanceCamera
 local wheel
 local title
@@ -791,6 +793,80 @@ local function wheelButton(parent, position, size, text, onClick)
 	return button
 end
 
+-- volume bar under the wheel buttons, drives the module's Volume slider
+local function addVolumeBar()
+	local bar = make('TextButton', wheel, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		AutoButtonColor = false,
+		BackgroundColor3 = white,
+		Position = UDim2.new(0.5, 0, 0.5, 112),
+		Size = UDim2.fromOffset(132, 38),
+		Text = '',
+		ZIndex = 23
+	})
+	round(bar, UDim.new(0, 12))
+	local label = make('TextLabel', bar, {
+		AutoLocalize = false,
+		BackgroundTransparency = 1,
+		Font = Enum.Font.GothamBold,
+		Position = UDim2.fromOffset(0, 3),
+		Size = UDim2.new(1, 0, 0, 20),
+		TextColor3 = dark,
+		TextSize = 13,
+		ZIndex = 24
+	})
+	local rail = make('Frame', bar, {
+		BackgroundColor3 = Color3.fromRGB(220, 224, 230),
+		BorderSizePixel = 0,
+		Position = UDim2.new(0, 12, 1, -11),
+		Size = UDim2.new(1, -24, 0, 5),
+		ZIndex = 24
+	})
+	round(rail)
+	local fill = make('Frame', rail, {
+		BorderSizePixel = 0,
+		ZIndex = 25
+	})
+	round(fill)
+
+	showVolume = function(value)
+		label.Text = 'Volume '..value..'%'
+		fill.BackgroundColor3 = accentColor()
+		fill.Size = UDim2.fromScale(math.clamp(value / maxVolume, 0, 1), 1)
+	end
+	showVolume(Volume.Value)
+
+	local function setFrom(x, released)
+		if vape.ThreadFix then
+			setthreadidentity(8)
+		end
+
+		local position = math.clamp((x - rail.AbsolutePosition.X) / rail.AbsoluteSize.X, 0, 1)
+		Volume:SetValue(math.floor(position * maxVolume + 0.5), nil, released)
+	end
+
+	bar.InputBegan:Connect(function(input)
+		local touch = input.UserInputType == Enum.UserInputType.Touch
+		if not touch and input.UserInputType ~= Enum.UserInputType.MouseButton1 then return end
+
+		local move = inputService.InputChanged:Connect(function(moved)
+			if moved.UserInputType == (touch and Enum.UserInputType.Touch or Enum.UserInputType.MouseMovement) then
+				setFrom(moved.Position.X)
+			end
+		end)
+		local release
+		release = input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				move:Disconnect()
+				release:Disconnect()
+				setFrom(input.Position.X, true)
+			end
+		end)
+
+		setFrom(input.Position.X)
+	end)
+end
+
 local function buildWheel()
 	-- a modal button frees the mouse even in first person
 	wheel = make('TextButton', vape.gui, {
@@ -844,6 +920,8 @@ local function buildWheel()
 			Emotes:Toggle()
 		end
 	end)
+
+	addVolumeBar()
 
 	vape:Clean(wheel)
 	vape:Clean(inputService.InputChanged:Connect(function(input)
@@ -900,14 +978,22 @@ Music = Emotes:CreateToggle({
 Volume = Emotes:CreateSlider({
 	Name = 'Volume',
 	Min = 0,
-	Max = 100,
+	Max = maxVolume,
 	Default = 50,
+	Suffix = '%',
 	Function = function(value)
 		if sound then
 			sound.Volume = value / 100
 		end
+		if showVolume then
+			showVolume(value)
+		end
 	end
 })
+-- a volume saved at the old maximum (100) must not jump to the new one
+Volume.Load = function(self, data)
+	self:SetValue(data.Value, nil, true)
+end
 DanceCamera = Emotes:CreateToggle({
 	Name = 'Dance camera',
 	Default = true,
