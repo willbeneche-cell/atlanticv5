@@ -646,15 +646,15 @@ end
 local function getPlaceholder(name)
 	if not (writefile and isfile and makefolder and isfolder) then return end
 	local folder = soundFolder..'/placeholders'
-	local file = folder..'/'..name..'.ogg'
+	local file = folder..'/'..name..'.mp3'
 
 	if not isfile(file) then
 		local success, data = pcall(function()
 			local commit = (readfile('atlanticv5/profiles/commit.txt'):gsub('%s+', ''))
-			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..commit..'/emotes/'..(name:gsub(' ', '%%20'))..'.ogg', true)
+			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..commit..'/emotes/'..(name:gsub(' ', '%%20'))..'.mp3', true)
 		end)
-		-- every ogg file starts with this tag, an error page does not
-		if not success or data:sub(1, 4) ~= 'OggS' then return end
+		-- an mp3 starts with an ID3 tag or a frame marker, an error page does not
+		if not success or (data:sub(1, 3) ~= 'ID3' and data:byte(1) ~= 255) then return end
 
 		if not isfolder(folder) then
 			makefolder(folder)
