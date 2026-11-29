@@ -96,6 +96,27 @@ local function addCorner(parent, radius)
 	return corner
 end
 
+-- accent coloured title bar; create it before the title so it renders underneath
+local function addHeader(parent, height)
+	local header = Instance.new('Frame')
+	header.BackgroundColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+	header.BorderSizePixel = 0
+	header.Name = 'Header'
+	header.Size = UDim2.new(1, 0, 0, height)
+	header.Parent = parent
+	addCorner(header, UDim.new(0, 14))
+	-- squares off the bottom corners while the window is expanded
+	local filler = Instance.new('Frame')
+	filler.BackgroundColor3 = header.BackgroundColor3
+	filler.BorderSizePixel = 0
+	filler.Name = 'Filler'
+	filler.Position = UDim2.new(0, 0, 1, -14)
+	filler.Size = UDim2.new(1, 0, 0, 14)
+	filler.Parent = header
+
+	return header, filler, vape:TextColor(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+end
+
 local function addCloseButton(parent, mini, offset)
 	local close = Instance.new('ImageButton')
 	close.AutoButtonColor = false
@@ -140,6 +161,11 @@ local function addDragHandler(gui, window)
 				gui.AbsolutePosition.Y - input.Position.Y + guiService:GetGuiInset().Y
 			) / scale.Scale
 
+			local lift = gui.Parent == clickgui and motion:ScaleOf(gui)
+			if lift then
+				motion:Tween(lift, {Scale = 1.03}, 'Fast')
+			end
+
 			local releaseConnection
 			local moveConnection = inputService.InputChanged:Connect(function(newInput)
 				if newInput.UserInputType == (input.UserInputType == Enum.UserInputType.MouseButton1 and Enum.UserInputType.MouseMovement or Enum.UserInputType.Touch) then
@@ -157,6 +183,10 @@ local function addDragHandler(gui, window)
 				if input.UserInputState == Enum.UserInputState.End then
 					moveConnection:Disconnect()
 					releaseConnection:Disconnect()
+
+					if lift then
+						motion:Tween(lift, {Scale = 1}, 'Spring')
+					end
 				end
 			end)
 		end

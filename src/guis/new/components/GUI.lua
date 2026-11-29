@@ -101,6 +101,11 @@ local settingspane = components.SettingsPane({
 component.Settings = settingspane
 component.Accent = accent
 
+-- the old sidebar content is never shown, this window is only a panel host now
+for _, obj in {logo, logotext, accent, children, settingsbutton, discord} do
+	obj.Visible = false
+end
+
 function component:Color(hue, sat, val, isRainbow)
 	local accentColor = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 
@@ -108,6 +113,11 @@ function component:Color(hue, sat, val, isRainbow)
 	accent.BackgroundColor3 = accentColor
 	logo.ImageColor3 = uipallet.Text
 	logotext.TextColor3 = uipallet.Text
+
+	if self.Settings then
+		self.Settings.Header.BackgroundColor3 = accentColor
+		self.Settings.Header.Filler.BackgroundColor3 = accentColor
+	end
 
 	if vape.Dock then
 		vape.Dock:Color(hue, sat, val, isRainbow)
@@ -136,9 +146,6 @@ function component:Load(data)
 		end
 	end
 
-	if data.Position then
-		window.Position = UDim2.fromOffset(data.Position.X, data.Position.Y)
-	end
 end
 
 function component:Save(data)
@@ -219,7 +226,10 @@ function component:TogglePanel(name)
 		return
 	end
 
+	window.Size = UDim2.fromOffset(220, name == 'Settings' and 460 or overlays.Window.Size.Y.Offset + 5)
+	window.Position = UDim2.new(0.5, -110, 0.5, -260)
 	window.Visible = true
+	motion:PopIn(window, 0, 0.6)
 	if name == 'Settings' then
 		settingspane.Object.Visible = true
 	else
@@ -276,7 +286,6 @@ windowlist:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()
 		setthreadidentity(8)
 	end
 
-	window.Size = UDim2.fromOffset(220, 42 + windowlist.AbsoluteContentSize.Y / scale.Scale)
 	for _, button in component.Buttons do
 		if button.Icon then
 			button.Object.Text = string.rep(' ', 39 * scale.Scale)..button.Name

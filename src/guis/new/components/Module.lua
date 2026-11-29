@@ -13,17 +13,33 @@ local component = {
 local isHover = false
 local button = Instance.new('TextButton')
 button.AutoButtonColor = false
-button.BackgroundColor3 = uipallet.Main
+button.BackgroundColor3 = color.Dark(uipallet.Main, 0.035)
 button.BorderSizePixel = 0
 button.FontFace = uipallet.Font
 button.Name = props.Name
-button.Size = UDim2.fromOffset(220, 40)
+button.Size = UDim2.fromOffset(208, 40)
 button.Text = string.rep(' ', 12)..props.Name
 button.TextColor3 = color.Dark(uipallet.Text, 0.16)
 button.TextSize = 14
 button.TextXAlignment = Enum.TextXAlignment.Left
 button.Parent = children
 component.Object = button
+addCorner(button, UDim.new(0, 10))
+local switch = Instance.new('Frame')
+switch.BackgroundColor3 = color.Light(uipallet.Main, 0.14)
+switch.BorderSizePixel = 0
+switch.Name = 'Switch'
+switch.Position = UDim2.new(1, -55, 0, 13)
+switch.Size = UDim2.fromOffset(26, 14)
+switch.Parent = button
+addCorner(switch, UDim.new(1, 0))
+local knob = Instance.new('Frame')
+knob.BackgroundColor3 = Color3.new(1, 1, 1)
+knob.BorderSizePixel = 0
+knob.Position = UDim2.fromOffset(2, 2)
+knob.Size = UDim2.fromOffset(10, 10)
+knob.Parent = switch
+addCorner(knob, UDim.new(1, 0))
 addTooltip(button, props.Tooltip)
 local gradient = Instance.new('UIGradient')
 gradient.Enabled = false
@@ -33,8 +49,11 @@ local stripe = Instance.new('Frame')
 stripe.BackgroundColor3 = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
 stripe.BorderSizePixel = 0
 stripe.Name = 'Accent'
-stripe.Size = UDim2.new(0, 0, 1, 0)
+stripe.AnchorPoint = Vector2.new(0, 0.5)
+stripe.Position = UDim2.fromOffset(2, 20)
+stripe.Size = UDim2.fromOffset(0, 18)
 stripe.Parent = button
+addCorner(stripe, UDim.new(1, 0))
 local modulechildren = Instance.new('Frame')
 modulechildren.BackgroundColor3 = color.Dark(uipallet.Main, 0.02)
 modulechildren.BorderSizePixel = 0
@@ -63,7 +82,7 @@ dots.Size = UDim2.fromOffset(3, 16)
 dots.Parent = dotsbutton
 local divider = Instance.new('Frame')
 divider.BackgroundColor3 = Color3.new(0.19, 0.19, 0.19)
-divider.BackgroundTransparency = 0.52
+divider.BackgroundTransparency = 1
 divider.BorderSizePixel = 0
 divider.Name = 'Divider'
 divider.Position = UDim2.new(0, 0, 1, -1)
@@ -95,16 +114,17 @@ addMaid(component)
 function component:Color(hue, sat, val, isRainbow)
 	if self.Enabled then
 		local accent = isRainbow and Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)) or Color3.fromHSV(hue, sat, val)
-		button.BackgroundColor3 = accent
+		button.BackgroundColor3 = uipallet.Main:Lerp(accent, 0.22)
 		stripe.BackgroundColor3 = accent
-		button.TextColor3 = vape.GUIColor.Rainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+		switch.BackgroundColor3 = accent
+		button.TextColor3 = uipallet.Text
 		button.UIGradient.Enabled = isRainbow and vape.RainbowMode.Value == 'Gradient'
 
 		if button.UIGradient.Enabled then
 			button.BackgroundColor3 = Color3.new(1, 1, 1)
 			button.UIGradient.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1))),
-				ColorSequenceKeypoint.new(1, Color3.fromHSV(vape:Color((hue - ((self.Index + 1) * 0.025)) % 1)))
+				ColorSequenceKeypoint.new(0, uipallet.Main:Lerp(Color3.fromHSV(vape:Color((hue - (self.Index * 0.025)) % 1)), 0.35)),
+				ColorSequenceKeypoint.new(1, uipallet.Main:Lerp(Color3.fromHSV(vape:Color((hue - ((self.Index + 1) * 0.025)) % 1)), 0.35))
 			})
 		end
 
@@ -179,13 +199,27 @@ function component:Toggle(multiple)
 	self.Enabled = not self.Enabled
 	divider.Visible = self.Enabled
 	gradient.Enabled = self.Enabled
+	local accent = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+	stripe.BackgroundColor3 = accent
 	motion:Tween(stripe, {
-		Size = UDim2.new(0, self.Enabled and 3 or 0, 1, 0)
+		Size = UDim2.fromOffset(self.Enabled and 3 or 0, 18)
 	}, 'Spring')
+	motion:Tween(switch, {
+		BackgroundColor3 = self.Enabled and accent or color.Light(uipallet.Main, 0.14)
+	}, 'Fast')
+	motion:Tween(knob, {
+		Position = UDim2.fromOffset(self.Enabled and 14 or 2, 2)
+	}, 'Spring')
+	if self.Enabled and clickgui.Visible then
+		motion:Ripple(button, accent)
+	end
+	if api.UpdateCount then
+		api:UpdateCount()
+	end
 	motion:Pop(button, self.Enabled and 1.012 or 1.006)
 	button.TextColor3 = (isHover or modulechildren.Visible) and uipallet.Text or color.Dark(uipallet.Text, 0.16)
-	button.BackgroundColor3 = (isHover or modulechildren.Visible) and color.Light(uipallet.Main, 0.02) or uipallet.Main
-	dots.ImageColor3 = self.Enabled and Color3.fromRGB(50, 50, 50) or color.Light(uipallet.Main, 0.37)
+	button.BackgroundColor3 = color.Dark(uipallet.Main, (isHover or modulechildren.Visible) and 0.065 or 0.035)
+	dots.ImageColor3 = self.Enabled and uipallet.Text or color.Light(uipallet.Main, 0.37)
 	component.Bind:SetColor(color.Dark(uipallet.Text, 0.43))
 
 	if not self.Enabled then
@@ -222,7 +256,7 @@ button.MouseEnter:Connect(function()
 	isHover = true
 	if not component.Enabled and not modulechildren.Visible then
 		button.TextColor3 = uipallet.Text
-		button.BackgroundColor3 = color.Light(uipallet.Main, 0.02)
+		button.BackgroundColor3 = color.Dark(uipallet.Main, 0.065)
 	end
 
 	component.Bind:SetVisible(isHover or modulechildren.Visible)
@@ -232,7 +266,7 @@ button.MouseLeave:Connect(function()
 	isHover = false
 	if not component.Enabled and not modulechildren.Visible then
 		button.TextColor3 = color.Dark(uipallet.Text, 0.16)
-		button.BackgroundColor3 = uipallet.Main
+		button.BackgroundColor3 = color.Dark(uipallet.Main, 0.035)
 	end
 
 	component.Bind:SetVisible(isHover or modulechildren.Visible)
@@ -248,14 +282,23 @@ end)
 
 button.MouseButton2Click:Connect(function()
 	modulechildren.Visible = not modulechildren.Visible
+	if modulechildren.Visible then
+		motion:Cascade(modulechildren)
+	end
 end)
 
 dotsbutton.MouseButton1Click:Connect(function()
 	modulechildren.Visible = not modulechildren.Visible
+	if modulechildren.Visible then
+		motion:Cascade(modulechildren)
+	end
 end)
 
 dotsbutton.MouseButton2Click:Connect(function()
 	modulechildren.Visible = not modulechildren.Visible
+	if modulechildren.Visible then
+		motion:Cascade(modulechildren)
+	end
 end)
 
 dotsbutton.MouseEnter:Connect(function()
@@ -358,7 +401,13 @@ if inputService.TouchEnabled then
 	end)
 end
 
+-- the keybind chip sits left of the switch
+bind.Object.Position = UDim2.new(1, -62, 0, 10)
+
 vape.Modules[props.Name] = component
+if api.UpdateCount then
+	api:UpdateCount()
+end
 vape:SortCategories()
 
 return component

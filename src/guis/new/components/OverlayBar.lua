@@ -133,11 +133,12 @@ windowlist:GetPropertyChangedSignal('AbsoluteContentSize'):Connect(function()
 end)
 
 component.Shadow = shadow
+component.Window = window
 
 function component:Open()
 	shadow.Visible = true
 	tween:Tween(shadow, uipallet.Tween, {
-		BackgroundTransparency = 0.5
+		BackgroundTransparency = 1
 	})
 
 	tween:Tween(window, uipallet.Tween, {

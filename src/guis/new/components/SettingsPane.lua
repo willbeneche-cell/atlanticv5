@@ -12,6 +12,12 @@ pane.Size = UDim2.fromScale(1, 1)
 pane.Text = ''
 pane.Visible = false
 pane.Parent = component.Parent
+local header, headerText
+if props.Main then
+	local _
+	header, _, headerText = addHeader(pane, 41)
+	component.Header = header
+end
 local title = Instance.new('TextLabel')
 title.BackgroundTransparency = 1
 title.FontFace = uipallet.Font
@@ -51,6 +57,11 @@ listlayout.SortOrder = Enum.SortOrder.LayoutOrder
 listlayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 listlayout.Parent = settingschildren
 if props.Main then
+	back.Visible = false
+	title.Position = UDim2.fromOffset(14, 11)
+	title.TextColor3 = headerText
+	close.ImageColor3 = headerText
+
 	local versionlabel = Instance.new('TextLabel')
 	versionlabel.BackgroundTransparency = 1
 	versionlabel.FontFace = uipallet.Font

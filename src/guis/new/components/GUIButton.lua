@@ -86,7 +86,7 @@ function component:Toggle()
 		end
 
 		button.BackgroundColor3 = color.Light(uipallet.Main, 0.02)
-		props.Window.Visible = self.Enabled
+		motion:Show(props.Window, self.Enabled)
 	else
 		motion:Pop(button, 0.985)
 		props.Function()
@@ -130,7 +130,7 @@ end)
 if props.Window and vape.Dock then
 	vape.Dock:Add(props.Name, props.DockIcon or props.Icon, props.DockSize or props.Size, function()
 		-- the search bar can reveal a window without toggling its button
-		if props.Window.Visible and not component.Enabled then
+		if props.Window.Visible and not component.Enabled and not props.Window:GetAttribute('Closing') then
 			props.Window.Visible = false
 		else
 			component:Toggle()

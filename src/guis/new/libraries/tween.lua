@@ -122,3 +122,107 @@ function motion:Enter(obj, offset, delay)
 	end)
 end
 
+function motion:ScaleOf(obj)
+	local uiScale = obj:FindFirstChildOfClass('UIScale')
+	if not uiScale then
+		uiScale = Instance.new('UIScale')
+		uiScale.Name = 'MotionScale'
+		uiScale.Parent = obj
+	end
+
+	return uiScale
+end
+
+function motion:PopIn(obj, delay, from)
+	if not self.Enabled then
+		return
+	end
+
+	local uiScale = self:ScaleOf(obj)
+	uiScale.Scale = from or 0.85
+
+	task.delay(delay or 0, function()
+		if obj.Parent then
+			self:Tween(uiScale, {Scale = 1}, 'Spring')
+		end
+	end)
+end
+
+function motion:Cascade(container)
+	local delay = 0
+	for _, row in container:GetChildren() do
+		if row:IsA('GuiObject') and row.Visible and delay < 0.25 then
+			self:PopIn(row, delay, 0.7)
+			delay += 0.018
+		end
+	end
+end
+
+-- Opens or closes a window. While closing it stays Visible with the Closing attribute set.
+function motion:Show(window, visible)
+	local token = (window:GetAttribute('ShowToken') or 0) + 1
+	window:SetAttribute('ShowToken', token)
+	local uiScale = self:ScaleOf(window)
+
+	if not self.Enabled then
+		uiScale.Scale = 1
+		window:SetAttribute('Closing', false)
+		window.Visible = visible
+		return
+	end
+
+	window:SetAttribute('Closing', not visible)
+
+	if visible then
+		if not window.Visible then
+			uiScale.Scale = 0.6
+		end
+
+		window.Visible = true
+		self:Tween(uiScale, {Scale = 1}, 'Spring')
+
+		local rows = window:FindFirstChild('Children')
+		if rows then
+			self:Cascade(rows)
+		end
+	else
+		self:Tween(uiScale, {Scale = 0.6}, 'Fast')
+
+		task.delay(0.12, function()
+			if window:GetAttribute('ShowToken') == token then
+				if vape.ThreadFix then
+					setthreadidentity(8)
+				end
+
+				window.Visible = false
+				window:SetAttribute('Closing', false)
+				uiScale.Scale = 1
+			end
+		end)
+	end
+end
+
+function motion:Ripple(button, rippleColor)
+	if not self.Enabled or not button.Visible then
+		return
+	end
+
+	button.ClipsDescendants = true
+	local circle = Instance.new('Frame')
+	circle.AnchorPoint = Vector2.new(0.5, 0.5)
+	circle.BackgroundColor3 = rippleColor
+	circle.BackgroundTransparency = 0.55
+	circle.BorderSizePixel = 0
+	circle.Position = UDim2.new(1, -42, 0.5, 0)
+	circle.Size = UDim2.fromOffset(0, 0)
+	circle.Parent = button
+	local corner = Instance.new('UICorner')
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = circle
+
+	self:Tween(circle, {
+		BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(420, 420)
+	}, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out))
+	task.delay(0.5, circle.Destroy, circle)
+end

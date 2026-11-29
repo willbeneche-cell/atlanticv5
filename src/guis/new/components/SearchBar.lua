@@ -97,6 +97,7 @@ box:GetPropertyChangedSignal('Text'):Connect(function()
 		if name:lower():find(box.Text:lower()) then
 			local button = module.Object:Clone()
 			button.Bind:Destroy()
+			button.Switch:Destroy()
 
 			button.MouseButton1Click:Connect(function()
 				module:Toggle()
@@ -116,7 +117,7 @@ box:GetPropertyChangedSignal('Text'):Connect(function()
 					BackgroundTransparency = 1
 				})
 				task.delay(0.5, highlight.Destroy, highlight)
-				frame.CanvasPosition = Vector2.new(0, (module.Object.LayoutOrder * 40) - (math.min(frame.CanvasSize.Y.Offset, 600) / 2))
+				frame.CanvasPosition = Vector2.new(0, (module.Object.LayoutOrder * 43) - (math.min(frame.CanvasSize.Y.Offset, 600) / 2))
 			end)
 
 			for _, prop in {'Text', 'TextColor3', 'BackgroundColor3'} do

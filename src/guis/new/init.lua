@@ -600,8 +600,8 @@ local function playEntrance()
 	local delay = 0.02
 	for _, category in vape.Categories do
 		if (category.Type == 'Category' or category.Type == 'CategoryList') and category.Object.Visible then
-			motion:Enter(category.Object, 10, delay)
-			delay += 0.018
+			motion:PopIn(category.Object, delay, 0.6)
+			delay += 0.045
 		end
 	end
 end

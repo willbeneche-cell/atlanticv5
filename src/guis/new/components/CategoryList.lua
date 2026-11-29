@@ -18,12 +18,14 @@ window.Text = ''
 window.Visible = false
 window.Parent = clickgui
 addBlur(window)
-addCorner(window)
+addCorner(window, UDim.new(0, 14))
 addDragHandler(window)
+local header, filler, headerText = addHeader(window, 45)
+filler.Visible = false
 local icon = Instance.new('ImageLabel')
 icon.BackgroundTransparency = 1
 icon.Image = props.Icon
-icon.ImageColor3 = uipallet.Text
+icon.ImageColor3 = headerText
 icon.Name = 'Icon'
 icon.Size = props.Size
 icon.Position = props.Position or UDim2.fromOffset(12, (props.Size.X.Offset > 20 and 13 or 12))
@@ -35,7 +37,7 @@ title.Name = 'Title'
 title.Size = UDim2.new(1, -(props.Size.X.Offset > 20 and 44 or 36), 0, 20)
 title.Position = UDim2.fromOffset(math.abs(title.Size.X.Offset), 12)
 title.Text = props.Name
-title.TextColor3 = uipallet.Text
+title.TextColor3 = headerText
 title.TextSize = 13
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = window
@@ -52,7 +54,7 @@ arrow.Size = UDim2.fromOffset(9, 4)
 arrow.Position = UDim2.fromOffset(15, 20)
 arrow.BackgroundTransparency = 1
 arrow.Image = getvapeasset('atlanticv5/assets/new/downexpand.png')
-arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
+arrow.ImageColor3 = headerText
 arrow.Rotation = 180
 arrow.Parent = arrowbutton
 local children = Instance.new('ScrollingFrame')
@@ -75,7 +77,7 @@ local settings = Instance.new('ImageButton')
 settings.AutoButtonColor = false
 settings.BackgroundTransparency = 1
 settings.Image = getvapeasset('atlanticv5/assets/new/settings.png')
-settings.ImageColor3 = color.Dark(uipallet.Text, 0.43)
+settings.ImageColor3 = headerText
 settings.Name = 'Settings'
 settings.Position = UDim2.new(1, -56, 0, 15)
 settings.Size = UDim2.fromOffset(14, 14)
@@ -119,11 +121,11 @@ addvalue.BackgroundTransparency = 1
 addvalue.ClearTextOnFocus = false
 addvalue.FontFace = uipallet.Font
 addvalue.PlaceholderText = props.Placeholder or 'Add entry...'
-addvalue.PlaceholderColor3 = Color3.new(0.8, 0.8, 0.8)
+addvalue.PlaceholderColor3 = color.Light(uipallet.Main, 0.4)
 addvalue.Position = UDim2.fromOffset(10, 0)
 addvalue.Size = UDim2.new(1, -35, 1, 0)
 addvalue.Text = ''
-addvalue.TextColor3 = Color3.new(1, 1, 1)
+addvalue.TextColor3 = uipallet.Text
 addvalue.TextSize = 13
 addvalue.TextXAlignment = Enum.TextXAlignment.Left
 addvalue.Parent = addbkg
@@ -419,6 +421,15 @@ function component:Color(hue, sat, val, isRainbow)
 		end
 	end
 
+	local accent = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
+	local foreground = isRainbow and Color3.new(0.19, 0.19, 0.19) or vape:TextColor(hue, sat, val)
+	header.BackgroundColor3 = accent
+	filler.BackgroundColor3 = accent
+	icon.ImageColor3 = foreground
+	title.TextColor3 = foreground
+	arrow.ImageColor3 = foreground
+	settings.ImageColor3 = foreground
+
 	addbutton.ImageColor3 = isRainbow and Color3.fromHSV(vape:Color(hue % 1)) or Color3.fromHSV(hue, sat, val)
 
 	if self.Selected then
@@ -433,6 +444,7 @@ end
 function component:Expand()
 	self.Expanded = not self.Expanded
 	children.Visible = self.Expanded
+	filler.Visible = self.Expanded
 	arrow.Rotation = self.Expanded and 0 or 180
 	window.Size = UDim2.fromOffset(220, self.Expanded and math.min(51 + windowlist.AbsoluteContentSize.Y / scale.Scale, 611) or 45)
 	divider.Visible = children.CanvasPosition.Y > 10 and children.Visible
@@ -527,11 +539,11 @@ addbutton.MouseButton1Click:Connect(function()
 end)
 
 arrowbutton.MouseEnter:Connect(function()
-	arrow.ImageColor3 = Color3.fromRGB(220, 220, 220)
+	arrow.ImageTransparency = 0.35
 end)
 
 arrowbutton.MouseLeave:Connect(function()
-	arrow.ImageColor3 = Color3.fromRGB(140, 140, 140)
+	arrow.ImageTransparency = 0
 end)
 
 arrowbutton.MouseButton1Click:Connect(function()
@@ -586,11 +598,11 @@ children:GetPropertyChangedSignal('CanvasPosition'):Connect(function()
 end)
 
 settings.MouseEnter:Connect(function()
-	settings.ImageColor3 = uipallet.Text
+	settings.ImageTransparency = 0.35
 end)
 
 settings.MouseLeave:Connect(function()
-	settings.ImageColor3 = color.Light(uipallet.Main, 0.37)
+	settings.ImageTransparency = 0
 end)
 
 settings.MouseButton1Click:Connect(function()
