@@ -245,6 +245,7 @@ function component:SetVisible(visible)
 end
 
 bind.MouseEnter:Connect(function()
+	component.Hovered = true
 	label.Visible = false
 	icon.Visible = not label.Visible
 	icon.Image = getvapeasset(component.Binding and 'atlanticv5/assets/new/close.png' or 'atlanticv5/assets/new/edit.png')
@@ -255,6 +256,7 @@ bind.MouseEnter:Connect(function()
 end)
 
 bind.MouseLeave:Connect(function()
+	component.Hovered = false
 	label.Visible = #component.Keys > 0
 	icon.Visible = not label.Visible
 	icon.Image = getvapeasset(component.Binding and 'atlanticv5/assets/new/close.png' or 'atlanticv5/assets/new/bind.png')
@@ -290,6 +292,7 @@ bind.MouseButton1Click:Connect(function()
 	end
 
 	component.Binding = true
+	component.Pressed = {}
 	icon.Image = getvapeasset('atlanticv5/assets/new/close.png')
 	vape.Binding = component
 end)

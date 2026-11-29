@@ -172,7 +172,7 @@ run(function()
 	}
 
 	local function namecallHook(...)
-		if getnamecallmethod() ~= Method.Value then
+		if not SilentAim.Enabled or getnamecallmethod() ~= Method.Value then
 			return oldnamecall(...)
 		end
 
@@ -246,7 +246,7 @@ run(function()
 							local caller = getcallingscript()
 							if typeof(caller) == 'Instance' and caller then
 								if table.find(IgnoredScripts.ListEnabled, tostring(caller)) then
-									return oldnamecall(...)
+									return oldhook(...)
 								end
 							end
 
@@ -270,7 +270,8 @@ run(function()
 						end)
 					end
 
-					if not hookmethod.NoNamecall then
+					-- installed once and never removed: restoring __namecall freezes some executors
+					if not hookmethod.NoNamecall and not oldnamecall then
 						oldnamecall = OthHook.Enabled and oth.hook(getrawmetatable(game).__namecall, namecallHook) or hookmetamethod(game, '__namecall', namecallHook)
 					end
 				end
@@ -280,13 +281,13 @@ run(function()
 					oldhook = nil
 				end
 
-				if oldnamecall then
-					(didOth and oth.unhook or restorefunction)(getrawmetatable(game).__namecall)
-					oldnamecall = nil
+				if mouseClicked then
+					mouse1release()
+					mouseClicked = false
 				end
 			end
 
-			repeat
+			while SilentAim.Enabled do
 				if CircleObject then
 					CircleObject.Position = getMousePosition()
 				end
@@ -325,7 +326,7 @@ run(function()
 				end
 
 				task.wait()
-			until not SilentAim.Enabled
+			end
 		end,
 		ExtraText = function()
 			return Method.Value:gsub('FindPartOnRay', '')
