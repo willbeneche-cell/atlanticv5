@@ -368,6 +368,8 @@ function motion:Enter(obj, offset, delay)
 	end)
 end
 
+
+
 --[[
 	Atlantic V5 design tokens
 	A slightly cooler, deeper take on the classic light palette:
@@ -416,7 +418,6 @@ vape.Libraries = {
 	color = color,
 	getfontbounds = getfontbounds,
 	getvapeasset = getvapeasset,
-	motion = motion,
 	tween = tween,
 	uipallet = uipallet,
 }
