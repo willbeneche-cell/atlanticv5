@@ -607,6 +607,54 @@ local function danceCamera(character, root)
 	end
 end
 
+-- a file the player put in atlanticv5/emotes replaces the default music
+local soundFolder = 'atlanticv5/emotes'
+if makefolder and isfolder and not isfolder(soundFolder) then
+	makefolder(soundFolder)
+end
+
+-- other file names accepted for an emote, compared without case, spaces or symbols
+local soundAliases = {
+	siuuu = 'sui',
+	sigmawalk = 'sigmaboy',
+	breakdance = 'breakdown',
+	skibidishake = 'skibidi'
+}
+
+local function simplify(name)
+	return (name:lower():gsub('[^%a%d]', ''))
+end
+
+local function findSound(emote)
+	if not (listfiles and isfolder and isfolder(soundFolder)) then return end
+	local wanted = simplify(emote)
+
+	for _, file in listfiles(soundFolder) do
+		local name, extension = file:match('([^/\\]+)%.(%a+)$')
+		extension = extension and extension:lower()
+
+		if extension == 'mp3' or extension == 'ogg' then
+			local found = simplify(name)
+			if found == wanted or found == soundAliases[wanted] then
+				return file
+			end
+		end
+	end
+end
+
+local function getMusic(emote)
+	local custom = getcustomasset or getsynasset
+	local file = custom and findSound(emote[1])
+	if file then
+		local success, asset = pcall(custom, file)
+		if success then
+			return asset
+		end
+	end
+
+	return 'rbxassetid://'..emote[3]
+end
+
 local function playEmote(emote)
 	stopEmote()
 	local current = request
@@ -639,7 +687,7 @@ local function playEmote(emote)
 
 	if Music.Enabled then
 		sound = Instance.new('Sound')
-		sound.SoundId = 'rbxassetid://'..emote[3]
+		sound.SoundId = getMusic(emote)
 		sound.Looped = true
 		sound.Volume = Volume.Value / 100
 		sound.Parent = soundService
