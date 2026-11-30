@@ -122,6 +122,8 @@ if not shared.VapeIndependent then
 	if game.GameId == 6035872082 and place ~= 17625359962 then
 		place = 17625359962
 		vape.Place = place
+		-- turning modules on by itself is the suspected cause of the crash in matches
+		vape.ManualModules = true
 	end
 
 	local source
