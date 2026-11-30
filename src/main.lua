@@ -18,6 +18,7 @@ shared.atlanticLoading = os.clock()
 if shared.vape then shared.vape:Uninject() end
 
 local vape
+local compileCheck = loadstring
 local loadstring = function(...)
 	local res, err = loadstring(...)
 	if err and vape then
@@ -38,16 +39,19 @@ local cloneref = cloneref or function(obj)
 end
 local playersService = cloneref(game:GetService('Players'))
 
+
 local function downloadFile(path, func)
-	if not isfile(path) then
+	local lua = path:find('%.lua') ~= nil
+	-- a cached Lua file that does not compile is a saved error answer: fetch it again
+	if not isfile(path) or lua and (readfile(path) == '' or not compileCheck(readfile(path))) then
 		local suc, res = pcall(function()
 			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/'..select(1, path:gsub('atlanticv5/', '')), true)
 		end)
-		-- an HTTP error answers with text such as "404: Not Found", never save it as a file
-		if not suc or res:match('^%d%d%d:') then
-			error(res)
+		-- never save an HTTP error such as "404: Not Found", or anything else that is not code
+		if not suc or res:match('^%d%d%d:') or lua and not compileCheck(res) then
+			error('server answered: '..tostring(res):sub(1, 80), 0)
 		end
-		if path:find('.lua') then
+		if lua then
 			res = '--This watermark is used to delete the file if its cached, remove it to make the file persist after vape updates.\n'..res
 		end
 		writefile(path, res)
@@ -142,11 +146,17 @@ if not shared.VapeIndependent then
 	end
 
 	local source
-	if isfile('atlanticv5/games/'..place..'.lua') then
-		source = readfile('atlanticv5/games/'..place..'.lua')
-	elseif not shared.VapeDeveloper then
-		local success, data = pcall(downloadFile, 'atlanticv5/games/'..place..'.lua')
+	local gameFile = 'atlanticv5/games/'..place..'.lua'
+	if shared.VapeDeveloper then
+		source = isfile(gameFile) and readfile(gameFile) or nil
+	else
+		-- also checks and repairs the cached copy
+		local success, data = pcall(downloadFile, gameFile)
 		source = success and data or nil
+		-- most games have no file of their own, Rivals does and must say why it is missing
+		if not success and place == 17625359962 then
+			vape:CreateNotification('Atlantic', 'Could not download the Rivals menu, '..tostring(data), 20, 'alert')
+		end
 	end
 	-- a broken game file must not stop the rest of the menu from loading
 	local chunk = source and loadstring(source, tostring(place))
