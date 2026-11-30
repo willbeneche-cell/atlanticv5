@@ -1,13 +1,14 @@
 repeat task.wait() until game:IsLoaded()
 -- loading the menu during a match loading screen is the suspected cause of a crash:
--- wait for the character, then a little longer
+-- wait 6 seconds after the character appears
 if not shared.vape and game.GameId == 6035872082 and game.PlaceId ~= 17625359962 then
 	local players = game:GetService('Players')
-	local deadline = os.clock() + 60
+	-- do not wait for the character forever
+	local deadline = os.clock() + 10
 	repeat
-		task.wait(1)
+		task.wait(0.5)
 	until players.LocalPlayer and players.LocalPlayer.Character or os.clock() > deadline
-	task.wait(10)
+	task.wait(6)
 	-- another copy loaded while this one was waiting
 	if shared.vape then return end
 end
@@ -70,8 +71,10 @@ local function finishLoading()
 			if shared.atlanticQueued then return end
 			shared.atlanticQueued = true
 			repeat task.wait() until game:IsLoaded()
-			-- let the new place finish loading first
-			task.wait(5)
+			-- let the new place finish loading first (Rivals matches have their own delay)
+			if game.GameId ~= 6035872082 or game.PlaceId == 17625359962 then
+				task.wait(5)
+			end
 			local ok, enabled = pcall(readfile, 'atlanticv5/profiles/autoreload.txt')
 			if not ok or enabled ~= 'true' then return end
 			-- autoexec was faster: injecting a second time would stack every hook
