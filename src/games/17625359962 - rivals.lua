@@ -37,10 +37,6 @@ for name, module in vape.Modules do
 	end
 end
 
-for name in vape.Legit.Modules do
-	table.insert(unwanted, name)
-end
-
 for _, name in unwanted do
 	vape:Remove(name)
 end
@@ -53,7 +49,7 @@ for _, name in {'Combat', 'Blatant', 'Render'} do
 	vape.Categories[name]:UpdateCount()
 end
 
--- the legit window is empty now, hide its button in the search bar
+-- the legit mods have their own tab (added below), the search bar button is not needed
 local legitToggle = vape.Settings.GUI.Options['Show legit mode']
 if legitToggle then
 	if legitToggle.Enabled then
@@ -67,6 +63,13 @@ vape:CreateCategory({
 	Icon = vape.Libraries.getvapeasset('atlanticv5/assets/new/utility.png'),
 	Size = UDim2.fromOffset(15, 14)
 })
+
+vape.Dock:Add('Legit', vape.Libraries.getvapeasset('atlanticv5/assets/new/legit_switch.png'), UDim2.fromOffset(29, 16), function()
+	-- same behaviour as the search bar button: the menu closes so the HUD can be placed
+	vape.Categories.Main.Object.Parent.Visible = false
+	vape.Legit.Window.Position = UDim2.new(0.5, -350, 0.5, -194)
+	vape.Legit.Window.Visible = true
+end, vape.Legit.Window)
 
 -- skin changer --
 
@@ -119,19 +122,6 @@ local skinLists = {
 	["Permafrost"] = {"Default", "Snowman Permafrost", "Ice Permafrost", "Glorious Permafrost"}
 }
 
--- "None" is left out: it has no data to swap with
-local wrapList = {
-	"Gold", "Diamond", "Midas Touch", "Community Wrap", "Blush Wrapping", "Brain", "Crystalliz",
-	"Damascus", "Black Damascus", ".exe wrap", "Groove", "Hollow Wrap", "Hesper", "Hyperdrive",
-	"Gingerbread", "Neon Lights", "Hologram Arena", "Sunset", "Pink Lemonade", "Lovely Leopard",
-	"Dawn", "Spectral", "Danger", "Termination", "Moonstone", "Starfall", "Black Glass",
-	"Rift Wrap", "Starblaze", "Maganite", "Watermelon", "Reptile", "Water", "OranGG", "A5", "Cheese",
-	"Nova", "Supernova", "Glass", "Mesh", "Meat Wrap", "Black Dark Wrap", "Cardinal", "Pixel Camo",
-	"Nauseite", "Sensite", "Urban Camo", "Frosted", "Slime Wrap", "Carpet Wrap", "Cross Wrap",
-	"Mainframe Wrap", "Honeycomb Wrap", "Black Opal Wrap", "Patriot", "PB&J Wrap", "Digital Camo",
-	"Street Camo", "Ocean Camo", "Circuit", "Clouds", "Woven", "Ladybug"
-}
-
 local weaponList = {}
 for name in skinLists do
 	table.insert(weaponList, name)
@@ -150,8 +140,6 @@ local effectFolders = {
 local SkinChanger
 local Weapon
 local Skin
-local OwnedWrap
-local NewWrap
 local Skins
 local undo = {}
 local generation = 0
@@ -209,7 +197,7 @@ local function swapContents(a, b)
 	return true
 end
 
--- skins, wraps and weapons are all described by a table holding an Image
+-- skins and weapons are all described by a table holding an Image
 local function isDefinition(value)
 	return type(value) == 'table' and rawget(value, 'Image') ~= nil
 end
@@ -285,7 +273,7 @@ local function swapModels(assets, weapon, skin)
 	local weapons = viewModels and viewModels:FindFirstChild('Weapons')
 	local weaponModel = weapons and weapons:FindFirstChild(weapon)
 	if not weaponModel then
-		print('[Skin Changer] no model for "'..weapon..'" (ViewModels: '..tostring(viewModels ~= nil)..', Weapons: '..tostring(weapons ~= nil)..'), normal for a wrap')
+		print('[Skin Changer] no model for "'..weapon..'" (ViewModels: '..tostring(viewModels ~= nil)..', Weapons: '..tostring(weapons ~= nil)..')')
 		return 0
 	end
 
@@ -357,14 +345,17 @@ local function apply()
 	for _, entry in Skins.ListEnabled do
 		local weapon, skin = entry:match('^%s*(.-)%s*:%s*(.-)%s*$')
 		if weapon and weapon ~= '' and skin ~= '' and weapon ~= skin then
-			pairsList[weapon] = skin
+			-- wraps saved by an older version are ignored
+			if skinLists[weapon] then
+				pairsList[weapon] = skin
+			end
 		else
 			vape:CreateNotification('Skin Changer', 'Use "Weapon: Skin" (got "'..entry..'")', 8, 'alert')
 		end
 	end
 
 	if not next(pairsList) then
-		vape:CreateNotification('Skin Changer', 'Pick a skin or a wrap, then press Apply', 8)
+		vape:CreateNotification('Skin Changer', 'Pick a skin, then press Apply', 8)
 		return
 	end
 
@@ -401,7 +392,7 @@ SkinChanger = vape.Categories.Misc:CreateModule({
 			restore()
 		end
 	end,
-	Tooltip = 'Client side skins and wraps, only you can see them'
+	Tooltip = 'Client side skins, only you can see them'
 })
 -- saves "from: to", one entry per "from"; no "to" only removes the entry
 local function save(from, to)
@@ -443,26 +434,6 @@ SkinChanger:CreateButton({
 	end,
 	Tooltip = 'Default restores the original skin'
 })
-OwnedWrap = SkinChanger:CreateDropdown({
-	Name = 'Your wrap',
-	List = wrapList,
-	Tooltip = 'The wrap you have equipped'
-})
-NewWrap = SkinChanger:CreateDropdown({
-	Name = 'New wrap',
-	List = wrapList
-})
-SkinChanger:CreateButton({
-	Name = 'Apply wrap',
-	Function = function()
-		if OwnedWrap.Value == NewWrap.Value then
-			vape:CreateNotification('Skin Changer', 'Pick two different wraps', 6, 'alert')
-			return
-		end
-
-		save(OwnedWrap.Value, NewWrap.Value)
-	end
-})
 Skins = SkinChanger:CreateTextList({
 	Name = 'Saved skins',
 	Placeholder = 'Weapon: Skin',
@@ -482,7 +453,7 @@ local soundService = cloneref(game:GetService('SoundService'))
 
 -- {name, catalog emote id, music id}
 local emotePages = {
-	{Name = 'TikTok', Emotes = {
+	{Emotes = {
 		{'Griddy', 129149402922241, 78666225605635},
 		{'Renegade', 89159315725217, 137248427115861},
 		{'Savage', 103409080045176, 137248427115861},
@@ -492,7 +463,7 @@ local emotePages = {
 		{'Sturdy', 120302905807132, 74037293261598},
 		{'Smeeze', 138492827713202, 74037293261598}
 	}},
-	{Name = 'Fortnite', Emotes = {
+	{Emotes = {
 		{'Default Dance', 99818263438846, 129727927754845},
 		{'Orange Justice', 110064349530772, 129727927754845},
 		{'Floss', 5917570207, 1844301271},
@@ -502,7 +473,7 @@ local emotePages = {
 		{'Whip Nae Nae', 123955691598090, 140336894268417},
 		{'Dab', 124450033904654, 129727927754845}
 	}},
-	{Name = 'Memes', Emotes = {
+	{Emotes = {
 		{'Rat Dance', 83606297144428, 119598380829349},
 		{'IShowSpeed', 83215289068456, 140336894268417},
 		{'Siuuu', 107447321843426, 75459386297792},
@@ -512,7 +483,7 @@ local emotePages = {
 		{'Sigma Walk', 76652628117042, 101382134303698},
 		{'Skibidi Shake', 83213430603200, 133664122932845}
 	}},
-	{Name = 'France & Monde', Emotes = {
+	{Emotes = {
 		{'Toc Toc', 132899764035296, 131436821410072},
 		{'French Style', 131722032935997, 109064513755588},
 		{'Tecktonik', 73657522845412, 78501744272032},
@@ -522,15 +493,12 @@ local emotePages = {
 		{'APT', 91794290502203, 82714161279225},
 		{'Soda Pop', 105669765010094, 94165558109445}
 	}},
-	{Name = 'Trend', Emotes = {
-		{'Hype', 81224179573920, 1847238744},
-		{'Popular', 134522875770008, 136737694222129},
+	{Emotes = {
 		{'Slickback', 103789826265487, 91573311463790},
 		{'Moonwalk', 128788035323021, 103883340936672},
 		{'Breakdance', 119910677379813, 1836038918},
 		{'Worm', 108956933782219, 1847690763},
-		{'Helicopter', 80053913043265, 99103708154004},
-		{'Freestyle', 80724987439883, 137248427115861}
+		{'Helicopter', 80053913043265, 99103708154004}
 	}}
 }
 
@@ -551,7 +519,9 @@ local watcher
 local request = 0
 local cameraKey = 'AtlanticEmoteCamera'
 local white = Color3.new(1, 1, 1)
-local dark = Color3.fromRGB(35, 38, 45)
+local palette = vape.Libraries.uipallet
+local face = palette.Dark and palette.Main or white
+local dark = palette.Dark and palette.Text or Color3.fromRGB(35, 38, 45)
 
 local function accentColor()
 	return Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
@@ -746,10 +716,13 @@ end
 
 local function showPage(index)
 	page = (index - 1) % #emotePages + 1
-	title.Text = emotePages[page].Name..'\n'..page..' / '..#emotePages
+	title.Text = page..' / '..#emotePages
 
 	for slot, button in slots do
-		button.Text = emotePages[page].Emotes[slot][1]
+		-- the last page is not full
+		local emote = emotePages[page].Emotes[slot]
+		button.Visible = emote ~= nil
+		button.Text = emote and emote[1] or ''
 		local scale = button:FindFirstChildOfClass('UIScale')
 		scale.Scale = 0.4
 		task.delay((slot - 1) * 0.02, tween, scale, 0.25, {Scale = 1}, Enum.EasingStyle.Back)
@@ -775,7 +748,7 @@ local function wheelButton(parent, position, size, text, onClick)
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		AutoButtonColor = false,
 		AutoLocalize = false,
-		BackgroundColor3 = white,
+		BackgroundColor3 = face,
 		Font = Enum.Font.GothamBold,
 		Position = position,
 		Size = size,
@@ -794,7 +767,7 @@ local function wheelButton(parent, position, size, text, onClick)
 	end)
 
 	button.MouseLeave:Connect(function()
-		tween(button, 0.15, {BackgroundColor3 = white, TextColor3 = dark})
+		tween(button, 0.15, {BackgroundColor3 = face, TextColor3 = dark})
 		tween(scale, 0.15, {Scale = 1})
 	end)
 
@@ -808,7 +781,7 @@ local function addVolumeBar()
 	local bar = make('TextButton', wheel, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		AutoButtonColor = false,
-		BackgroundColor3 = white,
+		BackgroundColor3 = face,
 		Position = UDim2.new(0.5, 0, 0.5, 112),
 		Size = UDim2.fromOffset(132, 38),
 		Text = '',
@@ -826,7 +799,7 @@ local function addVolumeBar()
 		ZIndex = 24
 	})
 	local rail = make('Frame', bar, {
-		BackgroundColor3 = Color3.fromRGB(220, 224, 230),
+		BackgroundColor3 = face:Lerp(dark, 0.18),
 		BorderSizePixel = 0,
 		Position = UDim2.new(0, 12, 1, -11),
 		Size = UDim2.new(1, -24, 0, 5),

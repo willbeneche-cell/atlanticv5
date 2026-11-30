@@ -371,6 +371,23 @@ guipane:CreateToggle({
 	Tooltip = 'Toggles visibility of these'
 })
 
+do
+	local darkToggle = guipane:CreateToggle({
+		Name = 'Dark mode',
+		Default = uipallet.Dark,
+		Function = function(enabled)
+			writefile('atlanticv5/profiles/darkmode.txt', tostring(enabled))
+			if enabled ~= (uipallet.Dark == true) then
+				vape:CreateNotification('Atlantic', 'Run the script again to switch the theme', 8)
+			end
+		end,
+		Tooltip = 'Dark theme, applied the next time the script runs'
+	})
+	-- that file is the only source: one theme for every game and profile
+	darkToggle.Load = function() end
+	darkToggle.Save = nil
+end
+
 guipane:CreateToggle({
 	Name = 'Glassmorphism',
 	Function = function(enabled)
