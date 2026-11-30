@@ -12,6 +12,45 @@ local Threads = {}
 local Folder = Instance.new('Folder')
 Folder.Parent = vape.holder
 local Frame
+local reported
+
+-- A ViewportFrame does not draw SurfaceAppearance, so those parts turn grey: put their colour
+-- map back on the copy as a plain texture.
+local function restoreTextures(clone)
+	local found, restored = 0, 0
+
+	for _, part in clone:GetDescendants() do
+		local surface = part:IsA('MeshPart') and part:FindFirstChildOfClass('SurfaceAppearance')
+		if not surface then continue end
+		found += 1
+
+		local success, map = pcall(function()
+			return surface.ColorMap
+		end)
+		if (not success or map == '') and gethiddenproperty then
+			success, map = pcall(gethiddenproperty, surface, 'ColorMap')
+		end
+
+		if success and type(map) == 'string' and map ~= '' then
+			if pcall(function()
+				part.TextureID = map
+			end) then
+				surface:Destroy()
+				restored += 1
+			end
+		elseif part.TextureID ~= '' then
+			-- the part has its own texture underneath
+			surface:Destroy()
+			restored += 1
+		end
+	end
+
+	-- diagnostic, once each time the module is switched on
+	if not reported then
+		reported = true
+		print('[Chams] viewport copy: '..found..' surface textures, '..restored..' restored')
+	end
+end
 
 local function Added(entity)
 	if not Targets.Players.Enabled and entity.Player then return end
@@ -47,6 +86,7 @@ local function Added(entity)
 				scr:Destroy()
 			end
 			entity.Character.Archivable = false
+			restoreTextures(clone)
 			clone.Parent = Frame.WorldModel
 
 			local animator = clone:FindFirstChildWhichIsA('Animator', true)
@@ -116,7 +156,11 @@ Chams = vape.Categories.Render:CreateModule({
 	Function = function(callback)
 		if callback then
 			if Mode.Value == 'ViewportFrame' then
+				reported = false
 				Frame = Instance.new('ViewportFrame')
+				-- the default light of a ViewportFrame is dim and flat
+				Frame.Ambient = Color3.new(1, 1, 1)
+				Frame.LightColor = Color3.new(1, 1, 1)
 				Frame.BackgroundTransparency = 1
 				Frame.CurrentCamera = gameCamera
 				Frame.Size = UDim2.fromScale(1, 1)
