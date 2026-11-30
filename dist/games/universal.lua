@@ -4109,6 +4109,87 @@ run(function()
 end)
 
 run(function()
+	local Ambiance
+	local Preset
+	local Intensity
+	local MotionBlur
+	local correction
+	local bloom
+	-- brightness, contrast, saturation, tint, bloom
+	local presets = {
+		['Cinematic'] = {0, 0.15, -0.1, Color3.fromRGB(255, 240, 225), 0.6},
+		['Neon'] = {0.02, 0.2, 0.45, Color3.fromRGB(235, 225, 255), 1.2},
+		['Retro'] = {0.03, 0.1, -0.3, Color3.fromRGB(255, 225, 180), 0.4},
+		['Noir'] = {0, 0.35, -1, Color3.fromRGB(255, 255, 255), 0.3},
+		['Warm'] = {0.03, 0.08, 0.15, Color3.fromRGB(255, 220, 190), 0.7},
+		['Cold'] = {0, 0.1, 0.1, Color3.fromRGB(200, 220, 255), 0.7}
+	}
+	
+	local function update()
+		if not correction then return end
+		local preset = presets[Preset.Value]
+		local strength = Intensity.Value / 100
+	
+		correction.Brightness = preset[1] * strength
+		correction.Contrast = preset[2] * strength
+		correction.Saturation = preset[3] * strength
+		correction.TintColor = Color3.new(1, 1, 1):Lerp(preset[4], math.min(strength, 1))
+		bloom.Intensity = preset[5] * strength
+	end
+	
+	Ambiance = vape.Categories.Render:CreateModule({
+		Name = 'Ambiance',
+		Function = function(callback)
+			if callback then
+				correction = Instance.new('ColorCorrectionEffect')
+				correction.Parent = lightingService
+				bloom = Instance.new('BloomEffect')
+				bloom.Size = 24
+				bloom.Threshold = 1
+				bloom.Parent = lightingService
+				local blur = Instance.new('BlurEffect')
+				blur.Size = 0
+				blur.Parent = gameCamera
+				Ambiance:Clean(correction)
+				Ambiance:Clean(bloom)
+				Ambiance:Clean(blur)
+				update()
+	
+				local last = gameCamera.CFrame.LookVector
+				Ambiance:Clean(runService.RenderStepped:Connect(function()
+					local look = gameCamera.CFrame.LookVector
+					-- the faster the view turns, the stronger the blur
+					local turned = (look - last).Magnitude
+					last = look
+					blur.Size = MotionBlur.Enabled and math.min(turned * 90, 14) or 0
+				end))
+			else
+				correction = nil
+				bloom = nil
+			end
+		end,
+		Tooltip = 'Colour filters, glow and motion blur'
+	})
+	Preset = Ambiance:CreateDropdown({
+		Name = 'Preset',
+		List = {'Cinematic', 'Neon', 'Retro', 'Noir', 'Warm', 'Cold'},
+		Function = update
+	})
+	Intensity = Ambiance:CreateSlider({
+		Name = 'Intensity',
+		Min = 0,
+		Max = 150,
+		Default = 100,
+		Suffix = '%',
+		Function = update
+	})
+	MotionBlur = Ambiance:CreateToggle({
+		Name = 'Motion blur'
+	})
+	
+end)
+
+run(function()
 	local Arrows
 	local Targets
 	local Color
@@ -4246,6 +4327,82 @@ run(function()
 		Darker = true,
 		Visible = false
 	})
+end)
+
+run(function()
+	local Aura
+	local Type
+	local Color
+	local emitter
+	local textures = {
+		Flames = 'rbxasset://textures/particles/fire_main.dds',
+		Stars = 'rbxasset://textures/particles/sparkles_main.dds',
+		Energy = 'rbxasset://textures/particles/sparkles_main.dds',
+		Smoke = 'rbxasset://textures/particles/smoke_main.dds'
+	}
+	local kinds = {
+		Flames = {Rate = 40, Lifetime = 0.8, Speed = 2, Spread = 20, Lift = 6, Size = {1.4, 0}, Light = 1},
+		Stars = {Rate = 25, Lifetime = 1.2, Speed = 3, Spread = 180, Lift = 0, Size = {0.45, 0}, Light = 1},
+		Energy = {Rate = 60, Lifetime = 0.4, Speed = 9, Spread = 180, Lift = 0, Size = {0.5, 0.1}, Light = 1, Squash = 2},
+		Smoke = {Rate = 18, Lifetime = 1.5, Speed = 1, Spread = 40, Lift = 2, Size = {1.5, 3}, Light = 0.2}
+	}
+	
+	local function update()
+		if not emitter then return end
+		local kind = kinds[Type.Value]
+	
+		emitter.Texture = textures[Type.Value]
+		emitter.Color = ColorSequence.new(Color3.fromHSV(Color.Hue, Color.Sat, Color.Value))
+		emitter.Transparency = NumberSequence.new(1 - Color.Opacity, 1)
+		emitter.Rate = kind.Rate
+		emitter.Lifetime = NumberRange.new(kind.Lifetime)
+		emitter.Speed = NumberRange.new(kind.Speed)
+		emitter.SpreadAngle = Vector2.new(kind.Spread, kind.Spread)
+		emitter.Acceleration = Vector3.new(0, kind.Lift, 0)
+		emitter.Size = NumberSequence.new(kind.Size[1], kind.Size[2])
+		emitter.LightEmission = kind.Light
+		emitter.Squash = NumberSequence.new(kind.Squash or 0)
+		emitter.Orientation = kind.Squash and Enum.ParticleOrientation.VelocityParallel or Enum.ParticleOrientation.FacingCamera
+	end
+	
+	local function attach(entity)
+		if emitter then
+			emitter:Destroy()
+		end
+	
+		emitter = Instance.new('ParticleEmitter')
+		update()
+		emitter.Parent = entity.RootPart
+	end
+	
+	Aura = vape.Categories.Render:CreateModule({
+		Name = 'Aura',
+		Function = function(callback)
+			if callback then
+				Aura:Clean(entitylib.Events.LocalAdded:Connect(attach))
+				Aura:Clean(function()
+					if emitter then
+						emitter:Destroy()
+						emitter = nil
+					end
+				end)
+				if entitylib.isAlive then
+					attach(entitylib.character)
+				end
+			end
+		end,
+		Tooltip = 'Particles around your character, seen in third person'
+	})
+	Type = Aura:CreateDropdown({
+		Name = 'Type',
+		List = {'Flames', 'Stars', 'Energy', 'Smoke'},
+		Function = update
+	})
+	Color = Aura:CreateColorSlider({
+		Name = 'Color',
+		Function = update
+	})
+	
 end)
 
 run(function()
@@ -4541,6 +4698,144 @@ run(function()
 		Default = true,
 		Tooltip = 'Hides teammates & non targetable entities'
 	})
+end)
+
+run(function()
+	local Crosshair
+	local Shape
+	local Color
+	local Size
+	local Thickness
+	local Gap
+	local Spin
+	local holder
+	
+	local function addPiece(position, size)
+		local piece = Instance.new('Frame')
+		piece.AnchorPoint = Vector2.new(0.5, 0.5)
+		piece.BackgroundColor3 = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+		piece.BackgroundTransparency = 1 - Color.Opacity
+		piece.BorderSizePixel = 0
+		piece.Position = position
+		piece.Size = size
+		piece.Parent = holder
+	
+		return piece
+	end
+	
+	local function round(obj)
+		local corner = Instance.new('UICorner')
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = obj
+	end
+	
+	local function outline(obj, color3, thickness)
+		local stroke = Instance.new('UIStroke')
+		stroke.Color = color3
+		stroke.Thickness = thickness
+		stroke.Transparency = 1 - Color.Opacity
+		stroke.Parent = obj
+	end
+	
+	local function build()
+		if not holder then return end
+		if vape.ThreadFix then
+			setthreadidentity(8)
+		end
+	
+		holder:ClearAllChildren()
+		local size, thickness, gap = Size.Value, Thickness.Value, Gap.Value
+		local center = UDim2.fromScale(0.5, 0.5)
+	
+		if Shape.Value == 'Cross' or Shape.Value == 'Cross and dot' then
+			for _, direction in {Vector2.xAxis, -Vector2.xAxis, Vector2.yAxis, -Vector2.yAxis} do
+				local offset = direction * (gap + size / 2)
+				local bar = addPiece(UDim2.new(0.5, offset.X, 0.5, offset.Y), direction.X ~= 0 and UDim2.fromOffset(size, thickness) or UDim2.fromOffset(thickness, size))
+				outline(bar, Color3.new(), 1)
+			end
+		end
+	
+		if Shape.Value == 'Dot' or Shape.Value == 'Cross and dot' then
+			local dot = addPiece(center, UDim2.fromOffset(thickness + 2, thickness + 2))
+			round(dot)
+			outline(dot, Color3.new(), 1)
+		end
+	
+		if Shape.Value == 'Circle' then
+			local ring = addPiece(center, UDim2.fromOffset((gap + size) * 2, (gap + size) * 2))
+			ring.BackgroundTransparency = 1
+			round(ring)
+			outline(ring, Color3.fromHSV(Color.Hue, Color.Sat, Color.Value), thickness)
+		end
+	end
+	
+	Crosshair = vape.Categories.Render:CreateModule({
+		Name = 'CustomCrosshair',
+		Function = function(callback)
+			if callback then
+				if vape.ThreadFix then
+					setthreadidentity(8)
+				end
+	
+				holder = Instance.new('Frame')
+				holder.AnchorPoint = Vector2.new(0.5, 0.5)
+				holder.BackgroundTransparency = 1
+				holder.Position = UDim2.fromScale(0.5, 0.5)
+				holder.Size = UDim2.fromOffset(120, 120)
+				holder.Parent = vape.gui
+				Crosshair:Clean(holder)
+				build()
+	
+				Crosshair:Clean(runService.RenderStepped:Connect(function(delta)
+					if Spin.Value > 0 and holder then
+						holder.Rotation = (holder.Rotation + Spin.Value * delta) % 360
+					elseif holder then
+						holder.Rotation = 0
+					end
+				end))
+			else
+				holder = nil
+			end
+		end,
+		Tooltip = 'Your own crosshair in the middle of the screen'
+	})
+	Shape = Crosshair:CreateDropdown({
+		Name = 'Shape',
+		List = {'Cross', 'Cross and dot', 'Dot', 'Circle'},
+		Function = build
+	})
+	Color = Crosshair:CreateColorSlider({
+		Name = 'Color',
+		Function = build
+	})
+	Size = Crosshair:CreateSlider({
+		Name = 'Size',
+		Min = 3,
+		Max = 30,
+		Default = 9,
+		Function = build
+	})
+	Thickness = Crosshair:CreateSlider({
+		Name = 'Thickness',
+		Min = 1,
+		Max = 6,
+		Default = 2,
+		Function = build
+	})
+	Gap = Crosshair:CreateSlider({
+		Name = 'Gap',
+		Min = 0,
+		Max = 20,
+		Default = 4,
+		Function = build
+	})
+	Spin = Crosshair:CreateSlider({
+		Name = 'Spin',
+		Min = 0,
+		Max = 360,
+		Default = 0
+	})
+	
 end)
 
 run(function()
@@ -5473,6 +5768,93 @@ run(function()
 			end
 		end
 	})
+end)
+
+run(function()
+	local JumpCircles
+	local Color
+	local Size
+	local connection
+	
+	local function spawnCircle(position)
+		local color3 = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+		local part = Instance.new('Part')
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.Transparency = 1
+		part.Size = Vector3.new(1, 0.05, 1)
+		part.CFrame = CFrame.new(position)
+		part:SetAttribute('AtlanticEffect', true)
+		local surface = Instance.new('SurfaceGui')
+		surface.Face = Enum.NormalId.Top
+		surface.LightInfluence = 0
+		surface.PixelsPerStud = 50
+		surface.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		surface.Parent = part
+		local ring = Instance.new('Frame')
+		ring.AnchorPoint = Vector2.new(0.5, 0.5)
+		ring.BackgroundTransparency = 1
+		ring.Position = UDim2.fromScale(0.5, 0.5)
+		ring.Size = UDim2.new(1, -16, 1, -16)
+		ring.Parent = surface
+		local corner = Instance.new('UICorner')
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = ring
+		local stroke = Instance.new('UIStroke')
+		stroke.Color = color3
+		stroke.Thickness = 7
+		stroke.Parent = ring
+		part.Parent = gameCamera
+	
+		local info = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		tweenService:Create(part, info, {Size = Vector3.new(Size.Value, 0.05, Size.Value)}):Play()
+		tweenService:Create(stroke, info, {Transparency = 1}):Play()
+		task.delay(0.65, part.Destroy, part)
+	end
+	
+	local function attach(entity)
+		if connection then
+			connection:Disconnect()
+		end
+	
+		local humanoid, root = entity.Humanoid, entity.RootPart
+		connection = humanoid.StateChanged:Connect(function(_, state)
+			if state == Enum.HumanoidStateType.Jumping or state == Enum.HumanoidStateType.Landed then
+				spawnCircle(root.Position - Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0))
+			end
+		end)
+	end
+	
+	JumpCircles = vape.Categories.Render:CreateModule({
+		Name = 'JumpCircles',
+		Function = function(callback)
+			if callback then
+				JumpCircles:Clean(entitylib.Events.LocalAdded:Connect(attach))
+				JumpCircles:Clean(function()
+					if connection then
+						connection:Disconnect()
+						connection = nil
+					end
+				end)
+				if entitylib.isAlive then
+					attach(entitylib.character)
+				end
+			end
+		end,
+		Tooltip = 'Rings under your feet when you jump and land'
+	})
+	Color = JumpCircles:CreateColorSlider({
+		Name = 'Color'
+	})
+	Size = JumpCircles:CreateSlider({
+		Name = 'Size',
+		Min = 4,
+		Max = 20,
+		Default = 9
+	})
+	
 end)
 
 run(function()
@@ -6735,6 +7117,111 @@ run(function()
 end)
 
 run(function()
+	local Skybox
+	local Sky
+	local Spin
+	local templates = {}
+	local current
+	local hidden = {}
+	-- free creator store models without scripts, only their Sky object is kept
+	local skies = {
+		['Galaxy'] = 9016402918,
+		['Purple Night'] = 5359993882,
+		['Sunset'] = 5186800496,
+		['Aurora'] = 16207186843,
+		['Synthwave'] = 566617222,
+		['Anime'] = 6799834843
+	}
+	
+	local function getTemplate(name)
+		if templates[name] == nil then
+			local success, objects = pcall(function()
+				return game:GetObjects('rbxassetid://'..skies[name])
+			end)
+			local found
+	
+			for _, object in success and objects or {} do
+				local sky = object:IsA('Sky') and object or object:FindFirstChildWhichIsA('Sky', true)
+				if sky and not found then
+					found = sky:Clone()
+				end
+				object:Destroy()
+			end
+	
+			templates[name] = found or false
+		end
+	
+		return templates[name] or nil
+	end
+	
+	local function remove()
+		if current then
+			current:Destroy()
+			current = nil
+		end
+	end
+	
+	local function apply()
+		local name = Sky.Value
+		local template = getTemplate(name)
+		-- downloading yields, the choice may have changed meanwhile
+		if not Skybox.Enabled or Sky.Value ~= name then return end
+		if not template then
+			notif('Skybox', 'Could not load '..name, 8, 'alert')
+			return
+		end
+	
+		remove()
+		for _, obj in lightingService:GetChildren() do
+			if obj:IsA('Sky') then
+				table.insert(hidden, obj)
+				obj.Parent = nil
+			end
+		end
+	
+		current = template:Clone()
+		current.Parent = lightingService
+	end
+	
+	Skybox = vape.Categories.Render:CreateModule({
+		Name = 'Skybox',
+		Function = function(callback)
+			if callback then
+				Skybox:Clean(runService.RenderStepped:Connect(function()
+					if current and Spin.Value > 0 then
+						current.SkyboxOrientation = Vector3.new(0, (os.clock() * Spin.Value) % 360, 0)
+					end
+				end))
+				apply()
+			else
+				remove()
+				for _, obj in hidden do
+					obj.Parent = lightingService
+				end
+				table.clear(hidden)
+			end
+		end,
+		Tooltip = 'Replaces the sky, only you see it'
+	})
+	Sky = Skybox:CreateDropdown({
+		Name = 'Sky',
+		List = {'Galaxy', 'Purple Night', 'Sunset', 'Aurora', 'Synthwave', 'Anime'},
+		Function = function()
+			if Skybox.Enabled then
+				task.spawn(apply)
+			end
+		end
+	})
+	Spin = Skybox:CreateSlider({
+		Name = 'Rotation speed',
+		Min = 0,
+		Max = 20,
+		Default = 2
+	})
+	
+end)
+
+run(function()
 	--[[
 		Lua OTP Library https://github.com/tilkinsc/LuaOTP/
 		SpotAPI https://github.com/Aran404/SpotAPI
@@ -7590,6 +8077,268 @@ run(function()
 end)
 
 run(function()
+	local TrailModule
+	local Color
+	local Length
+	local trail
+	local parts = {}
+	
+	local function update()
+		if not trail then return end
+		trail.Color = ColorSequence.new(Color3.fromHSV(Color.Hue, Color.Sat, Color.Value))
+		trail.Transparency = NumberSequence.new(1 - Color.Opacity, 1)
+		trail.Lifetime = Length.Value
+	end
+	
+	local function detach()
+		for _, obj in parts do
+			obj:Destroy()
+		end
+		table.clear(parts)
+		trail = nil
+	end
+	
+	local function attach(entity)
+		detach()
+		local top = Instance.new('Attachment')
+		top.Position = Vector3.new(0, 1, 0)
+		top.Parent = entity.RootPart
+		local bottom = Instance.new('Attachment')
+		bottom.Position = Vector3.new(0, -1.5, 0)
+		bottom.Parent = entity.RootPart
+		trail = Instance.new('Trail')
+		trail.Attachment0 = top
+		trail.Attachment1 = bottom
+		trail.FaceCamera = true
+		trail.LightEmission = 1
+		update()
+		trail.Parent = entity.RootPart
+		parts = {top, bottom, trail}
+	end
+	
+	TrailModule = vape.Categories.Render:CreateModule({
+		Name = 'Trail',
+		Function = function(callback)
+			if callback then
+				TrailModule:Clean(entitylib.Events.LocalAdded:Connect(attach))
+				TrailModule:Clean(detach)
+				if entitylib.isAlive then
+					attach(entitylib.character)
+				end
+			end
+		end,
+		Tooltip = 'A coloured streak behind you, seen in third person'
+	})
+	Color = TrailModule:CreateColorSlider({
+		Name = 'Color',
+		DefaultOpacity = 0.8,
+		Function = update
+	})
+	Length = TrailModule:CreateSlider({
+		Name = 'Length',
+		Min = 0.1,
+		Max = 3,
+		Default = 0.8,
+		Decimal = 10,
+		Function = update
+	})
+	
+end)
+
+run(function()
+	local ViewmodelChams
+	local Material
+	local Color
+	local originals = {}
+	
+	-- only your own first person arms and weapon, which games keep under the camera
+	local function viewmodelRoots()
+		local folder = workspace:FindFirstChild('ViewModels')
+		local firstPerson = folder and folder:FindFirstChild('FirstPerson')
+	
+		return {gameCamera, firstPerson}
+	end
+	
+	local function paint(part)
+		local original = originals[part]
+		if not original then
+			if part.Transparency >= 1 or part.Name == 'ChinaHat' or part:GetAttribute('AtlanticEffect') then return end
+	
+			original = {
+				Material = part.Material,
+				Color = part.Color,
+				Transparency = part.Transparency,
+				Texture = part:IsA('MeshPart') and part.TextureID or nil,
+				Surface = part:FindFirstChildOfClass('SurfaceAppearance')
+			}
+			originals[part] = original
+	
+			-- textures would hide the new material and colour
+			if original.Surface then
+				original.Surface.Parent = nil
+			end
+			if original.Texture then
+				part.TextureID = ''
+			end
+		end
+	
+		part.Material = Enum.Material[Material.Value]
+		part.Color = Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+		part.Transparency = math.max(original.Transparency, 1 - Color.Opacity)
+	end
+	
+	local function repaint()
+		for part in originals do
+			paint(part)
+		end
+	end
+	
+	local function restore()
+		for part, original in originals do
+			pcall(function()
+				part.Material = original.Material
+				part.Color = original.Color
+				part.Transparency = original.Transparency
+				if original.Texture then
+					part.TextureID = original.Texture
+				end
+				if original.Surface then
+					original.Surface.Parent = part
+				end
+			end)
+		end
+		table.clear(originals)
+	end
+	
+	ViewmodelChams = vape.Categories.Render:CreateModule({
+		Name = 'ViewmodelChams',
+		Function = function(callback)
+			if callback then
+				repeat
+					for part in originals do
+						if not part.Parent then
+							originals[part] = nil
+						end
+					end
+	
+					for _, root in viewmodelRoots() do
+						for _, obj in root:GetDescendants() do
+							if obj:IsA('BasePart') then
+								paint(obj)
+							end
+						end
+					end
+	
+					task.wait(0.25)
+				until not ViewmodelChams.Enabled
+			else
+				restore()
+			end
+		end,
+		Tooltip = 'Neon, glass or rainbow arms and weapon, only you see it'
+	})
+	Material = ViewmodelChams:CreateDropdown({
+		Name = 'Material',
+		List = {'ForceField', 'Neon', 'Glass'},
+		Function = repaint
+	})
+	Color = ViewmodelChams:CreateColorSlider({
+		Name = 'Color',
+		Function = repaint
+	})
+	
+end)
+
+run(function()
+	local Watermark
+	local Corner
+	local Style
+	local label
+	local stroke
+	local corners = {
+		['Top Left'] = {Vector2.new(0, 0), UDim2.fromOffset(12, 64)},
+		['Top Right'] = {Vector2.new(1, 0), UDim2.new(1, -12, 0, 64)},
+		['Bottom Left'] = {Vector2.new(0, 1), UDim2.new(0, 12, 1, -12)}
+	}
+	
+	local function update()
+		if not label then return end
+		if vape.ThreadFix then
+			setthreadidentity(8)
+		end
+	
+		local corner = corners[Corner.Value]
+		label.AnchorPoint = corner[1]
+		label.Position = corner[2]
+		label.BackgroundColor3 = Style.Value == 'Glass' and Color3.new(1, 1, 1) or Color3.fromRGB(18, 20, 26)
+		label.BackgroundTransparency = Style.Value == 'Glass' and 0.75 or 0.15
+	end
+	
+	Watermark = vape.Categories.Render:CreateModule({
+		Name = 'Watermark',
+		Function = function(callback)
+			if callback then
+				if vape.ThreadFix then
+					setthreadidentity(8)
+				end
+	
+				label = Instance.new('TextLabel')
+				label.AutoLocalize = false
+				label.AutomaticSize = Enum.AutomaticSize.X
+				label.Font = Enum.Font.GothamBold
+				label.Size = UDim2.fromOffset(0, 30)
+				label.Text = 'ATLANTIC V5'
+				label.TextColor3 = Color3.new(1, 1, 1)
+				label.TextSize = 14
+				label.TextStrokeTransparency = 0.6
+				local corner = Instance.new('UICorner')
+				corner.CornerRadius = UDim.new(0, 10)
+				corner.Parent = label
+				local padding = Instance.new('UIPadding')
+				padding.PaddingLeft = UDim.new(0, 12)
+				padding.PaddingRight = UDim.new(0, 12)
+				padding.Parent = label
+				stroke = Instance.new('UIStroke')
+				stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+				stroke.Thickness = 2
+				stroke.Parent = label
+				update()
+				label.Parent = vape.gui
+				Watermark:Clean(label)
+	
+				local frames, since = 0, os.clock()
+				Watermark:Clean(runService.RenderStepped:Connect(function()
+					frames += 1
+					local elapsed = os.clock() - since
+					if elapsed < 0.5 then return end
+					if vape.ThreadFix then
+						setthreadidentity(8)
+					end
+	
+					label.Text = string.format('ATLANTIC V5  |  %d FPS  |  %d ms  |  %s', math.floor(frames / elapsed + 0.5), math.floor(lplr:GetNetworkPing() * 1000), os.date('%H:%M'))
+					stroke.Color = Color3.fromHSV(vape.GUIColor.Hue, vape.GUIColor.Sat, vape.GUIColor.Value)
+					frames, since = 0, os.clock()
+				end))
+			else
+				label = nil
+			end
+		end,
+		Tooltip = 'A bar with the FPS, ping and time'
+	})
+	Corner = Watermark:CreateDropdown({
+		Name = 'Position',
+		List = {'Top Left', 'Top Right', 'Bottom Left'},
+		Function = update
+	})
+	Style = Watermark:CreateDropdown({
+		Name = 'Style',
+		List = {'Glass', 'Dark'},
+		Function = update
+	})
+	
+end)
+
+run(function()
 	local Waypoints
 	local FontOption
 	local List
@@ -7705,6 +8454,92 @@ run(function()
 		Max = 1,
 		Decimal = 10
 	})
+end)
+
+run(function()
+	local Weather
+	local Type
+	local Amount
+	local Speed
+	local emitter
+	local sparkle = 'rbxasset://textures/particles/sparkles_main.dds'
+	-- speed and lifetime are chosen so that each kind falls past the player
+	local kinds = {
+		['Snow'] = {Speed = 7, Lifetime = 6, Size = 0.25, Color = Color3.new(1, 1, 1), Spread = 15},
+		['Rain'] = {Speed = 55, Lifetime = 0.8, Size = 0.5, Color = Color3.fromRGB(180, 205, 255), Spread = 2, Squash = 2.5},
+		['Petals'] = {Speed = 4, Lifetime = 8, Size = 0.35, Color = Color3.fromRGB(255, 170, 200), Spread = 35, Spin = 120},
+		['Stars'] = {Speed = 3, Lifetime = 7, Size = 0.5, Color = Color3.fromRGB(255, 225, 140), Spread = 20, Spin = 40}
+	}
+	
+	local function update()
+		if not emitter then return end
+		local kind = kinds[Type.Value]
+		local factor = Speed.Value / 100
+	
+		emitter.Texture = sparkle
+		emitter.Color = ColorSequence.new(kind.Color)
+		emitter.Size = NumberSequence.new(kind.Size)
+		emitter.Speed = NumberRange.new(kind.Speed * factor)
+		emitter.Lifetime = NumberRange.new(kind.Lifetime / factor)
+		emitter.SpreadAngle = Vector2.new(kind.Spread, kind.Spread)
+		emitter.RotSpeed = NumberRange.new(-(kind.Spin or 0), kind.Spin or 0)
+		emitter.Squash = NumberSequence.new(kind.Squash or 0)
+		emitter.Orientation = kind.Squash and Enum.ParticleOrientation.VelocityParallel or Enum.ParticleOrientation.FacingCamera
+		emitter.Rate = Amount.Value
+	end
+	
+	Weather = vape.Categories.Render:CreateModule({
+		Name = 'Weather',
+		Function = function(callback)
+			if callback then
+				local sky = Instance.new('Part')
+				sky.Anchored = true
+				sky.CanCollide = false
+				sky.CanQuery = false
+				sky.CanTouch = false
+				sky.Transparency = 1
+				sky.Size = Vector3.new(70, 1, 70)
+				sky.CFrame = gameCamera.CFrame + Vector3.new(0, 22, 0)
+				sky:SetAttribute('AtlanticEffect', true)
+				emitter = Instance.new('ParticleEmitter')
+				emitter.EmissionDirection = Enum.NormalId.Bottom
+				emitter.LightEmission = 0.6
+				emitter.LightInfluence = 0
+				emitter.Parent = sky
+				update()
+				sky.Parent = gameCamera
+				Weather:Clean(sky)
+	
+				Weather:Clean(runService.RenderStepped:Connect(function()
+					sky.CFrame = CFrame.new(gameCamera.CFrame.Position + Vector3.new(0, 22, 0))
+				end))
+			else
+				emitter = nil
+			end
+		end,
+		Tooltip = 'Snow, rain, petals or stars around you'
+	})
+	Type = Weather:CreateDropdown({
+		Name = 'Type',
+		List = {'Snow', 'Rain', 'Petals', 'Stars'},
+		Function = update
+	})
+	Amount = Weather:CreateSlider({
+		Name = 'Amount',
+		Min = 10,
+		Max = 400,
+		Default = 120,
+		Function = update
+	})
+	Speed = Weather:CreateSlider({
+		Name = 'Speed',
+		Min = 50,
+		Max = 200,
+		Default = 100,
+		Suffix = '%',
+		Function = update
+	})
+	
 end)
 
 run(function()
