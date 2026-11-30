@@ -1029,11 +1029,45 @@ function vape:CreateOverlay(props)
 	return components.Overlay(props)
 end
 
+-- Safe start: the journal names the modules being restored. If it is still there at the
+-- next launch, the game died in between and everything starts turned off.
+vape.Journal = 'atlanticv5/profiles/loading.txt'
+
+-- an error in one saved entry must not block the whole menu
+function vape:Restore(component, data, name)
+	local success, err = pcall(component.Load, component, data)
+	if not success then
+		warn('Atlantic: '..name..' could not be restored: '..tostring(err))
+		self:CreateNotification('Atlantic', name..' could not be restored, see the console (F9)', 15, 'alert')
+	end
+end
+
 function vape:Load(skipgui, profile)
 	local guiData = {Categories = {}}
 	local oldProfile = self.Profile
 	local canSave = true
 	local toggleCount = 0
+	local crashed = not skipgui and isfile(self.Journal) and readfile(self.Journal) or ''
+	local restoring = {}
+
+	local function restoreModule(module, data, name)
+		if crashed ~= '' then
+			data.Enabled = false
+		elseif data.Enabled then
+			table.insert(restoring, name)
+			writefile(self.Journal, table.concat(restoring, ', '))
+		end
+
+		self:Restore(module, data, name)
+	end
+
+	if not skipgui then
+		writefile(self.Journal, '')
+		-- leaving the server is not a crash
+		self:Clean(playersService.LocalPlayer.OnTeleport:Connect(function()
+			writefile(self.Journal, '')
+		end))
+	end
 
 	if isfile('atlanticv5/profiles/'..game.GameId..'.gui.txt') then
 		guiData = loadJson('atlanticv5/profiles/'..game.GameId..'.gui.txt')
@@ -1057,7 +1091,7 @@ function vape:Load(skipgui, profile)
 			for name, data in guiData.Categories do
 				local category = self.Categories[name]
 				if category then
-					category:Load(data)
+					self:Restore(category, data, name)
 				end
 			end
 		end
@@ -1085,14 +1119,14 @@ function vape:Load(skipgui, profile)
 		for name, data in mainData.Categories do
 			local category = self.Categories[name]
 			if category then
-				category:Load(data)
+				self:Restore(category, data, name)
 			end
 		end
 
 		for name, data in mainData.Modules do
 			local module = self.Modules[name]
 			if module then
-				module:Load(data)
+				restoreModule(module, data, name)
 				toggleCount += module.Enabled and 1 or 0
 			end
 		end
@@ -1100,7 +1134,7 @@ function vape:Load(skipgui, profile)
 		for name, data in mainData.Legit do
 			local module = self.Legit.Modules[name]
 			if module then
-				module:Load(data)
+				restoreModule(module, data, name)
 			end
 		end
 
@@ -1119,6 +1153,15 @@ function vape:Load(skipgui, profile)
 	end
 
 	self.Loaded = canSave
+
+	if crashed ~= '' then
+		self:CreateNotification('Atlantic', 'The game stopped during the last launch, modules are off. Being turned on: '..crashed, 30, 'alert')
+	elseif #restoring > 0 then
+		-- modules keep starting for a while after this point, a crash can still come
+		task.delay(20, function()
+			writefile(self.Journal, '')
+		end)
+	end
 
 	if inputService.TouchEnabled and not skipgui then
 		local button = Instance.new('TextButton')
@@ -2891,6 +2934,9 @@ end
 
 function vape:Uninject()
 	self:Save()
+	if self.Loaded then
+		writefile(self.Journal, '')
+	end
 	self.Loaded = nil
 
 	for _, module in self.Modules do
