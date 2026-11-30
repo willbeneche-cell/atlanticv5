@@ -4421,6 +4421,9 @@ run(function()
 	Folder.Parent = vape.holder
 	local Frame
 	local reported
+	local Removed
+	-- skins often arrive after the character: copy it again a few seconds later
+	local refreshDelays = {3, 8}
 	
 	-- A ViewportFrame does not draw SurfaceAppearance, so those parts turn grey: put their colour
 	-- map back on the copy as a plain texture.
@@ -4460,7 +4463,8 @@ run(function()
 		end
 	end
 	
-	local function Added(entity)
+	local function Added(entity, pass)
+		pass = pass or 1
 		if not Targets.Players.Enabled and entity.Player then return end
 		if not Targets.NPCs.Enabled and entity.NPC then return end
 		if Teammates.Enabled and (not entity.Targetable) and (not entity.Friend) then return end
@@ -4508,6 +4512,17 @@ run(function()
 					Character = clone,
 					Root = clone:FindFirstChild('HumanoidRootPart')
 				}
+	
+				local copy = Reference[entity]
+				if refreshDelays[pass] then
+					task.delay(refreshDelays[pass], function()
+						-- still the same copy: not removed, respawned or switched off meanwhile
+						if Chams.Enabled and Reference[entity] == copy and entity.Character then
+							Removed(entity)
+							Added(entity, pass + 1)
+						end
+					end)
+				end
 			end)
 		else
 			local chams = {}
@@ -4534,7 +4549,7 @@ run(function()
 		end
 	end
 	
-	local function Removed(entity)
+	function Removed(entity)
 		if Reference[entity] then
 			if vape.ThreadFix then
 				setthreadidentity(8)

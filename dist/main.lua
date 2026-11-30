@@ -1,3 +1,40 @@
+-- The next reload is queued before anything else: a second teleport can start before this
+-- load is over, and queuing at the end would then break the chain.
+-- executors do not agree on the name of this function
+local queueFunction = queue_on_teleport or queueonteleport or syn and syn.queue_on_teleport or fluxus and fluxus.queue_on_teleport
+if queueFunction and not shared.VapeIndependent then
+	local teleportScript = [[
+		if shared.atlanticQueued then return end
+		shared.atlanticQueued = true
+		repeat task.wait() until game:IsLoaded()
+		-- let the new place finish loading first (Rivals matches have their own delay)
+		if game.GameId ~= 6035872082 or game.PlaceId == 17625359962 then
+			task.wait(5)
+		end
+		local ok, enabled = pcall(readfile, 'atlanticv5/profiles/autoreload.txt')
+		if not ok or enabled ~= 'true' then return end
+		-- autoexec was faster: injecting a second time would stack every hook
+		if shared.vape or shared.atlanticLoading then return end
+		shared.vapereload = true
+		if shared.VapeDeveloper then
+			loadstring(readfile('atlanticv5/loader.lua'), 'loader')()
+		else
+			loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/loader.lua', true), 'loader')()
+		end
+	]]
+
+	if shared.VapeDeveloper then
+		teleportScript = 'shared.VapeDeveloper = true\n'..teleportScript
+	end
+
+	if shared.VapeCustomProfile then
+		teleportScript = 'shared.VapeCustomProfile = "'..shared.VapeCustomProfile..'"\n'..teleportScript
+	end
+
+	pcall(writefile, 'atlanticv5/profiles/autoreload.txt', 'true')
+	pcall(queueFunction, teleportScript)
+end
+
 repeat task.wait() until game:IsLoaded()
 -- loading the menu during a match loading screen is the suspected cause of a crash:
 -- wait 6 seconds after the character appears
@@ -15,7 +52,11 @@ end
 -- autoexec and the queued reload can both fire: only one of them loads
 if shared.atlanticLoading and os.clock() - shared.atlanticLoading < 30 then return end
 shared.atlanticLoading = os.clock()
-if shared.vape then shared.vape:Uninject() end
+if shared.vape then
+	shared.vape:Uninject()
+	-- uninjecting just switched the queued reload off, this is only a re-run
+	pcall(writefile, 'atlanticv5/profiles/autoreload.txt', 'true')
+end
 
 local vape
 local compileCheck = loadstring
@@ -26,8 +67,6 @@ local loadstring = function(...)
 	end
 	return res
 end
--- executors do not agree on the name of this function
-local queueFunction = queue_on_teleport or queueonteleport or syn and syn.queue_on_teleport or fluxus and fluxus.queue_on_teleport
 local isfile = isfile or function(file)
 	local suc, res = pcall(function()
 		return readfile(file)
@@ -69,39 +108,9 @@ local function finishLoading()
 		until not vape.Loaded
 	end)
 
-	-- queued now rather than when the teleport starts: some executors are too late by then
+	-- the reload itself was queued at the very start of this file
 	if not shared.VapeIndependent then
-		local teleportScript = [[
-			if shared.atlanticQueued then return end
-			shared.atlanticQueued = true
-			repeat task.wait() until game:IsLoaded()
-			-- let the new place finish loading first (Rivals matches have their own delay)
-			if game.GameId ~= 6035872082 or game.PlaceId == 17625359962 then
-				task.wait(5)
-			end
-			local ok, enabled = pcall(readfile, 'atlanticv5/profiles/autoreload.txt')
-			if not ok or enabled ~= 'true' then return end
-			-- autoexec was faster: injecting a second time would stack every hook
-			if shared.vape or shared.atlanticLoading then return end
-			shared.vapereload = true
-			if shared.VapeDeveloper then
-				loadstring(readfile('atlanticv5/loader.lua'), 'loader')()
-			else
-				loadstring(game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/loader.lua', true), 'loader')()
-			end
-		]]
-
-		if shared.VapeDeveloper then
-			teleportScript = 'shared.VapeDeveloper = true\n'..teleportScript
-		end
-
-		if shared.VapeCustomProfile then
-			teleportScript = 'shared.VapeCustomProfile = "'..shared.VapeCustomProfile..'"\n'..teleportScript
-		end
-
 		if queueFunction then
-			writefile('atlanticv5/profiles/autoreload.txt', 'true')
-			queueFunction(teleportScript)
 			-- removing the script must also cancel the reload already queued
 			vape:Clean(function()
 				writefile('atlanticv5/profiles/autoreload.txt', 'false')
