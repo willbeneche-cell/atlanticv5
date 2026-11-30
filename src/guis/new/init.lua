@@ -201,6 +201,7 @@ vape:Clean(targets.Update)
 components.LegitWindow()
 vape.SearchBar = components.SearchBar()
 vape.Christmas = components.Christmas()
+vape.Configs = components.Configs()
 vape.Categories.Main:CreateOverlayBar()
 
 --[[
