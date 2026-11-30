@@ -504,6 +504,14 @@ uipallet = {
 	Tween = TweenInfo.new(0.15, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 }
 
+-- dark mode is read before anything is drawn, a custom color.txt still wins over it
+if isfile('atlanticv5/profiles/darkmode.txt') and readfile('atlanticv5/profiles/darkmode.txt') == 'true' then
+	uipallet.Dark = true
+	uipallet.Main = Color3.fromRGB(28, 30, 36)
+	uipallet.Text = Color3.fromRGB(226, 229, 236)
+	uipallet.Border = Color3.fromRGB(70, 75, 90)
+end
+
 do
 	local data = isfile('atlanticv5/profiles/color.txt') and loadJson('atlanticv5/profiles/color.txt')
 	if data then
@@ -1519,6 +1527,23 @@ function vape:LoadGUI()
 		Default = true,
 		Tooltip = 'Toggles visibility of these'
 	})
+	
+	do
+		local darkToggle = guipane:CreateToggle({
+			Name = 'Dark mode',
+			Default = uipallet.Dark,
+			Function = function(enabled)
+				writefile('atlanticv5/profiles/darkmode.txt', tostring(enabled))
+				if enabled ~= (uipallet.Dark == true) then
+					vape:CreateNotification('Atlantic', 'Run the script again to switch the theme', 8)
+				end
+			end,
+			Tooltip = 'Dark theme, applied the next time the script runs'
+		})
+		-- that file is the only source: one theme for every game and profile
+		darkToggle.Load = function() end
+		darkToggle.Save = nil
+	end
 	
 	guipane:CreateToggle({
 		Name = 'Glassmorphism',
