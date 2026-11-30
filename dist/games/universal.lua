@@ -8150,6 +8150,8 @@ run(function()
 	local Material
 	local Color
 	local originals = {}
+	-- your arms and weapon are right in front of the camera, other players are not
+	local range = 10
 	
 	-- only your own first person arms and weapon, which games keep under the camera
 	local function viewmodelRoots()
@@ -8157,6 +8159,18 @@ run(function()
 		local firstPerson = folder and folder:FindFirstChild('FirstPerson')
 	
 		return {gameCamera, firstPerson}
+	end
+	
+	local function isOwnViewmodel(part)
+		if (part.Position - gameCamera.CFrame.Position).Magnitude > range then return false end
+	
+		for _, player in playersService:GetPlayers() do
+			if player ~= lplr and player.Character and part:IsDescendantOf(player.Character) then
+				return false
+			end
+		end
+	
+		return true
 	end
 	
 	local function paint(part)
@@ -8193,19 +8207,26 @@ run(function()
 		end
 	end
 	
+	local function restorePart(part)
+		local original = originals[part]
+		originals[part] = nil
+	
+		pcall(function()
+			part.Material = original.Material
+			part.Color = original.Color
+			part.Transparency = original.Transparency
+			if original.Texture then
+				part.TextureID = original.Texture
+			end
+			if original.Surface then
+				original.Surface.Parent = part
+			end
+		end)
+	end
+	
 	local function restore()
-		for part, original in originals do
-			pcall(function()
-				part.Material = original.Material
-				part.Color = original.Color
-				part.Transparency = original.Transparency
-				if original.Texture then
-					part.TextureID = original.Texture
-				end
-				if original.Surface then
-					original.Surface.Parent = part
-				end
-			end)
+		for part in originals do
+			restorePart(part)
 		end
 		table.clear(originals)
 	end
@@ -8218,12 +8239,14 @@ run(function()
 					for part in originals do
 						if not part.Parent then
 							originals[part] = nil
+						elseif not isOwnViewmodel(part) then
+							restorePart(part)
 						end
 					end
 	
 					for _, root in viewmodelRoots() do
 						for _, obj in root:GetDescendants() do
-							if obj:IsA('BasePart') then
+							if obj:IsA('BasePart') and isOwnViewmodel(obj) then
 								paint(obj)
 							end
 						end
