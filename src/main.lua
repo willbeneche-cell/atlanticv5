@@ -26,7 +26,8 @@ local function downloadFile(path, func)
 		local suc, res = pcall(function()
 			return game:HttpGet('https://raw.githubusercontent.com/willbeneche-cell/atlanticv5/'..readfile('atlanticv5/profiles/commit.txt')..'/dist/'..select(1, path:gsub('atlanticv5/', '')), true)
 		end)
-		if not suc or res == '404: Not Found' then
+		-- an HTTP error answers with text such as "404: Not Found", never save it as a file
+		if not suc or res:match('^%d%d%d:') then
 			error(res)
 		end
 		if path:find('.lua') then
@@ -94,15 +95,25 @@ shared.vape = vape
 
 if not shared.VapeIndependent then
 	loadstring(downloadFile('atlanticv5/games/universal.lua'), 'universal')()
-	if isfile('atlanticv5/games/'..game.PlaceId..'.lua') then
-		loadstring(readfile('atlanticv5/games/'..game.PlaceId..'.lua'), tostring(game.PlaceId))(...)
-	else
-		if not shared.VapeDeveloper then
-			local success, data = pcall(downloadFile, 'atlanticv5/games/'..game.PlaceId..'.lua')
-			if success then
-				loadstring(data, tostring(game.PlaceId))(...)
-			end
-		end
+	local place = game.PlaceId
+	-- Rivals plays its matches in other places of the same universe: same menu, but a profile of
+	-- their own so that nothing switched on in the lobby starts by itself in a match
+	if game.GameId == 6035872082 and place ~= 17625359962 then
+		place = 17625359962
+		vape.Place = '17625359962-match'
+	end
+
+	local source
+	if isfile('atlanticv5/games/'..place..'.lua') then
+		source = readfile('atlanticv5/games/'..place..'.lua')
+	elseif not shared.VapeDeveloper then
+		local success, data = pcall(downloadFile, 'atlanticv5/games/'..place..'.lua')
+		source = success and data or nil
+	end
+	-- a broken game file must not stop the rest of the menu from loading
+	local chunk = source and loadstring(source, tostring(place))
+	if chunk then
+		chunk(...)
 	end
 	finishLoading()
 else
