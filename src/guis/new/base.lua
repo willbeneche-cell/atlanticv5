@@ -720,6 +720,9 @@ function vape:Load(skipgui, profile)
 
 	if crashed ~= '' then
 		self:CreateNotification('Atlantic', 'The game stopped during the last launch, modules are off. Being turned on: '..crashed, 30, 'alert')
+	elseif #waiting > 0 and self.ManualModules then
+		-- they stay Pending, so the config still saves them as enabled for the lobby
+		self:CreateNotification('Atlantic', 'Match: your modules are off, turn on the ones you want', 10)
 	elseif #waiting > 0 then
 		task.spawn(function()
 			self:EnableWaiting(waiting)
