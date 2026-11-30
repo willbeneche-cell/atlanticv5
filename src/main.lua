@@ -1,4 +1,16 @@
 repeat task.wait() until game:IsLoaded()
+-- loading the menu during a match loading screen is the suspected cause of a crash:
+-- wait for the character, then a little longer
+if not shared.vape and game.GameId == 6035872082 and game.PlaceId ~= 17625359962 then
+	local players = game:GetService('Players')
+	local deadline = os.clock() + 60
+	repeat
+		task.wait(1)
+	until players.LocalPlayer and players.LocalPlayer.Character or os.clock() > deadline
+	task.wait(10)
+	-- another copy loaded while this one was waiting
+	if shared.vape then return end
+end
 -- autoexec and the queued reload can both fire: only one of them loads
 if shared.atlanticLoading and os.clock() - shared.atlanticLoading < 30 then return end
 shared.atlanticLoading = os.clock()
