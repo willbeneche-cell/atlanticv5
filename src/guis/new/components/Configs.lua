@@ -318,7 +318,7 @@ addButton(window, 'Copy the current config', UDim2.fromOffset(14, 338), UDim2.ne
 	end
 end)
 
-local help = addLabel(window, 'Click a name to load it. Lobby and matches keep their own settings: copy a config in one and import it in the other. Only import codes from people you trust.', UDim2.fromOffset(16, 376), UDim2.new(1, -32, 0, 48), 11)
+local help = addLabel(window, 'Click a name to load it. The same config is used in the lobby and in matches. Only import codes from people you trust.', UDim2.fromOffset(16, 376), UDim2.new(1, -32, 0, 48), 11)
 help.TextColor3 = color.Light(uipallet.Main, 0.45)
 
 vape.Dock:Add('Configs', getvapeasset('atlanticv5/assets/new/edit.png'), UDim2.fromOffset(14, 14), function()

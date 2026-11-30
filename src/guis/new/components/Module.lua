@@ -193,7 +193,7 @@ end
 
 function component:Save(data)
 	data[props.Name] = {
-		Enabled = self.Enabled,
+		Enabled = self.Enabled or self.Pending == true,
 		Options = vape:SaveOptions(self),
 		Visible = self.Visible
 	}
@@ -251,6 +251,7 @@ function switchLook(enabled)
 end
 
 function component:Toggle(multiple)
+	self.Pending = nil
 	if vape.ThreadFix then
 		setthreadidentity(8)
 	end

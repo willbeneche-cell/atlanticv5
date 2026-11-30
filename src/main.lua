@@ -62,6 +62,8 @@ local function finishLoading()
 			task.wait(5)
 			local ok, enabled = pcall(readfile, 'atlanticv5/profiles/autoreload.txt')
 			if not ok or enabled ~= 'true' then return end
+			-- autoexec was faster: injecting a second time would stack every hook
+			if shared.vape or shared.atlanticLoading then return end
 			shared.vapereload = true
 			if shared.VapeDeveloper then
 				loadstring(readfile('atlanticv5/loader.lua'), 'loader')()
@@ -116,11 +118,10 @@ shared.vape = vape
 if not shared.VapeIndependent then
 	loadstring(downloadFile('atlanticv5/games/universal.lua'), 'universal')()
 	local place = game.PlaceId
-	-- Rivals plays its matches in other places of the same universe: same menu, but a profile of
-	-- their own so that nothing switched on in the lobby starts by itself in a match
+	-- Rivals plays its matches in other places of the same universe: same menu, same config
 	if game.GameId == 6035872082 and place ~= 17625359962 then
 		place = 17625359962
-		vape.Place = '17625359962-match'
+		vape.Place = place
 	end
 
 	local source

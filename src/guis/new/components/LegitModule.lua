@@ -151,7 +151,7 @@ end
 
 function component:Save(data)
 	data[props.Name] = {
-		Enabled = self.Enabled,
+		Enabled = self.Enabled or self.Pending == true,
 		Options = vape:SaveOptions(self),
 		Position = self.Children and {
 			X = self.Children.Position.X.Offset,
@@ -161,6 +161,7 @@ function component:Save(data)
 end
 
 function component:Toggle()
+	self.Pending = nil
 	self.Enabled = not self.Enabled
 	if self.Children then
 		self.Children.Visible = self.Enabled

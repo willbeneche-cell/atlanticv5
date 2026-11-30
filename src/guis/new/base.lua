@@ -570,20 +570,56 @@ function vape:Restore(component, data, name)
 	end
 end
 
+-- Turning everything on while a match is still loading crashes the game: wait for the
+-- character, then enable one module per second. The journal holds the names enabled so far,
+-- so that after a crash the last one is the suspect.
+function vape:EnableWaiting(waiting)
+	local deadline = os.clock() + 30
+	repeat
+		task.wait(0.5)
+	until playersService.LocalPlayer.Character or os.clock() > deadline
+	task.wait(3)
+
+	local enabled = {}
+	for _, entry in waiting do
+		local module, name = entry[1], entry[2]
+		-- uninjected, or the player already toggled it
+		if self.Loaded == nil then return end
+		if not module.Pending then continue end
+		module.Pending = nil
+
+		if not module.Enabled and not (module.Bind and module.Bind.Hold) then
+			table.insert(enabled, name)
+			writefile(self.Journal, table.concat(enabled, ', '))
+			if self.ThreadFix then
+				setthreadidentity(8)
+			end
+			module:Toggle(true)
+			task.wait(1)
+		end
+	end
+
+	-- modules keep starting for a while after this point, a crash can still come
+	task.wait(20)
+	writefile(self.Journal, '')
+end
+
 function vape:Load(skipgui, profile)
 	local guiData = {Categories = {}}
 	local oldProfile = self.Profile
 	local canSave = true
 	local toggleCount = 0
 	local crashed = not skipgui and isfile(self.Journal) and readfile(self.Journal) or ''
-	local restoring = {}
+	local waiting = {}
 
 	local function restoreModule(module, data, name)
 		if crashed ~= '' then
 			data.Enabled = false
-		elseif data.Enabled then
-			table.insert(restoring, name)
-			writefile(self.Journal, table.concat(restoring, ', '))
+		elseif data.Enabled and not skipgui then
+			-- switched on later, one at a time, once the game is ready
+			module.Pending = true
+			table.insert(waiting, {module, name})
+			data.Enabled = false
 		end
 
 		self:Restore(module, data, name)
@@ -684,10 +720,9 @@ function vape:Load(skipgui, profile)
 
 	if crashed ~= '' then
 		self:CreateNotification('Atlantic', 'The game stopped during the last launch, modules are off. Being turned on: '..crashed, 30, 'alert')
-	elseif #restoring > 0 then
-		-- modules keep starting for a while after this point, a crash can still come
-		task.delay(20, function()
-			writefile(self.Journal, '')
+	elseif #waiting > 0 then
+		task.spawn(function()
+			self:EnableWaiting(waiting)
 		end)
 	end
 
