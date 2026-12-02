@@ -11,15 +11,31 @@ end
 
 -- menu --
 
-local blatantKept = {
-	Spider = true,
-	SpinBot = true,
-	HitBoxes = true,
-	MouseTP = true,
-	Speed = true,
-	Fly = true,
-	HighJump = true
+-- only the modules named here are kept in their category
+local kept = {
+	Blatant = {
+		Spider = true,
+		SpinBot = true,
+		HitBoxes = true,
+		MouseTP = true,
+		Speed = true,
+		Fly = true,
+		HighJump = true
+	},
+	Utility = {
+		AutoRejoin = true,
+		Rejoin = true,
+		ServerHop = true,
+		StaffDetector = true,
+		Panic = true,
+		AntiRagdoll = true
+	},
+	World = {
+		['Anti-AFK'] = true,
+		Freecam = true
+	}
 }
+-- these categories keep everything but the modules named here
 local removed = {
 	Combat = {AutoClicker = true, Reach = true},
 	Render = {Search = true, Waypoints = true, Health = true, Fullbright = true}
@@ -27,8 +43,8 @@ local removed = {
 
 local unwanted = {}
 for name, module in vape.Modules do
-	local keep = module.Category == 'Blatant' and blatantKept[name]
-	if module.Category == 'Combat' or module.Category == 'Render' then
+	local keep = kept[module.Category] ~= nil and kept[module.Category][name] or false
+	if removed[module.Category] then
 		keep = not removed[module.Category][name]
 	end
 
@@ -41,11 +57,9 @@ for _, name in unwanted do
 	vape:Remove(name)
 end
 
-for _, name in {'Utility', 'World', 'Inventory'} do
-	vape:Remove(name)
-end
+vape:Remove('Inventory')
 
-for _, name in {'Combat', 'Blatant', 'Render'} do
+for _, name in {'Combat', 'Blatant', 'Render', 'Utility', 'World'} do
 	vape.Categories[name]:UpdateCount()
 end
 
@@ -984,3 +998,91 @@ DanceCamera = Emotes:CreateToggle({
 })
 
 vape:Clean(stopEmote)
+
+-- low health highlight --
+
+local entitylib = vape.Libraries.entity
+
+local LowHP
+local Threshold
+local HighlightColor
+local highlights = {}
+local highlightFolder = Instance.new('Folder')
+highlightFolder.Parent = vape.holder
+
+local function isLow(entity)
+	if entity.MaxHealth <= 0 or not entity.Targetable then return false end
+	if not entitylib.isVulnerable(entity) then return false end
+
+	return (entity.Health / entity.MaxHealth) * 100 <= Threshold.Value
+end
+
+local function dropHighlight(entity)
+	local highlight = highlights[entity]
+	if highlight then
+		highlights[entity] = nil
+		highlight:Destroy()
+	end
+end
+
+local function refreshHighlight(entity)
+	if not LowHP.Enabled then return end
+
+	if not isLow(entity) then
+		dropHighlight(entity)
+		return
+	end
+
+	if not highlights[entity] then
+		local highlight = Instance.new('Highlight')
+		highlight.Adornee = entity.Character
+		highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+		highlight.Parent = highlightFolder
+		highlights[entity] = highlight
+	end
+end
+
+LowHP = vape.Categories.Misc:CreateModule({
+	Name = 'LowHP',
+	Function = function(callback)
+		if callback then
+			for _, entity in entitylib.List do
+				refreshHighlight(entity)
+			end
+
+			LowHP:Clean(entitylib.Events.EntityAdded:Connect(refreshHighlight))
+			LowHP:Clean(entitylib.Events.EntityUpdated:Connect(refreshHighlight))
+			LowHP:Clean(entitylib.Events.EntityRemoved:Connect(dropHighlight))
+			-- the pulse is what makes a finishable enemy stand out at a glance
+			LowHP:Clean(runService.RenderStepped:Connect(function()
+				local pulse = 0.5 + (math.sin(os.clock() * 7) * 0.5)
+				local shade = Color3.fromHSV(HighlightColor.Hue, HighlightColor.Sat, HighlightColor.Value)
+
+				for _, highlight in highlights do
+					highlight.FillColor = shade
+					highlight.OutlineColor = shade
+					highlight.FillTransparency = 0.45 + (pulse * 0.4)
+					highlight.OutlineTransparency = (1 - HighlightColor.Opacity) + (pulse * 0.5 * HighlightColor.Opacity)
+				end
+			end))
+		else
+			for _, highlight in highlights do
+				highlight:Destroy()
+			end
+
+			table.clear(highlights)
+		end
+	end,
+	Tooltip = 'Highlights enemies low enough to finish off'
+})
+Threshold = LowHP:CreateSlider({
+	Name = 'Health',
+	Min = 1,
+	Max = 99,
+	Default = 35,
+	Suffix = '%'
+})
+HighlightColor = LowHP:CreateColorSlider({
+	Name = 'Color',
+	DefaultHue = 0
+})
