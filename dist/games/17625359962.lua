@@ -1,6 +1,17 @@
 -- Rivals: the base trims the menu and holds the shared game access, every feature has its own file in Combat, Render, Utility, World and Misc.
+-- every feature file runs through this, one that fails must not take the others down with it
 local run = function(func)
-	func()
+	local success, message = xpcall(func, function(failure)
+		return debug.traceback(tostring(failure), 2)
+	end)
+	if not success then
+		warn('Atlantic: a Rivals file failed: '..message)
+		pcall(function()
+			local log = isfile('atlanticv5/profiles/error.txt') and readfile('atlanticv5/profiles/error.txt') or ''
+			writefile('atlanticv5/profiles/error.txt', log..message..'\n\n')
+			shared.vape:CreateNotification('Atlantic', 'A Rivals file failed: '..message:match('^[^\n]*'), 30, 'alert')
+		end)
+	end
 end
 local vape = shared.vape
 local cloneref = cloneref or function(obj)
@@ -1584,8 +1595,11 @@ run(function()
 		Name = 'Expand',
 		Default = true,
 		Function = function(callback)
-			ExpandSpeed.Object.Visible = callback
-			ExpandDamper.Object.Visible = callback
+			-- the sliders do not exist yet when the toggle starts on
+			if ExpandSpeed and ExpandDamper then
+				ExpandSpeed.Object.Visible = callback
+				ExpandDamper.Object.Visible = callback
+			end
 		end,
 		Tooltip = 'The beam travels to the target instead of appearing whole'
 	})
@@ -6393,7 +6407,7 @@ run(function()
 	end
 	
 	Cosmetics = vape.Categories.Misc:CreateModule({
-		Name = 'Cosmetics',
+		Name = 'Skin Changer',
 		Function = function(callback)
 			if callback then
 				task.spawn(function()

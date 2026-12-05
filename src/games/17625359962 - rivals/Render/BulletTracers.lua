@@ -225,8 +225,11 @@ Expand = BulletTracers:CreateToggle({
 	Name = 'Expand',
 	Default = true,
 	Function = function(callback)
-		ExpandSpeed.Object.Visible = callback
-		ExpandDamper.Object.Visible = callback
+		-- the sliders do not exist yet when the toggle starts on
+		if ExpandSpeed and ExpandDamper then
+			ExpandSpeed.Object.Visible = callback
+			ExpandDamper.Object.Visible = callback
+		end
 	end,
 	Tooltip = 'The beam travels to the target instead of appearing whole'
 })

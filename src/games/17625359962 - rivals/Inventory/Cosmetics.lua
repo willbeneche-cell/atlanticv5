@@ -739,7 +739,7 @@ local function openPicker()
 end
 
 Cosmetics = vape.Categories.Misc:CreateModule({
-	Name = 'Cosmetics',
+	Name = 'Skin Changer',
 	Function = function(callback)
 		if callback then
 			task.spawn(function()
