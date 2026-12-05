@@ -64,6 +64,9 @@ end
 
 vape:Remove('Inventory')
 
+-- only turned on by hand, never restored from the saved profile
+vape.Modules.StaffDetector.Manual = true
+
 for _, name in {'Combat', 'Blatant', 'Render', 'Utility', 'World'} do
 	vape.Categories[name]:UpdateCount()
 end
