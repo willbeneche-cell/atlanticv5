@@ -8,6 +8,11 @@ local function waitList(getter)
 		return type(list) == 'table' and next(list) and list
 	end, 3)
 
+	-- the wait may have cost the thread its permissions
+	if vape.ThreadFix then
+		setthreadidentity(8)
+	end
+
 	return value or {}
 end
 

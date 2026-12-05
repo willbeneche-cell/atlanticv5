@@ -1,6 +1,11 @@
 -- Rivals: the base trims the menu and holds the shared game access, every feature has its own file in Combat, Render, Utility, World and Misc.
 -- every feature file runs through this, one that fails must not take the others down with it
 local run = function(func)
+	-- after a wait the thread may have lost the permissions to make instances
+	if shared.vape.ThreadFix then
+		setthreadidentity(8)
+	end
+
 	local success, message = xpcall(func, function(failure)
 		return debug.traceback(tostring(failure), 2)
 	end)
@@ -127,6 +132,9 @@ function rivals.waitFor(getter, timeout)
 			return value
 		end
 		task.wait(0.5)
+		if vape.ThreadFix then
+			setthreadidentity(8)
+		end
 	end
 end
 
