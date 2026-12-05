@@ -1085,7 +1085,7 @@ function vape:Load(skipgui, profile)
 	local waiting = {}
 
 	local function restoreModule(module, data, name)
-		if crashed ~= '' then
+		if crashed ~= '' or module.Manual then
 			data.Enabled = false
 		elseif data.Enabled and not skipgui then
 			-- switched on later, one at a time, once the game is ready

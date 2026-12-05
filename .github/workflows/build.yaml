@@ -19,27 +19,13 @@ jobs:
     - name: Clone source files
       uses: actions/checkout@v4
 
-    - name: Clone bundler
-      uses: actions/checkout@v4
-      with:
-        repository: 7GrandDadPGN/VapeBundler
-        path: ./.VapeBundler
-
-    - name: Copy bundler configuration
-      run: mv ./.github/workflows/workflowConfig.json ./.VapeBundler/config.json
-
     - name: Set up Node.js
       uses: actions/setup-node@v4
       with:
         node-version: ${{ env.NODE_VERSION }}
 
-    - name: Install node packages
-      run: |
-        cd ./.VapeBundler
-        npm i
-
     - name: Run bundler
-      run: node ./.VapeBundler/index.js prod
+      run: node ./tools/bundler/index.js prod
 
     - name: Setup git commit
       run: |
