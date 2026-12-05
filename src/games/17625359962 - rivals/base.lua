@@ -128,6 +128,10 @@ function rivals.waitFor(getter, timeout)
 	local deadline = os.clock() + (timeout or 90)
 	while os.clock() < deadline do
 		local success, value = pcall(getter)
+		-- requiring a module of the game can lower the permissions of the thread
+		if vape.ThreadFix then
+			setthreadidentity(8)
+		end
 		if success and value then
 			return value
 		end
@@ -140,6 +144,10 @@ end
 
 function rivals.require(module)
 	local success, result = pcall(require, module)
+	if vape.ThreadFix then
+		setthreadidentity(8)
+	end
+
 	return success and result or nil
 end
 
@@ -504,7 +512,7 @@ function rivals.override(module, getInstance, compute)
 	module:Clean(restore)
 end
 
-vape:Clean(function()
+local function releaseHooks()
 	table.clear(viewmodelListeners)
 	table.clear(namedPackets)
 	table.clear(inputHandlers)
@@ -517,7 +525,32 @@ vape:Clean(function()
 	if packetRestore then
 		packetRestore()
 	end
-end)
+end
+vape:Clean(releaseHooks)
+
+-- a teleport takes the game down and hooks left in it can crash the client: the state is
+-- saved, everything is turned off and the profile is not written again
+vape:Clean(lplr.OnTeleport:Connect(function()
+	if vape.Teleporting then return end
+
+	vape.Teleporting = true
+	pcall(vape.Save, vape)
+	local save = vape.Save
+	vape.Save = function() end
+
+	for _, module in vape.Modules do
+		if module.Enabled then
+			pcall(module.Toggle, module)
+		end
+	end
+	releaseHooks()
+
+	-- a teleport that does not happen leaves the menu usable
+	task.delay(30, function()
+		vape.Teleporting = nil
+		vape.Save = save
+	end)
+end))
 
 -- emote wheel --
 
