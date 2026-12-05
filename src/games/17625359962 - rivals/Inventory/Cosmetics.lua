@@ -8,6 +8,7 @@ local scripted = {Wrap = true, Charm = true}
 local slotOrder = {'Skin', 'Wrap', 'Charm', 'Finisher'}
 
 local Cosmetics
+local UnlockAll
 local api = {Running = false, Saved = {}, Catalog = {}, Weapons = {}}
 local stopBackend
 local picker
@@ -73,13 +74,27 @@ local function startBackend()
 		end
 	end
 
-	local inventory = get('CosmeticInventory')
-	for name in library.Cosmetics do
-		if inventory and inventory[name] == nil then
-			inventory[name] = true
-			added[name] = true
+	-- only done while the Unlock all option is on, what was added is taken away again
+	local function unlock(on)
+		local inventory = get('CosmeticInventory')
+		if not inventory then return end
+
+		if on then
+			for name in library.Cosmetics do
+				if inventory[name] == nil then
+					inventory[name] = true
+					added[name] = true
+				end
+			end
+		else
+			for name in added do
+				inventory[name] = nil
+			end
+			table.clear(added)
 		end
 	end
+	api.Unlock = unlock
+	unlock(UnlockAll and UnlockAll.Enabled)
 
 	if isfile(saveFile) then
 		pcall(function()
@@ -375,6 +390,7 @@ local function startBackend()
 	table.sort(api.Weapons)
 	api.Saved = saved
 	api.Equip = equip
+	api.Library = library
 	api.Running = true
 
 	task.spawn(function()
@@ -390,6 +406,8 @@ local function startBackend()
 	return function()
 		alive = false
 		api.Running = false
+		api.Unlock = nil
+		api.Library = nil
 		getgenv().AtlanticEquipHandler = nil
 		replicatedClass.Get = originalGet
 		viewmodelClass.Get = originalViewmodelGet
@@ -538,6 +556,122 @@ local function buildPicker()
 		SortOrder = Enum.SortOrder.LayoutOrder
 	})
 
+	-- wraps and charms have no picture, they are drawn from the game's own models
+	local assets = rivals.find(rivals.scripts(), 'Assets')
+	local charmFolder = assets and assets:FindFirstChild('Charms')
+	local wrapModel = rivals.find(assets, 'Misc/Wrap')
+	local wrapTextures = assets and assets:FindFirstChild('WrapTextures')
+	local previewToken = 0
+
+	local function applyWrap(model, name, inverted)
+		local cosmetic = api.Library and api.Library.Cosmetics[name]
+		local groups = cosmetic and cosmetic.WrapGroups
+		if not groups then return end
+
+		local objects = model:GetDescendants()
+		table.insert(objects, model)
+		for _, object in objects do
+			local group = object:HasTag('Wrappable') and object:GetAttribute('WrapGroup')
+			if type(group) == 'number' then
+				if inverted then
+					group = group == 1 and 2 or group == 2 and 1 or group
+				end
+
+				local look = groups[group] or {}
+				local keepTransparency = object:GetAttribute('IgnoreTransparency') == true
+				local keepMaterial = object:GetAttribute('IgnoreMaterial') == true
+
+				for _, child in object:GetChildren() do
+					if child:IsA('SurfaceAppearance') then
+						child:Destroy()
+					end
+				end
+
+				if object:IsA('BasePart') then
+					object.Color = look.Color or object.Color
+					object.Reflectance = look.Reflectance or object.Reflectance
+					if not keepTransparency then
+						object.Transparency = look.Transparency or object.Transparency
+					end
+					if not keepMaterial then
+						if look.Material and not (keepTransparency and look.Material == Enum.Material.ForceField) then
+							object.Material = look.Material
+						end
+						object.MaterialVariant = look.MaterialVariant or object.MaterialVariant
+					end
+					if object:IsA('MeshPart') then
+						object.TextureID = ''
+					end
+
+					local textures = not keepMaterial and look.Textures and wrapTextures and wrapTextures:FindFirstChild(look.Textures)
+					if textures then
+						for _, texture in textures:GetChildren() do
+							texture:Clone().Parent = object
+						end
+					end
+				elseif object:IsA('Decal') then
+					if not keepTransparency then
+						object.Transparency = look.Transparency or object.Transparency
+					end
+				elseif (object:IsA('Beam') or object:IsA('Trail') or object:IsA('ParticleEmitter')) and look.Color then
+					object.Color = ColorSequence.new(look.Color)
+				end
+			end
+		end
+	end
+
+	-- the model is put in a frame of the card and looked at from the front, a bit from above
+	local function drawModel(card, model, turn)
+		local frame = make('ViewportFrame', card, {
+			Ambient = Color3.fromRGB(200, 200, 200),
+			BackgroundTransparency = 1,
+			LightColor = Color3.new(1, 1, 1),
+			Position = UDim2.fromOffset(6, 6),
+			Size = UDim2.new(1, -12, 1, -42),
+			ZIndex = 34
+		})
+		local camera = make('Camera', frame, {FieldOfView = 25})
+		frame.CurrentCamera = camera
+		model.Parent = frame
+
+		local center, size
+		if model:IsA('Model') then
+			center, size = model:GetBoundingBox()
+		else
+			center, size = model.CFrame, model.Size
+		end
+		camera.CFrame = CFrame.new(center.Position) * CFrame.Angles(0, turn, 0) * CFrame.Angles(-0.2617993877991494, 0, 0)
+			* CFrame.new(0, 0, math.max(size.Magnitude, 0.5) * 1.6)
+	end
+
+	local function drawPreview(job)
+		local cosmetic = job.Cosmetic
+		local model
+		if cosmetic.Type == 'Wrap' and wrapModel then
+			model = wrapModel:Clone()
+			model:PivotTo(CFrame.identity)
+			applyWrap(model, cosmetic.Name, job.Inverted)
+			drawModel(job.Card, model, 3.490658503988659)
+		elseif cosmetic.Type == 'Charm' and charmFolder and charmFolder:FindFirstChild(cosmetic.Name) then
+			model = charmFolder[cosmetic.Name]:Clone()
+			if model:IsA('Model') then
+				local primary = model:FindFirstChild('Primary')
+				if primary and primary:IsA('BasePart') then
+					model.PrimaryPart = primary
+				end
+				model:PivotTo(CFrame.identity)
+				if model:FindFirstChild('Hook') then
+					model.Hook:Destroy()
+				end
+			end
+			drawModel(job.Card, model, 3.62836073281)
+		else
+			return
+		end
+
+		job.Image.Visible = false
+	end
+
 	local tabButtons = {}
 	local function equipped(slot)
 		local picks = state.Weapon and api.Saved[state.Weapon]
@@ -571,6 +705,8 @@ local function buildPicker()
 		end
 		table.clear(cards)
 		grid.CanvasPosition = Vector2.zero
+		previewToken += 1
+		local previews = {}
 
 		if not state.Weapon then return end
 
@@ -588,7 +724,7 @@ local function buildPicker()
 				round(object, UDim.new(0, 8))
 				local stroke = make('UIStroke', object, {Color = dark, Transparency = 0.85})
 
-				make('ImageLabel', object, {
+				local image = make('ImageLabel', object, {
 					BackgroundTransparency = 1,
 					Image = cosmetic.Image or '',
 					Position = UDim2.fromOffset(6, 6),
@@ -620,10 +756,29 @@ local function buildPicker()
 				end)
 
 				table.insert(cards, {Object = object, Stroke = stroke, Name = cosmetic.Name, Slot = cosmetic.Type})
+				table.insert(previews, {Cosmetic = cosmetic, Card = object, Image = image, Inverted = state.Inverted})
 			end
 		end
 
 		paintCards()
+
+		-- a few at a time, there can be hundreds of them
+		local token = previewToken
+		if state.Slot == 'Wrap' or state.Slot == 'Charm' then
+			task.spawn(function()
+				for index, job in previews do
+					if token ~= previewToken or not gui.Parent then return end
+
+					pcall(drawPreview, job)
+					if index % 6 == 0 then
+						task.wait()
+						if vape.ThreadFix then
+							setthreadidentity(8)
+						end
+					end
+				end
+			end)
+		end
 	end
 
 	for index, slot in slotOrder do
@@ -767,6 +922,17 @@ Cosmetics = vape.Categories.Misc:CreateModule({
 		end
 	end,
 	Tooltip = 'Unlocks every cosmetic and lets you wear them, only you see them'
+})
+-- never turned on by the saved profile, only by hand
+Cosmetics.Manual = true
+UnlockAll = Cosmetics:CreateToggle({
+	Name = 'Unlock all',
+	Function = function(callback)
+		if api.Unlock then
+			api.Unlock(callback)
+		end
+	end,
+	Tooltip = 'Every cosmetic counts as yours in the game menus'
 })
 Cosmetics:CreateButton({
 	Name = 'Open picker',
