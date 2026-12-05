@@ -170,7 +170,33 @@ if not shared.VapeIndependent then
 	-- a broken game file must not stop the rest of the menu from loading
 	local chunk = source and loadstring(source, tostring(place))
 	if chunk then
-		chunk(...)
+		-- an error or a wait in the game file must not keep the menu from loading: it runs on its
+		-- own thread, the load goes on after 30 seconds at most, and the reason is kept in error.txt
+		local arguments = table.pack(...)
+		local finished = false
+		local thread
+		task.spawn(function()
+			thread = coroutine.running()
+			local success, message = xpcall(chunk, function(failure)
+				return debug.traceback(tostring(failure), 2)
+			end, table.unpack(arguments, 1, arguments.n))
+			finished = true
+			if not success then
+				pcall(writefile, 'atlanticv5/profiles/error.txt', message)
+				warn('Atlantic: the game file stopped: '..message)
+				vape:CreateNotification('Atlantic', 'The '..place..' file stopped: '..tostring(message):match('^[^\n]*'), 30, 'alert')
+			end
+		end)
+
+		local deadline = os.clock() + 30
+		repeat
+			task.wait()
+		until finished or os.clock() > deadline
+		if not finished then
+			local where = debug.traceback(thread)
+			pcall(writefile, 'atlanticv5/profiles/error.txt', 'still running after 30 seconds\n'..where)
+			vape:CreateNotification('Atlantic', 'The '..place..' file is still loading, the menu starts without waiting', 15, 'warning')
+		end
 	end
 	finishLoading()
 	shared.atlanticLoading = nil

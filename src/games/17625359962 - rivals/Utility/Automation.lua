@@ -6,7 +6,7 @@ local function waitList(getter)
 	local value = rivals.waitFor(function()
 		local list = getter()
 		return type(list) == 'table' and next(list) and list
-	end, 10)
+	end, 3)
 
 	return value or {}
 end

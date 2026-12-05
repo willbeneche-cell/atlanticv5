@@ -405,6 +405,10 @@ function rivals.section(module, label, controls)
 	for _, definition in controls do
 		local properties = table.clone(definition[3] or {})
 		properties.Name = properties.Name or definition[1]
+		-- options are saved by name, two of the same name in one module would share one entry
+		if module.Options[properties.Name] then
+			properties.Name = label .. ' ' .. properties.Name:lower()
+		end
 		properties.Darker = true
 		properties.Visible = false
 		section.Controls[definition[1]] = module['Create' .. definition[2]](module, properties)
@@ -3139,7 +3143,7 @@ run(function()
 		local value = rivals.waitFor(function()
 			local list = getter()
 			return type(list) == 'table' and next(list) and list
-		end, 10)
+		end, 3)
 	
 		return value or {}
 	end
