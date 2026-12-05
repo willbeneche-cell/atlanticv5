@@ -1,9 +1,14 @@
--- Rivals: only Combat, Blatant, Render and Misc (skin changer, ported from the ascida.py example).
+-- Rivals: the base trims the menu and holds the shared game access, every feature has its own file in Combat, Render, Utility, World and Misc.
+local run = function(func)
+	func()
+end
 local vape = shared.vape
 local cloneref = cloneref or function(obj)
 	return obj
 end
 local lplr = cloneref(game:GetService('Players')).LocalPlayer
+local entitylib = vape.Libraries.entity
+local gameCamera = workspace.CurrentCamera
 
 if vape.ThreadFix then
 	setthreadidentity(8)
@@ -85,378 +90,408 @@ vape.Dock:Add('Legit', vape.Libraries.getvapeasset('atlanticv5/assets/new/legit_
 	vape.Legit.Window.Visible = true
 end, vape.Legit.Window)
 
--- skin changer --
+-- skins, wraps and charms live in Misc/Cosmetics.lua
 
--- names used by the game, "Default" means no change
-local skinLists = {
-	["Assault Rifle"] = {"Default", "AK-47", "AUG", "Tommy Gun", "Boneclaw Rifle", "Gingerbread AUG", "AKEY-47", "100K Visits", "10 Billion Visits", "Phoenix Rifle"},
-	["Bow"] = {"Default", "Compound Bow", "Raven Bow", "Dream Bow", "Bat Bow", "Frostbite Bow", "Beloved Bow", "Balloon Bow", "Glorious Bow", "Key Bow", "Arch Bow"},
-	["Burst Rifle"] = {"Default", "Electro Burst", "Aqua Burst", "FAMAS", "Spectral Burst", "Pine Burst"},
-	["Crossbow"] = {"Default", "Pixel Crossbow", "Harpoon Crossbow", "Violin Crossbow", "Crossbone", "Frostbite Crossbow", "Arch Crossbow", "Glorious Crossbow"},
-	["Distortion"] = {"Default", "Plasma Distortion", "Magma Distortion", "Cyber Distortion", "Expirement D15", "Sleighstortion"},
-	["Energy Rifle"] = {"Default", "Hacker Rifle", "Hydro Rifle", "Void Rifle", "Soul Rifle", "New Years Energy Rifle"},
-	["Flamethrower"] = {"Default", "Pixel Flamethrower", "Lamethrower", "Glitterthrower", "Jack O' Thrower", "Snowblower", "Keythrower", "Rainbowthrower"},
-	["Grenade Launcher"] = {"Default", "Swashbuckler", "Uranium Launcher", "Gearnade Launcher", "Skull Grenade Launcher", "Snowball Launcher"},
-	["Gunblade"] = {"Default", "Hyper Gunblade", "Crude Gunblade", "Gunsaw", "Boneblade", "Elf's Gunblade"},
-	["Minigun"] = {"Default", "Lasergun 3000", "Pixel Minigun", "Fighter Jet", "Pumpkin Minigun", "Wrapped Minigun"},
-	["Paintball Gun"] = {"Default", "Slime Gun", "Boba Gun", "Ketchup Gun", "Brain Gun", "Snowball Gun"},
-	["RPG"] = {"Default", "Nuke Launcher", "Spaceship Launcher", "Squid Launcher", "Pumpkin Launcher", "Firework Launcher"},
-	["Shotgun"] = {"Default", "Balloon Shotgun", "Hyper Shotgun", "Cactus Shotgun", "Broomstick", "Wrapped Shotgun"},
-	["Sniper"] = {"Default", "Pixel Sniper", "Hyper Sniper", "Event Horizon", "Eyething Sniper", "Gingerbread Sniper", "Keyper", "Glorious Sniper"},
-	["Daggers"] = {"Default", "Aces", "Paper Planes", "Shurikens", "Bat Daggers", "Cookies", "Crystal Daggers", "Keynais"},
-	["Energy Pistols"] = {"Default", "Void Pistols", "Hydro Pistols", "Soul Pistols", "New Years Energy Pistols"},
-	["Exogun"] = {"Default", "Singularity", "Raygun", "Repulsor", "Exogourd", "Midnight Festive Exogun"},
-	["Flare Gun"] = {"Default", "Firework Gun", "Dynamite Gun", "Banana Flare", "Vexed Flare Gun", "Wrapped Flare Gun"},
-	["Handgun"] = {"Default", "Blaster", "Hand Gun", "Gumball Handgun", "Pumpkin Handgun", "Gingerbread Handgun"},
-	["Revolver"] = {"Default", "Desert Eagle", "Sheriff", "Peppergun", "Boneclaw Revolver", "Peppermint Sheriff"},
-	["Shorty"] = {"Default", "Not So Shorty", "Lovely Shorty", "Balloon Shorty", "Demon Shorty", "Wrapped Shorty"},
-	["Slingshot"] = {"Default", "Stick", "Goal Post", "Harp", "Boneshot", "Reindeer Slingshot", "Lucky Horseshoe"},
-	["Spray"] = {"Default", "Lovely Spray", "Nail Gun", "Bottle Spray", "Boneclaw Spray", "Pine Spray", "Key Spray"},
-	["Uzi"] = {"Default", "Water Uzi", "Electro Uzi", "Money Gun", "Demon Uzi", "Pine Uzi"},
-	["Warper"] = {"Default", "Glitter Warper", "Arcane Warper", "Hotel Bell", "Experiment W4", "Frost Warper"},
-	["Battle Axe"] = {"Default", "The Shred", "Ban Axe", "Cerulean Axe", "Mimic Axe", "Nordic Axe"},
-	["Chainsaw"] = {"Default", "Blobsaw", "Handsaws", "Mega Drill", "Buzzsaw", "Festive Buzzsaw"},
-	["Fists"] = {"Default", "Boxing Gloves", "Brass Knuckles", "Fists Of Hurt", "Pumpkin Claws", "Festive Fists"},
-	["Katana"] = {"Default", "Saber", "Lightning Bolt", "Stellar Katana", "Evil Trident", "New Years Katana", "Keytana", "Arch Katana", "Crystal Katana", "Pixel Katana", "Glorious Katana"},
-	["Knife"] = {"Default", "Chancla", "Karambit", "Balisong", "Machete", "Candy Cane", "Keylisong", "Keyrambit", "Caladbolg"},
-	["Riot Shield"] = {"Default", "Door", "Energy Shield", "Masterpiece", "Tombstone Shield", "Sled"},
-	["Scythe"] = {"Default", "Scythe of Death", "Anchor", "Sakura Scythe", "Bat Scythe", "Cryo Scythe", "Crystal Scythe", "Keythe", "Bug Net", "Arch Scythe"},
-	["Trowel"] = {"Default", "Plastic Shovel", "Garden Shovel", "Paintbrush", "Pumpkin Carver", "Snow Shovel"},
-	["Flashbang"] = {"Default", "Disco Ball", "Camera", "Lightbulb", "Skullbang", "Shining Star"},
-	["Freeze Ray"] = {"Default", "Temporal Ray", "Bubble Ray", "Gum Ray", "Spider Ray", "Wrapped Freeze Ray"},
-	["Grenade"] = {"Default", "Whoopee Cushion", "Water Balloon", "Dynamite", "Soul Grenade", "Jingle Grenade"},
-	["Jump Pad"] = {"Default", "Trampoline", "Bounce House", "Shady Chicken Sandwich", "Spider Web", "Jolly Man"},
-	["Medkit"] = {"Default", "Sandwich", "Laptop", "Medkitty", "Bucket of Candy", "Milk & Cookies", "Box of Chocolates", "Briefcase"},
-	["Molotov"] = {"Default", "Coffee", "Torch", "Lava Lamp", "Vexed Candle", "Hot Coals", "Arch Molotov"},
-	["Satchel"] = {"Default", "Advanced Satchel", "Notebook Satchel", "Bag O' Money", "Potion Satchel", "Suspicious Gift"},
-	["Smoke Grenade"] = {"Default", "Emoji Cloud", "Balance", "Hourglass", "Eyeball", "Snowglobe"},
-	["Subspace Tripmine"] = {"Default", "Don't Press", "Spring", "DIY Tripmine", "Trick or Treat", "Dev In the Box", "Pot O Keys"},
-	["War Horn"] = {"Default", "Trumpet", "Megaphone", "Air Horn", "Boneclaw Horn", "Mammoth Horn"},
-	["Warpstone"] = {"Default", "Cyber Warpstone", "Teleport Disc", "Electropunk Warpstone", "Warpbone", "Warpstar"},
-	["Permafrost"] = {"Default", "Snowman Permafrost", "Ice Permafrost", "Glorious Permafrost"}
-}
+-- game access shared by the feature files --
 
-local weaponList = {}
-for name in skinLists do
-	table.insert(weaponList, name)
-end
-table.sort(weaponList)
+local replicatedStorage = cloneref(game:GetService('ReplicatedStorage'))
+local rivals = {}
 
-local effectFolders = {
-	'Misc/MuzzleFlashes', 'Misc/SmokeClouds', 'Misc/BurningEffects',
-	'Misc/MolotovExplosionEffects', 'Misc/FlamethrowerFlames',
-	'Misc/FlamethrowerAirblasts', 'Misc/DeflectHitEffects',
-	'Misc/DeflectActiveEffects', 'Misc/BlipEffects',
-	'Misc/ChainsawParticles', 'Misc/WarHornEffects',
-	'Projectiles', 'Throwables'
-}
-
-local SkinChanger
-local Weapon
-local Skin
-local Skins
-local undo = {}
-local generation = 0
-
-local function find(parent, path)
-	for _, part in path:split('/') do
-		parent = parent and parent:FindFirstChild(part)
+function rivals.find(parent, path)
+	for _, name in path:split('/') do
+		parent = parent and parent:FindFirstChild(name)
 	end
 
 	return parent
 end
 
-local function rename(obj, name)
-	local old = obj.Name
-	obj.Name = name
-	table.insert(undo, function()
-		obj.Name = old
-	end)
-end
-
-local function swapNames(a, b)
-	local nameA, nameB = a.Name, b.Name
-	rename(a, nameB)
-	rename(b, nameA)
-end
-
-local function moveContents(a, b)
-	local childrenA, childrenB = a:GetChildren(), b:GetChildren()
-	local primaryA = a:IsA('Model') and a.PrimaryPart
-	local primaryB = b:IsA('Model') and b.PrimaryPart
-
-	for _, child in childrenA do
-		child.Parent = b
-	end
-	for _, child in childrenB do
-		child.Parent = a
-	end
-
-	if a:IsA('Model') and b:IsA('Model') then
-		a.PrimaryPart = primaryB
-		b.PrimaryPart = primaryA
+function rivals.waitFor(getter, timeout)
+	local deadline = os.clock() + (timeout or 90)
+	while os.clock() < deadline do
+		local success, value = pcall(getter)
+		if success and value then
+			return value
+		end
+		task.wait(0.5)
 	end
 end
 
-local function swapContents(a, b)
-	if #a:GetChildren() == 0 or #b:GetChildren() == 0 then
-		return false
-	end
-
-	moveContents(a, b)
-	table.insert(undo, function()
-		moveContents(a, b)
-	end)
-
-	return true
+function rivals.require(module)
+	local success, result = pcall(require, module)
+	return success and result or nil
 end
 
--- skins and weapons are all described by a table holding an Image
-local function isDefinition(value)
-	return type(value) == 'table' and rawget(value, 'Image') ~= nil
-end
-
-local function sameKind(a, b)
-	return (rawget(a, 'Animations') ~= nil) == (rawget(b, 'Animations') ~= nil)
-end
-
-local function setEntries(tbl, first, firstValue, second, secondValue)
+-- the game's own tables are often frozen, a patch gives back what it replaced
+function rivals.patch(tbl, key, replacement)
+	local old = rawget(tbl, key)
 	local frozen = table.isfrozen(tbl)
-	if frozen then
+	if frozen and setreadonly then
 		setreadonly(tbl, false)
 	end
 
-	rawset(tbl, first, firstValue)
-	rawset(tbl, second, secondValue)
-
-	if frozen then
+	rawset(tbl, key, replacement)
+	if frozen and setreadonly then
 		setreadonly(tbl, true)
 	end
+
+	return function()
+		if frozen and setreadonly then
+			setreadonly(tbl, false)
+		end
+		rawset(tbl, key, old)
+		if frozen and setreadonly then
+			setreadonly(tbl, true)
+		end
+	end
 end
 
-local function describe(value)
-	if type(value) ~= 'table' then
-		return type(value)
+function rivals.scripts()
+	return lplr:WaitForChild('PlayerScripts', 20)
+end
+
+-- where the game keeps the modules the features reach into
+local gameModules = {
+	-- ReplicatedStorage.Modules
+	CONSTANTS = 'R', EnumLibrary = 'R', InputLibrary = 'R', SeasonLibrary = 'R', CosmeticLibrary = 'R', ItemLibrary = 'R',
+	DuelLibrary = 'R', Utility = 'R', PlayerDataUtility = 'R', TaskLibrary = 'R', ReplicatedClass = 'R', OutOfBoundsMachine = 'R',
+	-- PlayerScripts.Controllers
+	PlayerDataController = 'C', MatchmakingController = 'C', LeaderboardController = 'C', FighterController = 'C',
+	MechanicsController = 'C', EnemyController = 'C', ShootingRangeController = 'C', ArcadeController = 'C',
+	CameraController = 'C', DuelController = 'C', ComplianceController = 'C', ControlsController = 'C',
+	-- PlayerScripts.Modules
+	CosmeticSlot = 'S', Crosshair = 'S', CosmeticViewportFrame = 'S', ReplicatedController = 'S', Pages = 'S',
+	Gun = 'S/ItemTypes', Throwable = 'S/ItemTypes',
+	-- PlayerScripts.Modules.ClientReplicatedClasses
+	ClientEntity = 'K', ClientDueler = 'K', ClientFighter = 'K', ClientFighterCharacter = 'K/ClientFighter', ClientItem = 'K/ClientFighter',
+	ClientViewModel = 'K/ClientFighter/ClientItem', ViewModelAnimator = 'K/ClientFighter/ClientItem/ClientViewModel',
+	ItemInterfaceOther = 'K/ClientFighter/ClientItem/ItemInterface', Scope = 'K/ClientFighter/ClientItem/ItemInterface/Mouse'
+}
+local gameModuleNames = {ItemInterfaceOther = 'Other'}
+local gameModuleCache = {}
+
+function rivals.module(name)
+	if gameModuleCache[name] then
+		return gameModuleCache[name]
 	end
 
-	return 'table(Image='..tostring(rawget(value, 'Image') ~= nil)..', Animations='..tostring(rawget(value, 'Animations') ~= nil)..')'
+	local place = gameModules[name]
+	if not place then return end
+
+	local scripts = rivals.scripts()
+	local roots = {
+		R = replicatedStorage:FindFirstChild('Modules'),
+		C = scripts and scripts:FindFirstChild('Controllers'),
+		S = scripts and scripts:FindFirstChild('Modules'),
+		K = rivals.find(scripts, 'Modules/ClientReplicatedClasses')
+	}
+	local root, rest = place:match('^(%u)/?(.*)$')
+	local folder = roots[root]
+	local object = folder and rivals.find(folder, rest ~= '' and rest..'/'..(gameModuleNames[name] or name) or gameModuleNames[name] or name)
+	local result = object and object:IsA('ModuleScript') and rivals.require(object)
+	gameModuleCache[name] = result or nil
+
+	return result
 end
 
-local function swapDefinitions(pairsList)
-	local counts = {}
-	local seen = {}
+-- the game announces what happens to every object through ReplicatedController._ObjectChanged,
+-- a packet handler may look at it, change its arguments or stop it
+local namedPackets = {}
+local packetRestore
 
-	for _, tbl in getgc(true) do
-		if type(tbl) ~= 'table' then continue end
+local function hookPackets()
+	if packetRestore then return end
+	packetRestore = function() end
 
-		for weapon, skin in pairsList do
-			local a, b = rawget(tbl, weapon), rawget(tbl, skin)
+	task.spawn(function()
+		local controller = rivals.waitFor(function()
+			return rivals.module('ReplicatedController')
+		end)
+		local enums = rivals.module('EnumLibrary')
+		local from = enums and rawget(enums, '_from_enum')
+		local original = controller and rawget(controller, '_ObjectChanged')
+		if not (original and from) then
+			vape:CreateNotification('Atlantic', 'ReplicatedController._ObjectChanged not found, packet features are off', 8, 'alert')
+			return
+		end
 
-			-- diagnostic: a few examples of where each name is found
-			for _, name in {weapon, skin} do
-				local value = rawget(tbl, name)
-				if value ~= nil then
-					seen[name] = (seen[name] or 0) + 1
-					if seen[name] <= 3 then
-						print('[Skin Changer] "'..name..'" found as '..describe(value))
+		packetRestore = rivals.patch(controller, '_ObjectChanged', function(self, objectId, kind, ...)
+			local handlers = namedPackets[from[kind]]
+			if not handlers or type(objectId) ~= 'string' or not next(handlers) then
+				return coroutine.wrap(original)(self, objectId, kind, ...)
+			end
+
+			local packet = {Block = false, ObjectId = objectId, EnumName = from[kind], Args = table.pack(...)}
+			local identity = getthreadidentity and getthreadidentity()
+			if setthreadidentity then
+				setthreadidentity(8)
+			end
+			for _, handler in handlers do
+				pcall(handler, packet)
+				if packet.Block then break end
+			end
+			if setthreadidentity and identity then
+				setthreadidentity(identity)
+			end
+
+			if packet.Block then return end
+			return coroutine.wrap(original)(self, objectId, kind, table.unpack(packet.Args, 1, packet.Args.n))
+		end)
+	end)
+end
+
+-- name is an enum of the game, like 'ItemChanged' or 'EntityChanged'
+function rivals.packet(name, handler)
+	hookPackets()
+	local key = {}
+	namedPackets[name] = namedPackets[name] or {}
+	namedPackets[name][key] = handler
+
+	return function()
+		namedPackets[name][key] = nil
+	end
+end
+
+-- what an enum value of a packet stands for, like 'ShootEffect'
+function rivals.enum(value)
+	local enums = rivals.module('EnumLibrary')
+	local from = enums and rawget(enums, '_from_enum')
+	return from and from[value]
+end
+
+-- the viewmodel of the own character is moved every frame by ClientViewModel.SetCFrame,
+-- the files that change the weapon or the arms all listen to it from here
+local viewmodelListeners = {}
+local viewmodelRestore
+rivals.ThirdPerson = false
+
+function rivals.own(viewmodel)
+	local item = type(viewmodel) == 'table' and rawget(viewmodel, 'ClientItem')
+	local fighter = type(item) == 'table' and rawget(item, 'ClientFighter')
+	return type(fighter) == 'table' and rawget(fighter, 'Player') == lplr
+end
+local ownViewmodel = rivals.own
+
+local function hookViewmodel()
+	if viewmodelRestore then return end
+	viewmodelRestore = function() end
+
+	task.spawn(function()
+		local scripts = rivals.scripts()
+		local module = scripts and rivals.waitFor(function()
+			return rivals.find(scripts, 'Modules/ClientReplicatedClasses/ClientFighter/ClientItem/ClientViewModel')
+		end)
+		local class = module and rivals.require(module)
+		local original = class and rawget(class, 'SetCFrame')
+		if not original then
+			vape:CreateNotification('Atlantic', 'ClientViewModel.SetCFrame not found, viewmodel features are off', 8, 'alert')
+			return
+		end
+
+		viewmodelRestore = rivals.patch(class, 'SetCFrame', function(self, cframe)
+			if ownViewmodel(self) then
+				rivals.Viewmodel = self
+			end
+			if ownViewmodel(self) and next(viewmodelListeners) then
+				local model = rawget(self, 'Model')
+				local offset
+				for _, listener in viewmodelListeners do
+					local success, result = pcall(listener, self, model, cframe)
+					if success and result then
+						offset = offset and offset * result or result
+					end
+				end
+
+				local root = model and model.PrimaryPart
+				if root and rivals.ThirdPerson then
+					-- the weapon has no place in front of a camera that looks at the back
+					root.CFrame = cframe * CFrame.new(0, -1000, 0)
+					return
+				end
+				if offset and root then
+					root.CFrame = cframe * offset
+					return
+				end
+			end
+
+			return original(self, cframe)
+		end)
+	end)
+end
+
+-- listener(viewmodel, model, cframe) may return an offset to apply to the weapon
+function rivals.viewmodel(listener)
+	hookViewmodel()
+	local key = {}
+	viewmodelListeners[key] = listener
+
+	return function()
+		viewmodelListeners[key] = nil
+	end
+end
+
+-- what the client sends to the server when the player uses an item goes through ClientItem.Input,
+-- a handler gets {Type, ObjectId, Args, Block} before it is sent
+local inputHandlers = {}
+local inputRestore
+
+local function hookInput()
+	if inputRestore then return end
+	inputRestore = function() end
+
+	task.spawn(function()
+		local class = rivals.waitFor(function()
+			return rivals.module('ClientItem')
+		end)
+		local input = class and rawget(class, 'Input')
+		if not input then
+			vape:CreateNotification('Atlantic', 'ClientItem.Input not found, the weapon handling options are off', 8, 'alert')
+			return
+		end
+
+		for _, upvalue in debug.getupvalues(input) do
+			if type(upvalue) == 'table' then
+				for key, value in upvalue do
+					if typeof(value) == 'Instance' and value:IsA('ReplicatedStorage') then
+						local fake = {Remotes = {Replication = {Fighter = {UseItem = {
+							FireServer = function(_, objectId, kind, args, ...)
+								local packet = {Block = false, ObjectId = objectId, Type = rivals.enum(kind), Args = args}
+								for _, handler in inputHandlers do
+									pcall(handler, packet)
+									if packet.Block then break end
+								end
+								if packet.Block then return end
+
+								replicatedStorage.Remotes.Replication.Fighter.UseItem:FireServer(objectId, kind, packet.Args, ...)
+							end
+						}}}}}
+
+						inputRestore = rivals.patch(upvalue, key, fake)
+						return
 					end
 				end
 			end
+		end
 
-			if a ~= b and isDefinition(a) and isDefinition(b) and sameKind(a, b) then
-				local success = pcall(setEntries, tbl, weapon, b, skin, a)
-				if success then
-					counts[weapon] = (counts[weapon] or 0) + 1
-					table.insert(undo, function()
-						setEntries(tbl, weapon, a, skin, b)
-					end)
-				end
+		vape:CreateNotification('Atlantic', 'The input of the items could not be reached, the weapon handling options are off', 8, 'alert')
+	end)
+end
+
+function rivals.input(handler)
+	hookInput()
+	local key = {}
+	inputHandlers[key] = handler
+
+	return function()
+		inputHandlers[key] = nil
+	end
+end
+
+-- a toggle that shows its own options when it is on
+-- controls: {{key, 'Slider' | 'Dropdown' | 'ColorSlider' | 'Toggle' | 'TextBox', properties}}
+function rivals.section(module, label, controls)
+	local section = {Controls = {}}
+	section.Toggle = module:CreateToggle({
+		Name = label,
+		Function = function(callback)
+			for _, control in section.Controls do
+				control.Object.Visible = callback
 			end
 		end
+	})
+
+	for _, definition in controls do
+		local properties = table.clone(definition[3] or {})
+		properties.Name = properties.Name or definition[1]
+		properties.Darker = true
+		properties.Visible = false
+		section.Controls[definition[1]] = module['Create' .. definition[2]](module, properties)
 	end
 
-	for weapon, skin in pairsList do
-		print('[Skin Changer] tables with "'..weapon..'": '..(seen[weapon] or 0)..', with "'..skin..'": '..(seen[skin] or 0)..', swapped: '..(counts[weapon] or 0))
+	function section.on()
+		return section.Toggle.Enabled
+	end
+	function section.value(key)
+		return section.Controls[key].Value
+	end
+	function section.color(key)
+		local control = section.Controls[key]
+		return Color3.fromHSV(control.Hue, control.Sat, control.Value)
 	end
 
-	return counts
+	return section
 end
 
-local function swapModels(assets, weapon, skin)
-	local viewModels = assets:FindFirstChild('ViewModels') or lplr.PlayerScripts:FindFirstChild('ViewModels')
-	local weapons = viewModels and viewModels:FindFirstChild('Weapons')
-	local weaponModel = weapons and weapons:FindFirstChild(weapon)
-	if not weaponModel then
-		print('[Skin Changer] no model for "'..weapon..'" (ViewModels: '..tostring(viewModels ~= nil)..', Weapons: '..tostring(weapons ~= nil)..')')
-		return 0
-	end
-
-	local skinModel
-	for _, folder in viewModels:GetChildren() do
-		if folder ~= weapons and folder.Name ~= 'WIP' and folder.Name ~= 'Unobtainable' then
-			skinModel = folder:FindFirstChild(skin)
-			if skinModel then break end
-		end
-	end
-	skinModel = skinModel or weapons:FindFirstChild(skin)
-	if not skinModel or skinModel == weaponModel then
-		print('[Skin Changer] no model named "'..skin..'" under '..viewModels:GetFullName())
-		return 0
-	end
-
-	local codeRoot = find(lplr.PlayerScripts, 'Modules/ViewModels')
-	local codeFolder = codeRoot and (codeRoot:FindFirstChild('Base'..weapon) or codeRoot:FindFirstChild(weapon))
-	if codeFolder then
-		local baseCode = codeFolder:FindFirstChild(weapon) or codeFolder:FindFirstChild('Default')
-		local skinCode = codeFolder:FindFirstChild(skin)
-		if baseCode and skinCode then
-			swapNames(baseCode, skinCode)
-		end
-	end
-
-	if not swapContents(weaponModel, skinModel) then
-		print('[Skin Changer] one of the two models is empty: '..weaponModel:GetFullName()..' / '..skinModel:GetFullName())
-		return 0
-	end
-	print('[Skin Changer] swapped contents of '..weaponModel:GetFullName()..' and '..skinModel:GetFullName())
-	local moved = 1
-
-	for _, path in effectFolders do
-		local folder = find(assets, path)
-		if not folder then continue end
-
-		local weaponEffect = folder:FindFirstChild(weapon)
-		local skinEffect = folder:FindFirstChild(skin)
-		if weaponEffect and skinEffect then
-			swapNames(weaponEffect, skinEffect)
-			moved += 1
-		elseif skinEffect then
-			rename(skinEffect, weapon)
-			moved += 1
-		elseif weaponEffect and folder:FindFirstChild('Default') then
-			rename(weaponEffect, skin)
-			moved += 1
-		end
-	end
-
-	return moved
+-- default properties of a color slider
+function rivals.colorDefault(color)
+	local hue, saturation, value = color:ToHSV()
+	return {DefaultHue = hue, DefaultSat = saturation, DefaultValue = value}
 end
 
-local function restore()
-	generation += 1
+-- while the module is on, the properties returned by compute() are held on the instance,
+-- the ones that are not returned any more (and all of them at the end) go back to what the game had
+function rivals.override(module, getInstance, compute)
+	local heartbeat = cloneref(game:GetService('RunService')).Heartbeat
+	local current
+	local originals = {}
 
-	for index = #undo, 1, -1 do
-		pcall(undo[index])
-	end
-	table.clear(undo)
-end
-
-local function apply()
-	restore()
-	local current = generation
-	local pairsList = {}
-
-	for _, entry in Skins.ListEnabled do
-		local weapon, skin = entry:match('^%s*(.-)%s*:%s*(.-)%s*$')
-		if weapon and weapon ~= '' and skin ~= '' and weapon ~= skin then
-			-- wraps saved by an older version are ignored
-			if skinLists[weapon] then
-				pairsList[weapon] = skin
+	local function restore()
+		if current then
+			for property, original in originals do
+				pcall(function()
+					current[property] = original
+				end)
 			end
-		else
-			vape:CreateNotification('Skin Changer', 'Use "Weapon: Skin" (got "'..entry..'")', 8, 'alert')
-		end
-	end
-
-	if not next(pairsList) then
-		vape:CreateNotification('Skin Changer', 'Pick a skin, then press Apply', 8)
-		return
-	end
-
-	local playerScripts = lplr:WaitForChild('PlayerScripts', 20)
-	local assets = playerScripts and playerScripts:WaitForChild('Assets', 20)
-	-- another apply or a disable may have happened while waiting
-	if current ~= generation or not SkinChanger.Enabled then return end
-
-	local counts = getgc and swapDefinitions(pairsList) or {}
-	if not getgc then
-		vape:CreateNotification('Skin Changer', 'Your executor has no getgc, only models can be swapped', 10, 'alert')
-	end
-
-	for weapon, skin in pairsList do
-		local success, models = pcall(function()
-			return assets and swapModels(assets, weapon, skin) or 0
-		end)
-		if not success then
-			warn('Skin Changer: '..tostring(models))
-			models = 0
 		end
 
-		local definitions = counts[weapon] or 0
-		vape:CreateNotification('Skin Changer', weapon..' -> '..skin..': '..definitions..' data, '..models..' models'..(definitions + models == 0 and ' (failed, check the names)' or ''), 8, definitions + models == 0 and 'alert' or nil)
+		current = nil
+		table.clear(originals)
 	end
-end
 
-SkinChanger = vape.Categories.Misc:CreateModule({
-	Name = 'Skin Changer',
-	Function = function(callback)
-		if callback then
-			task.spawn(apply)
-		else
+	module:Clean(heartbeat:Connect(function()
+		local instance = getInstance()
+		if instance ~= current then
 			restore()
+			current = instance
 		end
-	end,
-	Tooltip = 'Client side skins, only you can see them'
-})
--- saves "from: to", one entry per "from"; no "to" only removes the entry
-local function save(from, to)
-	for index = #Skins.List, 1, -1 do
-		local entry = Skins.List[index]
-		local saved = entry:match('^%s*(.-)%s*:')
-		if not saved or saved == from then
-			table.remove(Skins.List, index)
-			local enabled = table.find(Skins.ListEnabled, entry)
-			if enabled then
-				table.remove(Skins.ListEnabled, enabled)
+		if not current then return end
+
+		local wanted = compute()
+		for property, original in originals do
+			if wanted[property] == nil then
+				pcall(function()
+					current[property] = original
+				end)
+				originals[property] = nil
 			end
 		end
-	end
-
-	Skins:ChangeValue(to and from..': '..to or nil)
-	if to and not SkinChanger.Enabled then
-		SkinChanger:Toggle()
-	end
+		for property, value in wanted do
+			pcall(function()
+				if originals[property] == nil then
+					originals[property] = current[property]
+				end
+				if current[property] ~= value then
+					current[property] = value
+				end
+			end)
+		end
+	end))
+	module:Clean(restore)
 end
 
-Weapon = SkinChanger:CreateDropdown({
-	Name = 'Weapon',
-	List = weaponList,
-	Function = function(value)
-		if Skin then
-			Skin:Change(skinLists[value])
-		end
+vape:Clean(function()
+	table.clear(viewmodelListeners)
+	table.clear(namedPackets)
+	table.clear(inputHandlers)
+	if inputRestore then
+		inputRestore()
 	end
-})
-Skin = SkinChanger:CreateDropdown({
-	Name = 'Skin',
-	List = skinLists[Weapon.Value]
-})
-SkinChanger:CreateButton({
-	Name = 'Apply skin',
-	Function = function()
-		save(Weapon.Value, Skin.Value ~= 'Default' and Skin.Value or nil)
-	end,
-	Tooltip = 'Default restores the original skin'
-})
-Skins = SkinChanger:CreateTextList({
-	Name = 'Saved skins',
-	Placeholder = 'Weapon: Skin',
-	Function = function()
-		if SkinChanger.Enabled then
-			task.spawn(apply)
-		end
+	if viewmodelRestore then
+		viewmodelRestore()
 	end
-})
+	if packetRestore then
+		packetRestore()
+	end
+end)
 
 -- emote wheel --
 
@@ -998,91 +1033,3 @@ DanceCamera = Emotes:CreateToggle({
 })
 
 vape:Clean(stopEmote)
-
--- low health highlight --
-
-local entitylib = vape.Libraries.entity
-
-local LowHP
-local Threshold
-local HighlightColor
-local highlights = {}
-local highlightFolder = Instance.new('Folder')
-highlightFolder.Parent = vape.holder
-
-local function isLow(entity)
-	if entity.MaxHealth <= 0 or not entity.Targetable then return false end
-	if not entitylib.isVulnerable(entity) then return false end
-
-	return (entity.Health / entity.MaxHealth) * 100 <= Threshold.Value
-end
-
-local function dropHighlight(entity)
-	local highlight = highlights[entity]
-	if highlight then
-		highlights[entity] = nil
-		highlight:Destroy()
-	end
-end
-
-local function refreshHighlight(entity)
-	if not LowHP.Enabled then return end
-
-	if not isLow(entity) then
-		dropHighlight(entity)
-		return
-	end
-
-	if not highlights[entity] then
-		local highlight = Instance.new('Highlight')
-		highlight.Adornee = entity.Character
-		highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-		highlight.Parent = highlightFolder
-		highlights[entity] = highlight
-	end
-end
-
-LowHP = vape.Categories.Misc:CreateModule({
-	Name = 'LowHP',
-	Function = function(callback)
-		if callback then
-			for _, entity in entitylib.List do
-				refreshHighlight(entity)
-			end
-
-			LowHP:Clean(entitylib.Events.EntityAdded:Connect(refreshHighlight))
-			LowHP:Clean(entitylib.Events.EntityUpdated:Connect(refreshHighlight))
-			LowHP:Clean(entitylib.Events.EntityRemoved:Connect(dropHighlight))
-			-- the pulse is what makes a finishable enemy stand out at a glance
-			LowHP:Clean(runService.RenderStepped:Connect(function()
-				local pulse = 0.5 + (math.sin(os.clock() * 7) * 0.5)
-				local shade = Color3.fromHSV(HighlightColor.Hue, HighlightColor.Sat, HighlightColor.Value)
-
-				for _, highlight in highlights do
-					highlight.FillColor = shade
-					highlight.OutlineColor = shade
-					highlight.FillTransparency = 0.45 + (pulse * 0.4)
-					highlight.OutlineTransparency = (1 - HighlightColor.Opacity) + (pulse * 0.5 * HighlightColor.Opacity)
-				end
-			end))
-		else
-			for _, highlight in highlights do
-				highlight:Destroy()
-			end
-
-			table.clear(highlights)
-		end
-	end,
-	Tooltip = 'Highlights enemies low enough to finish off'
-})
-Threshold = LowHP:CreateSlider({
-	Name = 'Health',
-	Min = 1,
-	Max = 99,
-	Default = 35,
-	Suffix = '%'
-})
-HighlightColor = LowHP:CreateColorSlider({
-	Name = 'Color',
-	DefaultHue = 0
-})
